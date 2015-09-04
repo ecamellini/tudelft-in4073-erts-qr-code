@@ -2,6 +2,13 @@
 
 # only works when:
 # 1 - this file is in {project root}/ufo/fpga
-# 2 - The files x32_nexys.h and x32_nexys.qr are in the folder {project root}/in4073_xufo
+# 2 - The files x32_nexys.h and x32_qr.h are in the folder {project root}/in4073_xufo
 
 # Sets up x32 for the qr board
+
+cd ../../in4073_xufo/x32-tools/lib-x32
+rm x32.h
+cp ../../x32_qr.h x32.h
+cd ../
+make clean
+make all
