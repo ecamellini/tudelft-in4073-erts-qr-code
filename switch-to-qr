@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# only works when:
+# 1 - this file is in {project root}/ufo/fpga
+# 2 - The files x32_nexys.h and x32_nexys.qr are in the folder {project root}/in4073_xufo
+
+# Sets up x32 for the qr board
