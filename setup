@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# only works when this file is in {project root}/ufo/fpga
+# sets up the compiler source files
+
+echo "Setting up xufo..."
+
+{ cd ../../in4073_xufo;source setup_in4073;}

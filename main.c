@@ -23,7 +23,7 @@ int main()
 {
 	printf("Hello World!\r\n");
 
-	X32_display = 0x0734; //=helo upside down
+	//X32_display = 0x0734; //=helo upside down
 
 	while (1) {
 		X32_leds = X32_buttons;
