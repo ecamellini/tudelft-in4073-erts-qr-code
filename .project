@@ -23,4 +23,17 @@
 		<nature>org.eclipse.cdt.managedbuilder.core.managedBuildNature</nature>
 		<nature>org.eclipse.cdt.managedbuilder.core.ScannerConfigNature</nature>
 	</natures>
+	<linkedResources>
+		<link>
+			<name>lib-x32</name>
+			<type>2</type>
+			<locationURI>libx32</locationURI>
+		</link>
+	</linkedResources>
+	<variableList>
+		<variable>
+			<name>libx32</name>
+			<value>$%7BPARENT-2-PROJECT_LOC%7D/in4073_xufo/x32-tools/lib-x32</value>
+		</variable>
+	</variableList>
 </projectDescription>
