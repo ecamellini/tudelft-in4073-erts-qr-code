@@ -42,6 +42,7 @@ int LogData(LogType msgType ,LogVar varType, uint8_t NumArgs, ...){
 	NewEntry->msgType = msgType;
 	NewEntry->varType = varType;
 	NewEntry->numOfVars = NumArgs;
+	NewEntry->dataLoc = CurrentDataEntry;
 
 
 	for(i = 0; i < NumArgs; i++){
@@ -56,11 +57,11 @@ int LogData(LogType msgType ,LogVar varType, uint8_t NumArgs, ...){
 			CurrentDataEntry++;
 			break;
 		case UINT16:
-			loggingData.uint16[CurrentDataEntry] = (uint16_t) va_arg(argp,int);
+			loggingData.uint16[CurrentDataEntry/2] = (uint16_t) va_arg(argp,int);
 			CurrentDataEntry += 2;
 			break;
 		case UINT32:
-			loggingData.uint32[CurrentDataEntry] = (uint32_t) va_arg(argp,int);
+			loggingData.uint32[CurrentDataEntry/4] = (uint32_t) va_arg(argp,int);
 			CurrentDataEntry += 4;
 			break;
 		case INT8:
@@ -68,11 +69,11 @@ int LogData(LogType msgType ,LogVar varType, uint8_t NumArgs, ...){
 			CurrentDataEntry++;
 			break;
 		case INT16:
-			loggingData.int16[CurrentDataEntry] = (int16_t) va_arg(argp,int);
+			loggingData.int16[CurrentDataEntry/2] = (int16_t) va_arg(argp,int);
 			CurrentDataEntry += 2;
 			break;
 		case INT32:
-			loggingData.int32[CurrentDataEntry] = (int32_t) va_arg(argp,int);
+			loggingData.int32[CurrentDataEntry/4] = (int32_t) va_arg(argp,int);
 			CurrentDataEntry += 4;
 			break;
 
@@ -106,7 +107,7 @@ int LogText(const char * text){
 	NewEntry->msgType = TEXT;
 	NewEntry->varType = INT8;
 	NewEntry->numOfVars = strlen(text);
-	NewEntry->dataLoc = CurrentLogEntry;
+	NewEntry->dataLoc = CurrentDataEntry;
 	memcpy(&loggingData.uint8[CurrentDataEntry],text,NewEntry->numOfVars);
 
 	CurrentDataEntry += NewEntry->numOfVars;
@@ -120,10 +121,14 @@ int LogText(const char * text){
 	return SUCCESS;
 }
 
+#ifdef __linux__ /*for debugging purposes, wont be in the quadro copter*/
 int main (void){
+	InitLogger();
+	LogData(JOYSTICK ,UINT16, 7, 1,2,3,4,5,6,7,8,9);
 	InitLogger();
 	return 0;
 }
+#endif
 
 
 
