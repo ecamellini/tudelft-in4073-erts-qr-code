@@ -1,44 +1,50 @@
-/* define some peripheral short hands
- */
-#define X32_instruction_counter           peripherals[0x03]
+#include <stdint.h>
 
-#define X32_timer_per       peripherals[PERIPHERAL_TIMER1_PERIOD]
-#define X32_leds			peripherals[PERIPHERAL_LEDS]
-#define X32_ms_clock		peripherals[PERIPHERAL_MS_CLOCK]
-#define X32_us_clock		peripherals[PERIPHERAL_US_CLOCK]
-#define X32_QR_a0 			peripherals[PERIPHERAL_XUFO_A0]
-#define X32_QR_a1 			peripherals[PERIPHERAL_XUFO_A1]
-#define X32_QR_a2 			peripherals[PERIPHERAL_XUFO_A2]
-#define X32_QR_a3 			peripherals[PERIPHERAL_XUFO_A3]
-#define X32_QR_s0 			peripherals[PERIPHERAL_XUFO_S0]
-#define X32_QR_s1 			peripherals[PERIPHERAL_XUFO_S1]
-#define X32_QR_s2 			peripherals[PERIPHERAL_XUFO_S2]
-#define X32_QR_s3 			peripherals[PERIPHERAL_XUFO_S3]
-#define X32_QR_s4 			peripherals[PERIPHERAL_XUFO_S4]
-#define X32_QR_s5 			peripherals[PERIPHERAL_XUFO_S5]
-#define X32_QR_timestamp 	peripherals[PERIPHERAL_XUFO_TIMESTAMP]
+#ifndef MAIN_H
+#define MAIN_H
 
-#define X32_rs232_data		peripherals[PERIPHERAL_PRIMARY_DATA]
-#define X32_rs232_stat		peripherals[PERIPHERAL_PRIMARY_STATUS]
-#define X32_rs232_char		(X32_rs232_stat & 0x02)
+	/* define some peripheral short hands
+	 */
+	#define X32_instruction_counter           peripherals[0x03]
 
-#define X32_wireless_data	peripherals[PERIPHERAL_WIRELESS_DATA]
-#define X32_wireless_stat	peripherals[PERIPHERAL_WIRELESS_STATUS]
-#define X32_wireless_char	(X32_wireless_stat & 0x02)
+	#define X32_timer_per       peripherals[PERIPHERAL_TIMER1_PERIOD]
+	#define X32_leds			peripherals[PERIPHERAL_LEDS]
+	#define X32_ms_clock		peripherals[PERIPHERAL_MS_CLOCK]
+	#define X32_us_clock		peripherals[PERIPHERAL_US_CLOCK]
+	#define X32_QR_a0 			peripherals[PERIPHERAL_XUFO_A0]
+	#define X32_QR_a1 			peripherals[PERIPHERAL_XUFO_A1]
+	#define X32_QR_a2 			peripherals[PERIPHERAL_XUFO_A2]
+	#define X32_QR_a3 			peripherals[PERIPHERAL_XUFO_A3]
+	#define X32_QR_s0 			peripherals[PERIPHERAL_XUFO_S0]
+	#define X32_QR_s1 			peripherals[PERIPHERAL_XUFO_S1]
+	#define X32_QR_s2 			peripherals[PERIPHERAL_XUFO_S2]
+	#define X32_QR_s3 			peripherals[PERIPHERAL_XUFO_S3]
+	#define X32_QR_s4 			peripherals[PERIPHERAL_XUFO_S4]
+	#define X32_QR_s5 			peripherals[PERIPHERAL_XUFO_S5]
+	#define X32_QR_timestamp 	peripherals[PERIPHERAL_XUFO_TIMESTAMP]
 
-#define X32_button			peripherals[PERIPHERAL_BUTTONS]
-#define X32_switches		peripherals[PERIPHERAL_SWITCHES]
+	#define X32_rs232_data		peripherals[PERIPHERAL_PRIMARY_DATA]
+	#define X32_rs232_stat		peripherals[PERIPHERAL_PRIMARY_STATUS]
+	#define X32_rs232_char		(X32_rs232_stat & 0x02)
 
-typedef char 				byte;
-typedef union word {
-	int16 integer;
-	struct Bytes {
-		byte byte_msb;
-		byte byte_lsb;
-	} bytes;
-} Word;
+	#define X32_wireless_data	peripherals[PERIPHERAL_WIRELESS_DATA]
+	#define X32_wireless_stat	peripherals[PERIPHERAL_WIRELESS_STATUS]
+	#define X32_wireless_char	(X32_wireless_stat & 0x02)
 
-//bolean support
-typedef int 				bool;
-#define true				1;
-#define false				0;
+	#define X32_button			peripherals[PERIPHERAL_BUTTONS]
+	#define X32_switches		peripherals[PERIPHERAL_SWITCHES]
+
+	typedef char		byte;
+	typedef union word {
+		short integer;
+		byte bytes[2];
+	} Word;
+
+	//bolean support
+	typedef int 				bool;
+	#define true				1;
+	#define false				0;
+
+#endif
+
+void delay(int ms);

@@ -18,6 +18,9 @@ clean:
 uploadrun: main.ce
 	x32-upload main.ce -c $(X32_PACKAGE_SERIAL) -e
 
+upload: main.ce
+	x32-upload main.ce -c $(X32_PACKAGE_SERIAL)
+
 test: test.ce
 	x32-upload test.ce -c $(X32_PACKAGE_SERIAL)
 

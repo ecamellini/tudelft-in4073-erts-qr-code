@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# only works when this file is in {project root}/ufo/fpga
+# sets up the compiler source files, compiles the source and upload and runs the code
+
+echo "Setting up x32 tools..."
+
+DIR=$(pwd -L)
+
+cd ../../in4073_xufo
+pwd
+source setup_in4073
+
+cd "$DIR"
+pwd
+
+make clean
+
+make
+
+make upload

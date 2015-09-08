@@ -1,5 +1,6 @@
 
 #include <x32.h>
+#include <stdio.h>
 #include "uart.h"
 #include "main.h"
 
@@ -24,6 +25,11 @@ void uart_init() {
 	SET_INTERRUPT_PRIORITY(INTERRUPT_WIRELESS_RX, 19);
 	while (X32_wireless_char) c = X32_wireless_data; // empty buffer
 	ENABLE_INTERRUPT(INTERRUPT_WIRELESS_RX);*/
+
+	// prepare rs232 tx interrupt
+	SET_INTERRUPT_VECTOR(INTERRUPT_PRIMARY_TX, &isr_rs232_tx);
+	SET_INTERRUPT_PRIORITY(INTERRUPT_PRIMARY_TX, 15);
+	ENABLE_INTERRUPT(INTERRUPT_PRIMARY_TX);
 }
 
 /**
@@ -36,7 +42,7 @@ void isr_rs232_rx(void)
 
 	// may have received > 1 char before IRQ is serviced so loop
 	while (X32_rs232_char) {
-		fifo[iptr++] = X32_rs232_data;
+		fifo[iptr++] = X32_rs232_data - '0';
 		if (iptr >= FIFOSIZE)
 			iptr = 0;
 	}
@@ -65,20 +71,41 @@ int uart_buffer_size() {
 /**
  * returns the char from the buffer with a certain offset
  */
-char uart_get_char(int offset) {
+byte uart_get_byte(int offset) {
 	if(uart_buffer_size() > offset) {
-		return fifo[optr+offset];
+		return fifo[(optr+offset)%FIFOSIZE];
 	}
 	else {
-		return 0;
+		return -1;
 	}
 }
 
 /**
  * Discards the first char from the buffer
  */
-void uart_delete_char() {
+void uart_delete_byte() {
 	if(uart_buffer_size() > 0) {
 		optr++;
 	}
+}
+
+void uart_print() {
+	int i = 0, j = uart_buffer_size();
+
+	printf("Buffer: ");
+	for(; i<j; i++) {
+		printf("%d ", fifo[(optr+i)%FIFOSIZE]);
+	}
+	printf("\r\n");
+}
+
+int uart_checksum(int nbytes) {
+	byte sum = 0, i = 0;
+
+	if(uart_buffer_size() >= nbytes) {
+		for(;i<nbytes;i++) {
+			sum += fifo[(optr+i)%FIFOSIZE];
+		}
+	}
+	return sum;
 }
