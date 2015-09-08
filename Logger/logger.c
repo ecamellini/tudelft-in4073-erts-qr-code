@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdarg.h>
+#include <stdio.h>
 
 /* Page 58 of X32 user manual states:
 --------------------------
@@ -16,7 +17,7 @@
  	to just create a big statc block on the heap.
 */
 
-LogEntry Log[LOG_ENTRY_SIZE];
+LogEntry Log[LOG_ENTRY_SIZE] = {{0}};
 
 union LoggingData loggingData;
 
@@ -105,7 +106,7 @@ int LogText(const char * text){
 	LogEntry * NewEntry = &Log[CurrentLogEntry];
 	NewEntry->time = X32_US_CLOCK;
 	NewEntry->msgType = TEXT;
-	NewEntry->varType = INT8;
+	NewEntry->varType = CHAR;
 	NewEntry->numOfVars = strlen(text);
 	NewEntry->dataLoc = CurrentDataEntry;
 	memcpy(&loggingData.uint8[CurrentDataEntry],text,NewEntry->numOfVars);
@@ -122,10 +123,73 @@ int LogText(const char * text){
 }
 
 #ifdef __linux__ /*for debugging purposes, wont be in the quadro copter*/
+
+char * TypeToString(LogType type){
+	switch(type){
+	case TEXT: return "Text";
+	case JOYSTICK: return "Joystick";
+	case ENGINE: return "Engine";
+	case SENSOR: return "Sensor";
+	default: return "unknown";
+	}
+}
+
+void PrintLog(void){
+	int i = 0;
+	int j = 0;
+
+	while (Log[i].time != 0){/*short therm solution*/
+		LogEntry * NewEntry = &Log[i];
+		printf("%d: %s -\t", NewEntry->time, TypeToString(NewEntry->msgType));
+
+		switch(NewEntry->varType){
+		case UINT8:
+			for (j = 0; j < NewEntry->numOfVars; j++){
+				printf("%u, ",(uint8_t) loggingData.uint8[NewEntry->dataLoc+j]);
+			}
+			break;
+		case UINT16:
+			for (j = 0; j < NewEntry->numOfVars; j++){
+				printf("%u, ",(uint16_t) loggingData.uint8[NewEntry->dataLoc+j*2]);
+			}
+			break;
+		case UINT32:
+			for (j = 0; j < NewEntry->numOfVars; j++){
+				printf("%u, ",(uint32_t) loggingData.uint8[NewEntry->dataLoc+j*4]);
+			}
+			break;
+		case INT8:
+			for (j = 0; j < NewEntry->numOfVars; j++){
+				printf("%d, ",(int8_t) loggingData.int8[NewEntry->dataLoc+j]);
+			}
+			break;
+		case INT16:
+			for (j = 0; j < NewEntry->numOfVars; j++){
+				printf("%d, ",(int16_t) loggingData.int8[NewEntry->dataLoc+j*2]);
+			}
+			break;
+		case INT32:
+			for (j = 0; j < NewEntry->numOfVars; j++){
+				printf("%d, ",(int32_t) loggingData.int8[NewEntry->dataLoc+j]*4);
+			}
+			break;
+		case CHAR:
+			printf("%s", &loggingData.int8[NewEntry->dataLoc]);
+			break;
+
+		}
+		printf("\n");
+		i++;
+	}
+
+}
+
 int main (void){
 	InitLogger();
 	LogData(JOYSTICK ,UINT16, 7, 1,2,3,4,5,6,7,8,9);
 	InitLogger();
+
+	PrintLog();
 	return 0;
 }
 #endif

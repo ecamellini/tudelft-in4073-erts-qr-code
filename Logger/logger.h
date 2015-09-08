@@ -9,10 +9,10 @@
 #define OUT_OF_DATA 2
 #define INVAILED_TYPE 3
 
-#define X32_US_CLOCK 0 /*this is a stub*/
+#define X32_US_CLOCK 1 /*this is a stub*/
 
 typedef enum {TEXT, JOYSTICK, ENGINE, SENSOR} LogType;
-typedef enum {UINT8, UINT16, UINT32, INT8, INT16, INT32} LogVar;
+typedef enum {UINT8, UINT16, UINT32, INT8, INT16, INT32, CHAR} LogVar;
 
 union LoggingData{
 	uint8_t uint8[LOG_DATA_SIZE];
