@@ -1,35 +1,46 @@
-#define START_BYTE_VALUE	0x4D
-#define MIN_MESSAGE_SIZE	5
-#define START_BYTE			0
-#define SEQUENCE_BYTE		1
-#define MESSAGE_TYPE_BYTE	3
+#ifndef PROTOCOL_H
+#define PROTOCOL_H
+
+	#define START_BYTE_VALUE	0x43 //char 's'
+	#define MIN_MESSAGE_SIZE	4
+	#define START_BYTE			0
+	#define SEQUENCE_BYTE		1
+	#define MESSAGE_TYPE_BYTE	3
+	#define PAYLOAD_BYTE	3
+
+	//define the size of the message types
+	int MessageTypeSize[2] = {8, 4};
 
 
-typedef enum {
-	MessageControl,
-	MessageType2
-} MessageType;
+	typedef struct message_header {
+		byte start_byte;
+		byte sequence_number;
+		byte message_type;
+		//byte *payload; //pointer to an allocated struct of one of the message types below
+		byte checksum;
+	} MessageHeader;
 
-//define the size of the message types
-int MessageTypeSize[2] = {8, 4};
+	/**
+	 * Word union is defined in main.h, a word is a 2 byte value. The individual bytes are accessible using eg. lift.bytes.byte_msb
+	 */
+	typedef struct message_control {
+		MessageHeader header;
+		Word lift;
+		Word roll;
+		Word pitch;
+		Word yaw;
+	} MessageControl;
 
+	typedef struct message_params {
+		MessageHeader header;
+		Word P0;
+		Word P1;
+		Word P2;
+	} MessageParameters;
 
-typedef struct message {
-	byte start_byte;
-	byte sequence_number;
-	byte message_type;
-	byte *payload; //pointer to an allocated struct of one of the message types below
-	byte checksum;
-} Message;
+	bool protocol_check_message(void);
+	byte* protocol_parse_message(void);
 
-/**
- * Word union is defined in main.h, a word is a 2 byte value. The individual bytes are accessible using lift.
- */
-typedef struct message_control {
-	Word lift;
-	Word roll;
-	Word pitch;
-	Word yaw;
-} MessageControl;
+#endif
 
 extern char fifo[];

@@ -1,10 +1,17 @@
-// RX FIFO
-#define FIFOSIZE 30
-char	fifo[FIFOSIZE];
-int		iptr, optr;
+#ifndef UART_H
+#define UART_H
 
-// define the functions
-void uart_init(void);
-void isr_rs232_rx(void);
-void isr_rs232_tx(void);
-void uart_delete_char(void);
+	// RX FIFO
+	#define FIFOSIZE 30
+	char	fifo[FIFOSIZE];
+	int		iptr, optr;
+
+	// define the functions
+	void uart_init(void);
+	void isr_rs232_rx(void);
+	void isr_rs232_tx(void);
+	void uart_delete_byte(void);
+	void uart_print(void);
+	int uart_checksum(int);
+
+#endif
