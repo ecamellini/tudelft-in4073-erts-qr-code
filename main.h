@@ -34,11 +34,15 @@
 	#define X32_button			peripherals[PERIPHERAL_BUTTONS]
 	#define X32_switches		peripherals[PERIPHERAL_SWITCHES]
 
-	typedef char		byte;
+	typedef uint8_t				byte;
 	typedef union word {
-		short integer;
-		byte bytes[2];
+		uint8_t bytes[2];
+		uint16_t w;
 	} Word;
+
+	/*typedef struct word {
+		uint8_t bytes[2];
+	} Word;*/
 
 	//bolean support
 	typedef int 				bool;

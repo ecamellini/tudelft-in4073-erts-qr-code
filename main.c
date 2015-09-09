@@ -7,6 +7,7 @@
 #include "main.h"
 #include "uart.h"
 #include "protocol.h"
+#include <stdlib.h>
 #include <stdio.h>
 #include <x32.h>
 
@@ -21,13 +22,23 @@ int malloc_memory_size = 1024;
  */
 int main() {
 	char c;
+	int i;
+	byte *message;
+	MessageControl *message_control;
+
 	uart_init();
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
 
-	printf("Hello PC!\r\n");
+	printf("Communication established!\r\n");
 
+	//todo implement sending real time data to computer
+	//todo implement manual mode controller which uses data from messages
+	//todo empty messages from buffer after parsing
+	//todo free message alloc after using
+	//todo maybe another way to calc checksum
+	//todo make one function to check/parse messages
 
 	while (1) {
 		if(protocol_check_message()) {
@@ -38,6 +49,8 @@ int main() {
 			uart_delete_byte();
 			printf("%c", c);
 		}*/
+		uart_print();
+
 		delay(1000);
 	}
 

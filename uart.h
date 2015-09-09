@@ -1,9 +1,11 @@
+#include "main.h"
+
 #ifndef UART_H
 #define UART_H
 
 	// RX FIFO
 	#define FIFOSIZE 30
-	char	fifo[FIFOSIZE];
+	byte	fifo[FIFOSIZE];
 	int		iptr, optr;
 
 	// define the functions
@@ -12,6 +14,6 @@
 	void isr_rs232_tx(void);
 	void uart_delete_byte(void);
 	void uart_print(void);
-	int uart_checksum(int);
+	int uart_checksum(int, int);
 
 #endif

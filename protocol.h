@@ -1,12 +1,12 @@
 #ifndef PROTOCOL_H
 #define PROTOCOL_H
 
-	#define START_BYTE_VALUE	0x43 //char 's'
-	#define MIN_MESSAGE_SIZE	4
+	#define START_BYTE_VALUE	0x4D //char 's'
+	#define MIN_MESSAGE_SIZE	3
 	#define START_BYTE			0
-	#define SEQUENCE_BYTE		1
-	#define MESSAGE_TYPE_BYTE	3
-	#define PAYLOAD_BYTE	3
+	//#define SEQUENCE_BYTE		1
+	#define MESSAGE_TYPE_BYTE	1
+	#define PAYLOAD_BYTE	2
 
 	//define the size of the message types
 	int MessageTypeSize[2] = {8, 4};
@@ -14,7 +14,7 @@
 
 	typedef struct message_header {
 		byte start_byte;
-		byte sequence_number;
+		//byte sequence_number;
 		byte message_type;
 		//byte *payload; //pointer to an allocated struct of one of the message types below
 		byte checksum;
@@ -43,4 +43,4 @@
 
 #endif
 
-extern char fifo[];
+extern byte fifo[];

@@ -42,7 +42,7 @@ void isr_rs232_rx(void)
 
 	// may have received > 1 char before IRQ is serviced so loop
 	while (X32_rs232_char) {
-		fifo[iptr++] = X32_rs232_data - '0';
+		fifo[iptr++] = X32_rs232_data; // - '0'
 		if (iptr >= FIFOSIZE)
 			iptr = 0;
 	}
@@ -94,16 +94,16 @@ void uart_print() {
 
 	printf("Buffer: ");
 	for(; i<j; i++) {
-		printf("%d ", fifo[(optr+i)%FIFOSIZE]);
+		printf("%2x ", fifo[(optr+i)%FIFOSIZE]);
 	}
 	printf("\r\n");
 }
 
-int uart_checksum(int nbytes) {
-	byte sum = 0, i = 0;
+int uart_checksum(int start, int nbytes) {
+	byte sum = 0, i;
 
-	if(uart_buffer_size() >= nbytes) {
-		for(;i<nbytes;i++) {
+	if(uart_buffer_size() >= start + nbytes) {
+		for(i = start; i <= nbytes;i++) {
 			sum += fifo[(optr+i)%FIFOSIZE];
 		}
 	}

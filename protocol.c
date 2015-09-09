@@ -27,7 +27,6 @@ bool protocol_check_message() {
 	//check the size of the message
 	//ToDo check if this assignment works
 	type = uart_get_byte(MESSAGE_TYPE_BYTE);
-	uart_print();
 
 	//check if type exists and is not zero
 	if(type <= 0) { //&& type < sizeof(MessageTypeSize))
@@ -54,7 +53,7 @@ byte* protocol_parse_message() {
 	byte *message, checksum;
 
 	message_header.start_byte = uart_get_byte(START_BYTE);
-	message_header.sequence_number = uart_get_byte(SEQUENCE_BYTE);
+	//message_header.sequence_number = uart_get_byte(SEQUENCE_BYTE);
 	message_header.message_type = uart_get_byte(MESSAGE_TYPE_BYTE);
 
 	//create a new pointer to the message in a different variable with the desired type and fill the content
@@ -75,7 +74,7 @@ byte* protocol_parse_message() {
 
 			message_control->header.checksum = uart_get_byte(PAYLOAD_BYTE+8);
 
-			checksum = uart_checksum(3+MessageTypeSize[message_header.message_type-1]);
+			checksum = uart_checksum(1, 1+MessageTypeSize[message_header.message_type-1]);
 			printf("checksum: %d (%d)", message_control->header.checksum, checksum);
 			break;
 		case 0x02:
