@@ -1,6 +1,6 @@
 CC=lcc-x32
 CFLAGS=-I$(X32INC)
-OBJS=uart.o protocol.o main.o
+OBJS=uart.o protocol.o main.o Logger/logger.o
 
 .PHONY: clean stubbed stubbedrun uploadrun test
 

@@ -1,8 +1,8 @@
-#include "logger.h"
-#include <stdint.h>
 #include <string.h>
 #include <stdarg.h>
 #include <stdio.h>
+
+#include "logger.h"
 
 /* Page 58 of X32 user manual states:
 --------------------------
@@ -17,26 +17,21 @@
  	to just create a big statc block on the heap.
 */
 
-LogEntry Log[LOG_ENTRY_SIZE] = {{0}};
+LogEntry Log[LOG_ENTRY_SIZE]/* = {{0}}*/;
 
 union LoggingData loggingData;
 
-uint16_t CurrentLogEntry = 0;
-uint16_t CurrentDataEntry = 0;
+unsigned short CurrentLogEntry = 0;
+unsigned short CurrentDataEntry = 0;
 
 
 int InitLogger(){
 	return LogText("Logger Started");
 }
 
-int LogData(LogType msgType ,LogVar varType, uint8_t NumArgs, ...){
+int LogData(LogType msgType ,LogVar varType, unsigned char NumArgs, ...){
 	va_list argp;
-	va_start(argp, NumArgs);
-	int i;
-
-	if(LOG_ENTRY_SIZE == CurrentLogEntry){
-		return OUT_OF_ENTRIES;
-	}
+	int i = 0;
 
 	LogEntry * NewEntry = &Log[CurrentLogEntry];
 	NewEntry->time = X32_US_CLOCK;
@@ -45,6 +40,12 @@ int LogData(LogType msgType ,LogVar varType, uint8_t NumArgs, ...){
 	NewEntry->numOfVars = NumArgs;
 	NewEntry->dataLoc = CurrentDataEntry;
 
+	va_start(argp, NumArgs);
+
+
+	if(LOG_ENTRY_SIZE == CurrentLogEntry){
+		return OUT_OF_ENTRIES;
+	}
 
 	for(i = 0; i < NumArgs; i++){
 		if(CurrentDataEntry > LOG_DATA_SIZE - 4){
@@ -54,27 +55,27 @@ int LogData(LogType msgType ,LogVar varType, uint8_t NumArgs, ...){
 
 		switch(varType){
 		case UINT8:
-			loggingData.uint8[CurrentDataEntry] = (uint8_t) va_arg(argp,int);
+			loggingData.uint8[CurrentDataEntry] = (unsigned char) va_arg(argp,int);
 			CurrentDataEntry++;
 			break;
 		case UINT16:
-			loggingData.uint16[CurrentDataEntry/2] = (uint16_t) va_arg(argp,int);
+			loggingData.uint16[CurrentDataEntry/2] = (unsigned short) va_arg(argp,int);
 			CurrentDataEntry += 2;
 			break;
 		case UINT32:
-			loggingData.uint32[CurrentDataEntry/4] = (uint32_t) va_arg(argp,int);
+			loggingData.uint32[CurrentDataEntry/4] = (unsigned long) va_arg(argp,int);
 			CurrentDataEntry += 4;
 			break;
 		case INT8:
-			loggingData.int8[CurrentDataEntry] =  (int8_t) va_arg(argp,int);
+			loggingData.int8[CurrentDataEntry] =  (char) va_arg(argp,int);
 			CurrentDataEntry++;
 			break;
 		case INT16:
-			loggingData.int16[CurrentDataEntry/2] = (int16_t) va_arg(argp,int);
+			loggingData.int16[CurrentDataEntry/2] = (short) va_arg(argp,int);
 			CurrentDataEntry += 2;
 			break;
 		case INT32:
-			loggingData.int32[CurrentDataEntry/4] = (int32_t) va_arg(argp,int);
+			loggingData.int32[CurrentDataEntry/4] = (long) va_arg(argp,int);
 			CurrentDataEntry += 4;
 			break;
 
@@ -95,13 +96,6 @@ int LogData(LogType msgType ,LogVar varType, uint8_t NumArgs, ...){
 }
 
 int LogText(const char * text){
-	if(LOG_ENTRY_SIZE == CurrentLogEntry){
-		return OUT_OF_ENTRIES;
-	}
-
-	if(CurrentDataEntry > LOG_DATA_SIZE - 16){
-		return OUT_OF_DATA;
-	}
 
 	LogEntry * NewEntry = &Log[CurrentLogEntry];
 	NewEntry->time = X32_US_CLOCK;
@@ -110,6 +104,16 @@ int LogText(const char * text){
 	NewEntry->numOfVars = strlen(text);
 	NewEntry->dataLoc = CurrentDataEntry;
 	memcpy(&loggingData.uint8[CurrentDataEntry],text,NewEntry->numOfVars);
+
+	if(LOG_ENTRY_SIZE == CurrentLogEntry){
+		return OUT_OF_ENTRIES;
+	}
+
+	if(CurrentDataEntry > LOG_DATA_SIZE - 16){
+		return OUT_OF_DATA;
+	}
+
+
 
 	CurrentDataEntry += NewEntry->numOfVars;
 
@@ -122,7 +126,7 @@ int LogText(const char * text){
 	return SUCCESS;
 }
 
-#ifdef __linux__ /*for debugging purposes, wont be in the quadro copter*/
+#ifdef __linux_DEBUG__ /*for debugging purposes, wont be in the quadro copter*/
 
 char * TypeToString(LogType type){
 	switch(type){
@@ -145,32 +149,32 @@ void PrintLog(void){
 		switch(NewEntry->varType){
 		case UINT8:
 			for (j = 0; j < NewEntry->numOfVars; j++){
-				printf("%u, ",(uint8_t) loggingData.uint8[NewEntry->dataLoc+j]);
+				printf("%u, ",(unsigned char) loggingData.uint8[NewEntry->dataLoc+j]);
 			}
 			break;
 		case UINT16:
 			for (j = 0; j < NewEntry->numOfVars; j++){
-				printf("%u, ",(uint16_t) loggingData.uint8[NewEntry->dataLoc+j*2]);
+				printf("%u, ",(unsigned short) loggingData.uint8[NewEntry->dataLoc+j*2]);
 			}
 			break;
 		case UINT32:
 			for (j = 0; j < NewEntry->numOfVars; j++){
-				printf("%u, ",(uint32_t) loggingData.uint8[NewEntry->dataLoc+j*4]);
+				printf("%u, ",(unsigned long) loggingData.uint8[NewEntry->dataLoc+j*4]);
 			}
 			break;
 		case INT8:
 			for (j = 0; j < NewEntry->numOfVars; j++){
-				printf("%d, ",(int8_t) loggingData.int8[NewEntry->dataLoc+j]);
+				printf("%d, ",(char) loggingData.int8[NewEntry->dataLoc+j]);
 			}
 			break;
 		case INT16:
 			for (j = 0; j < NewEntry->numOfVars; j++){
-				printf("%d, ",(int16_t) loggingData.int8[NewEntry->dataLoc+j*2]);
+				printf("%d, ",(short) loggingData.int8[NewEntry->dataLoc+j*2]);
 			}
 			break;
 		case INT32:
 			for (j = 0; j < NewEntry->numOfVars; j++){
-				printf("%d, ",(int32_t) loggingData.int8[NewEntry->dataLoc+j]*4);
+				printf("%d, ",(long) loggingData.int8[NewEntry->dataLoc+j]*4);
 			}
 			break;
 		case CHAR:

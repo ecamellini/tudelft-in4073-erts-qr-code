@@ -1,4 +1,9 @@
+#ifndef _LOGGER_H_GUARD_
+#define _LOGGER_H_GUARD_
+
+#ifdef __linux_DEBUG__
 #include <stdint.h>
+#endif
 
 #define LOG_ENTRY_SIZE 1024 	/* LOG_DATA_SIZE * 10 = bytes of mem used for entry*/
 #define LOG_DATA_SIZE 16384		/* size of memory allocated for holding logged data in bytes. 16384 means 16 bytes per entry*/
@@ -15,23 +20,25 @@ typedef enum {TEXT, JOYSTICK, ENGINE, SENSOR} LogType;
 typedef enum {UINT8, UINT16, UINT32, INT8, INT16, INT32, CHAR} LogVar;
 
 union LoggingData{
-	uint8_t uint8[LOG_DATA_SIZE];
-	uint16_t uint16[LOG_DATA_SIZE/2];
-	uint32_t uint32[LOG_DATA_SIZE/4];
-	int8_t int8[LOG_DATA_SIZE];
-	int16_t int16[LOG_DATA_SIZE/2];
-	int32_t int32[LOG_DATA_SIZE/4];
+	unsigned char uint8[LOG_DATA_SIZE];
+	unsigned short uint16[LOG_DATA_SIZE/2];
+	unsigned long uint32[LOG_DATA_SIZE/4];
+	char int8[LOG_DATA_SIZE];
+	short int16[LOG_DATA_SIZE/2];
+	long int32[LOG_DATA_SIZE/4];
 };
 
 /*log entry 10 byte*/
 typedef struct LogEntry{
-	uint32_t time;
+	unsigned long time;
 	LogType msgType;
 	LogVar varType;
-	uint8_t numOfVars;
-	uint16_t dataLoc;
+	unsigned char numOfVars;
+	unsigned short dataLoc;
 } LogEntry;
 
 
-int LogData(LogType msgType ,LogVar varType, uint8_t NumArgs, ...);
+int LogData(LogType msgType ,LogVar varType, unsigned char NumArgs, ...);
 int LogText(const char * text);
+
+#endif
