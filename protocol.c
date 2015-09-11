@@ -14,7 +14,7 @@ bool protocol_check_message() {
 	//delete received bytes until START_BYTE is found, message always starts with a start byte
 	c = uart_get_byte(START_BYTE);
 	while (c != START_BYTE_VALUE) {
-		if(c == -1) {
+		if(uart_buffer_size() <= 0) {
 			return false;
 		}
 		uart_delete_byte();
@@ -25,11 +25,10 @@ bool protocol_check_message() {
 
 
 	//check the size of the message
-	//ToDo check if this assignment works
 	type = uart_get_byte(MESSAGE_TYPE_BYTE);
 
 	//check if type exists and is not zero
-	if(type <= 0) { //&& type < sizeof(MessageTypeSize))
+	if(type <= 0 && type > sizeof(MessageTypeSize)) {
 		return false;
 	}
 
@@ -45,15 +44,21 @@ bool protocol_check_message() {
 
 
 byte* protocol_parse_message() {
+	// init the variables,
+	// create a pointer for each message type to which with malloc a pointer to memory can be initialised
 	MessageHeader message_header;
 	MessageControl *message_control;
 	MessageParameters *message_params;
-
-	//create a pointer to the message
 	byte *message, checksum;
+	char c;
 
+	//check if there could be a message
+	if(!protocol_check_message()) {
+		return 0;
+	}
+
+	//process the message further
 	message_header.start_byte = uart_get_byte(START_BYTE);
-	//message_header.sequence_number = uart_get_byte(SEQUENCE_BYTE);
 	message_header.message_type = uart_get_byte(MESSAGE_TYPE_BYTE);
 
 	//create a new pointer to the message in a different variable with the desired type and fill the content
@@ -74,8 +79,13 @@ byte* protocol_parse_message() {
 
 			message_control->header.checksum = uart_get_byte(PAYLOAD_BYTE+8);
 
-			checksum = uart_checksum(1, 1+MessageTypeSize[message_header.message_type-1]);
-			printf("checksum: %d (%d)", message_control->header.checksum, checksum);
+			checksum = uart_checksum(MESSAGE_TYPE_BYTE, 1+MessageTypeSize[message_header.message_type-1]);
+
+			if(message_control->header.checksum == checksum) {
+				//printf();
+			} else {
+				printf("checksum rec: %d calc: %d", message_control->header.checksum, checksum);
+			}
 			break;
 		case 0x02:
 			//*message = malloc(sizeof(MessageParameters));
@@ -103,6 +113,24 @@ int protocol_calc_checksum(byte *message, int length) {
 }
 
 void protocol_fill_message() {
+
+}
+
+void protocol_send_realtimeinfo() {
+	MessageControl message;
+	MessageHeader header;
+	header.message_type = 1;
+	message.header = header;
+	message.lift.w = 30;
+	message.pitch.w = 60;
+	message.roll.w = 90;
+	message.yaw.w = 2;
+	header.checksum = (byte) header.message_type
+							+ message.lift.bytes[0] + message.lift.bytes[1]
+							+ message.pitch.bytes[0] + message.pitch.bytes[1]
+			                + message.roll.bytes[0] + message.roll.bytes[1]
+							+ message.yaw.bytes[0] + message.yaw.bytes[1];
+
 
 }
 

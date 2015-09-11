@@ -7,6 +7,7 @@
 #include "main.h"
 #include "uart.h"
 #include "protocol.h"
+#include "timer.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <x32.h>
@@ -40,31 +41,35 @@ int main() {
 	//todo maybe another way to calc checksum
 	//todo make one function to check/parse messages
 
-	while (1) {
-		if(protocol_check_message()) {
-			protocol_parse_message();
-		}
-		/*c = uart_get_byte(0);
-		if(c != -1) {
-			uart_delete_byte();
-			printf("%c", c);
-		}*/
-		uart_print();
+	wait_init(TIMER_1, 100);
+	wait_init(TIMER_2, 5000);
+	wait_init(TIMER_3, 1000);
 
-		delay(1000);
+	while (1) {
+		if(wait_passed(TIMER_1)) {
+			//check for new messages
+			protocol_parse_message();
+			wait_init(TIMER_1, 1000);
+		}
+
+		if(wait_passed(TIMER_2)) {
+			uart_print();
+			wait_init(TIMER_2, 2000);
+		}
+
+		if(wait_passed(TIMER_3)) {
+			uart_send_byte(4 + '0');
+			for(i = 0; i < 10; i++) {
+				uart_send_byte(i + '0');
+			}
+			wait_init(TIMER_3, 1000);
+		}
+
+
+		delay(1);
 	}
 
 	DISABLE_INTERRUPT(INTERRUPT_GLOBAL);
 
 	return 0;
-}
-
-/**
- * delay -- busy-wait for ms milliseconds
- *
- */
-void delay(int ms)
-{
-	int time = X32_ms_clock;
-	while(X32_ms_clock - time < ms);
 }

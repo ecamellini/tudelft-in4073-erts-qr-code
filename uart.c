@@ -13,6 +13,9 @@ void uart_init() {
 	char c;
 	iptr = 0;
 	optr = 0;
+	isndptr = 0;
+	osndptr = 0;
+	sndready = true;
 
 	// prepare rs232 rx interrupt and getchar handler
 	SET_INTERRUPT_VECTOR(INTERRUPT_PRIMARY_RX, &isr_rs232_rx);
@@ -43,7 +46,7 @@ void isr_rs232_rx(void)
 	// may have received > 1 char before IRQ is serviced so loop
 	while (X32_rs232_char) {
 		fifo[iptr++] = X32_rs232_data; // - '0'
-		if (iptr >= FIFOSIZE)
+		if (iptr >= BUFFERSIZE)
 			iptr = 0;
 	}
 
@@ -54,7 +57,7 @@ void isr_rs232_rx(void)
  *
  */
 void isr_rs232_tx(void) {
-
+	uart_putchar();
 }
 
 /**
@@ -64,7 +67,7 @@ int uart_buffer_size() {
 	if(iptr >= optr) {
 		return iptr-optr;
 	} else {
-		return FIFOSIZE - optr + iptr;
+		return BUFFERSIZE - optr + iptr;
 	}
 }
 
@@ -73,10 +76,10 @@ int uart_buffer_size() {
  */
 byte uart_get_byte(int offset) {
 	if(uart_buffer_size() > offset) {
-		return fifo[(optr+offset)%FIFOSIZE];
+		return fifo[(optr+offset)%BUFFERSIZE];
 	}
 	else {
-		return -1;
+		return 0;
 	}
 }
 
@@ -94,7 +97,7 @@ void uart_print() {
 
 	printf("Buffer: ");
 	for(; i<j; i++) {
-		printf("%2x ", fifo[(optr+i)%FIFOSIZE]);
+		printf("%2x ", fifo[(optr+i)%BUFFERSIZE]);
 	}
 	printf("\r\n");
 }
@@ -104,8 +107,27 @@ int uart_checksum(int start, int nbytes) {
 
 	if(uart_buffer_size() >= start + nbytes) {
 		for(i = start; i <= nbytes;i++) {
-			sum += fifo[(optr+i)%FIFOSIZE];
+			sum += fifo[(optr+i)%BUFFERSIZE];
 		}
 	}
 	return sum;
+}
+
+/**
+ * Add byte to the buffer, and if not sending a message right now, start sending
+ */
+void uart_send_byte(byte b) {
+	sndbuf[isndptr] = b;
+	isndptr = (isndptr + 1) % BUFFERSIZE;
+	if(sndready) uart_putchar();
+}
+
+void uart_putchar() {
+	sndready = false;
+	if(isndptr != osndptr) {
+		putchar(sndbuf[osndptr]);
+		osndptr = (osndptr + 1) % BUFFERSIZE;
+	} else {
+		sndready = true;
+	}
 }
