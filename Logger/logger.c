@@ -1,7 +1,6 @@
 #include <string.h>
 #include <stdarg.h>
 #include <stdio.h>
-
 #include "logger.h"
 
 /* Page 58 of X32 user manual states:
@@ -34,7 +33,7 @@ int LogData(LogType msgType ,LogVar varType, unsigned char NumArgs, ...){
 	int i = 0;
 
 	LogEntry * NewEntry = &Log[CurrentLogEntry];
-	NewEntry->time = X32_US_CLOCK;
+	NewEntry->time = X32_us_clock;
 	NewEntry->msgType = msgType;
 	NewEntry->varType = varType;
 	NewEntry->numOfVars = NumArgs;
@@ -63,7 +62,7 @@ int LogData(LogType msgType ,LogVar varType, unsigned char NumArgs, ...){
 			CurrentDataEntry += 2;
 			break;
 		case UINT32:
-			loggingData.uint32[CurrentDataEntry/4] = (unsigned long) va_arg(argp,int);
+			loggingData.uint32[CurrentDataEntry/4] = (unsigned int) va_arg(argp,int);
 			CurrentDataEntry += 4;
 			break;
 		case INT8:
@@ -75,7 +74,7 @@ int LogData(LogType msgType ,LogVar varType, unsigned char NumArgs, ...){
 			CurrentDataEntry += 2;
 			break;
 		case INT32:
-			loggingData.int32[CurrentDataEntry/4] = (long) va_arg(argp,int);
+			loggingData.int32[CurrentDataEntry/4] = (int) va_arg(argp,int);
 			CurrentDataEntry += 4;
 			break;
 
@@ -98,7 +97,7 @@ int LogData(LogType msgType ,LogVar varType, unsigned char NumArgs, ...){
 int LogText(const char * text){
 
 	LogEntry * NewEntry = &Log[CurrentLogEntry];
-	NewEntry->time = X32_US_CLOCK;
+	NewEntry->time = X32_us_clock;
 	NewEntry->msgType = TEXT;
 	NewEntry->varType = CHAR;
 	NewEntry->numOfVars = strlen(text);
@@ -113,8 +112,6 @@ int LogText(const char * text){
 		return OUT_OF_DATA;
 	}
 
-
-
 	CurrentDataEntry += NewEntry->numOfVars;
 
 	if(CurrentDataEntry % 4 != 0){ /*ensure DWORD Allingment*/
@@ -126,9 +123,58 @@ int LogText(const char * text){
 	return SUCCESS;
 }
 
+static unsigned int TypeToSize(LogVar x){
+	switch(x){
+	case CHAR:
+	case UINT8:
+	case INT8:
+		return 1;
+
+	case UINT16:
+	case INT16:
+		return 2;
+
+	case UINT32:
+	case INT32:
+		return 4;
+	default:
+		return 4;
+	}
+}
+
+void SendLog(void){
+	int i;
+	int msgSize = 0;
+
+	LogSendFormat sendBuffer;
+
+	for(i = 0; i < CurrentLogEntry; i++){
+		sendBuffer.time = Log[i].time;
+		sendBuffer.msgType = Log[i].msgType;
+		sendBuffer.varType = Log[i].varType;
+		sendBuffer.numOfVars = Log[i].numOfVars;
+
+		/*ohhh, if i see how dirty this is 0.o*/
+		memcpy(&sendBuffer.data[0], &loggingData.int8[Log[i].dataLoc], TypeToSize(sendBuffer.varType) * sendBuffer.numOfVars);
+
+		msgSize = sendBuffer.numOfVars * TypeToSize(sendBuffer.varType) + 12;
+		/*check if send buffer is empty*/
+		/*send log line*/
+
+#ifdef __linux_DEBUG__
+		PrintLine(&sendBuffer);
+	}
+	printf("\n\n\n");
+#else
+	}
+#endif
+
+
+}
+
 #ifdef __linux_DEBUG__ /*for debugging purposes, wont be in the quadro copter*/
 
-char * TypeToString(LogType type){
+static char * TypeToString(LogType type){
 	switch(type){
 	case TEXT: return "Text";
 	case JOYSTICK: return "Joystick";
@@ -136,6 +182,54 @@ char * TypeToString(LogType type){
 	case SENSOR: return "Sensor";
 	default: return "unknown";
 	}
+}
+
+void PrintLine(LogSendFormat * log){
+	int j;
+
+	printf("%d: %s -\t", log->time, TypeToString(log->msgType));
+
+	switch(log->varType){
+	case UINT8:
+		for (j = 0; j < log->numOfVars; j++){
+			printf("%u, ",(unsigned char) log->data[j* TypeToSize(log->varType)]);
+		}
+		break;
+	case UINT16:
+		for (j = 0; j < log->numOfVars; j++){
+			printf("%u, ",(unsigned short) log->data[j* TypeToSize(log->varType)]);
+		}
+		break;
+	case UINT32:
+		for (j = 0; j < log->numOfVars; j++){
+			printf("%u, ",(unsigned int) log->data[j* TypeToSize(log->varType)]);
+		}
+		break;
+	case INT8:
+		for (j = 0; j < log->numOfVars; j++){
+			printf("%d, ",(char) log->data[j* TypeToSize(log->varType)]);
+		}
+		break;
+	case INT16:
+		for (j = 0; j < log->numOfVars; j++){
+			printf("%d, ",(short) log->data[j* TypeToSize(log->varType)]);
+		}
+		break;
+	case INT32:
+		for (j = 0; j < log->numOfVars; j++){
+			printf("%d, ",(int) log->data[j* TypeToSize(log->varType)]);
+		}
+		break;
+	case CHAR:
+		for (j = 0; j < log->numOfVars; j++){
+			printf("%c",(char) log->data[j* TypeToSize(log->varType)]);
+		}
+		break;
+	default:
+		printf("Unknown type! ERROR!");
+		break;
+	}
+	printf("\n");
 }
 
 void PrintLog(void){
@@ -159,7 +253,7 @@ void PrintLog(void){
 			break;
 		case UINT32:
 			for (j = 0; j < NewEntry->numOfVars; j++){
-				printf("%u, ",(unsigned long) loggingData.uint8[NewEntry->dataLoc+j*4]);
+				printf("%u, ",(unsigned int) loggingData.uint8[NewEntry->dataLoc+j*4]);
 			}
 			break;
 		case INT8:
@@ -174,7 +268,7 @@ void PrintLog(void){
 			break;
 		case INT32:
 			for (j = 0; j < NewEntry->numOfVars; j++){
-				printf("%d, ",(long) loggingData.int8[NewEntry->dataLoc+j]*4);
+				printf("%d, ",(int) loggingData.int8[NewEntry->dataLoc+j]*4);
 			}
 			break;
 		case CHAR:
@@ -185,7 +279,6 @@ void PrintLog(void){
 		printf("\n");
 		i++;
 	}
-
 }
 
 int main (void){
@@ -193,12 +286,10 @@ int main (void){
 	LogData(JOYSTICK ,UINT16, 7, 1,2,3,4,5,6,7,8,9);
 	InitLogger();
 
+	SendLog();
+
 	PrintLog();
 	return 0;
 }
 #endif
 
-
-
-
-/*X32_US_CLOCK*/
