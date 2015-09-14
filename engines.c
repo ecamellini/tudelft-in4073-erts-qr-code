@@ -4,6 +4,14 @@
 
 Engine e1, e2, e3, e4;
 
+void isr_timer(void)
+{
+        (X32_QR_a0 > e1.EngineSetpoint) ? (X32_QR_a0 -= ENGINE_ADJUSTMENT) : (X32_QR_a0 += ENGINE_ADJUSTMENT);
+        (X32_QR_a1 > e2.EngineSetpoint) ? (X32_QR_a1 -= ENGINE_ADJUSTMENT) : (X32_QR_a1 += ENGINE_ADJUSTMENT);
+        (X32_QR_a2 > e3.EngineSetpoint) ? (X32_QR_a2 -= ENGINE_ADJUSTMENT) : (X32_QR_a2 += ENGINE_ADJUSTMENT);
+        (X32_QR_a3 > e4.EngineSetpoint) ? (X32_QR_a3 -= ENGINE_ADJUSTMENT) : (X32_QR_a3 += ENGINE_ADJUSTMENT);
+}
+
 void SetupEngines (void){
 	e1.EngineSetpoint = 0;
 	e2.EngineSetpoint = 0;
@@ -20,21 +28,15 @@ void SetupEngines (void){
 /*this fucntions should be used to set new engine vaules*/
 void SetEngineValues (unsigned short p1, unsigned short p2, unsigned short p3, unsigned short p4){
 	/*clip values at maximum and assing*/
-	p1 < MAX_ENGINE_POWER ? e1.EngineSetpoint = p1 : e1.EngineSetpoint = MAX_ENGINE_POWER;
-	p2 < MAX_ENGINE_POWER ? e2.EngineSetpoint = p2 : e2.EngineSetpoint = MAX_ENGINE_POWER;
-	p3 < MAX_ENGINE_POWER ? e3.EngineSetpoint = p3 : e3.EngineSetpoint = MAX_ENGINE_POWER;
-	p4 < MAX_ENGINE_POWER ? e4.EngineSetpoint = p4 : e4.EngineSetpoint = MAX_ENGINE_POWER;
+	(p1 < MAX_ENGINE_POWER) ? (e1.EngineSetpoint = p1) : (e1.EngineSetpoint = MAX_ENGINE_POWER);
+	(p2 < MAX_ENGINE_POWER) ? (e2.EngineSetpoint = p2) : (e2.EngineSetpoint = MAX_ENGINE_POWER);
+	(p3 < MAX_ENGINE_POWER) ? (e3.EngineSetpoint = p3) : (e3.EngineSetpoint = MAX_ENGINE_POWER);
+	(p4 < MAX_ENGINE_POWER) ? (e4.EngineSetpoint = p4) : (e4.EngineSetpoint = MAX_ENGINE_POWER);
 }
 
 /*------------------------------------------------------------------
  * isr_timer -- timer #1 interrupt handler -- update ae regs QR - Copy pasted from example
  *------------------------------------------------------------------
  */
-void isr_timer(void)
-{
-        X32_QR_a0 > e1.EngineSetpoint ? X32_QR_a0 -= EGINE_ADJUSTMENT : X32_QR_a0 += EGINE_ADJUSTMENT;
-        X32_QR_a1 > e2.EngineSetpoint ? X32_QR_a1 -= EGINE_ADJUSTMENT : X32_QR_a1 += EGINE_ADJUSTMENT;
-        X32_QR_a2 > e3.EngineSetpoint ? X32_QR_a2 -= EGINE_ADJUSTMENT : X32_QR_a2 += EGINE_ADJUSTMENT;
-        X32_QR_a3 > e4.EngineSetpoint ? X32_QR_a3 -= EGINE_ADJUSTMENT : X32_QR_a3 += EGINE_ADJUSTMENT;
-}
+
 
