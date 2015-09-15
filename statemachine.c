@@ -11,7 +11,10 @@ void RunStateMachine(void){
 	{
 		switch(MainState){
 		case SAFE_MODE:
-			SetEngineValues (0,0,0,0);
+			if(FirstTime){
+				FirstTime = 0;
+				SetEngineValues (0,0,0,0);
+			}
 			break;
 
 		case PANIC_MODE:
@@ -21,10 +24,12 @@ void RunStateMachine(void){
 			}
 
 			if(EnginesOff()){
+				SetupEngines();
 				MainState = SAFE_MODE;
 				FirstTime = 1;
 			}
 			break;
+
 		case MANUAL_MODE:
 			/*check for new instructions*/
 
@@ -38,9 +43,14 @@ void RunStateMachine(void){
 
 		case FULL_CONTROLL_MODE: break;
 
-		case SEND_LOG_MODE: break;
+		case SEND_LOG_MODE:
+			SendLog();
+			MainState = SAFE_MODE;
+			break;
 
-		default: MainState = PANIC_MODE; break;
+		default:
+			MainState = PANIC_MODE;
+			break;
 		}
 	}
 }

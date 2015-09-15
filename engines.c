@@ -3,13 +3,18 @@
 #include "x32.h"
 
 Engine e1, e2, e3, e4;
+static int EngineAdjustment = ENGINE_ADJUSTMENT;
+
+void SetEngineAdjustement (int newVal){
+	EngineAdjustment = newVal;
+}
 
 void isr_timer(void)
 {
-        (X32_QR_a0 > e1.EngineSetpoint) ? (X32_QR_a0 -= ENGINE_ADJUSTMENT) : (X32_QR_a0 += ENGINE_ADJUSTMENT);
-        (X32_QR_a1 > e2.EngineSetpoint) ? (X32_QR_a1 -= ENGINE_ADJUSTMENT) : (X32_QR_a1 += ENGINE_ADJUSTMENT);
-        (X32_QR_a2 > e3.EngineSetpoint) ? (X32_QR_a2 -= ENGINE_ADJUSTMENT) : (X32_QR_a2 += ENGINE_ADJUSTMENT);
-        (X32_QR_a3 > e4.EngineSetpoint) ? (X32_QR_a3 -= ENGINE_ADJUSTMENT) : (X32_QR_a3 += ENGINE_ADJUSTMENT);
+        (X32_QR_a0 > e1.EngineSetpoint) ? (X32_QR_a0 -= EngineAdjustment) : (X32_QR_a0 += EngineAdjustment);
+        (X32_QR_a1 > e2.EngineSetpoint) ? (X32_QR_a1 -= EngineAdjustment) : (X32_QR_a1 += EngineAdjustment);
+        (X32_QR_a2 > e3.EngineSetpoint) ? (X32_QR_a2 -= EngineAdjustment) : (X32_QR_a2 += EngineAdjustment);
+        (X32_QR_a3 > e4.EngineSetpoint) ? (X32_QR_a3 -= EngineAdjustment) : (X32_QR_a3 += EngineAdjustment);
 }
 
 void isr_panic_timer(void)
