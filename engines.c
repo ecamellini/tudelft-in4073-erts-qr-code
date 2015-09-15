@@ -12,6 +12,15 @@ void isr_timer(void)
         (X32_QR_a3 > e4.EngineSetpoint) ? (X32_QR_a3 -= ENGINE_ADJUSTMENT) : (X32_QR_a3 += ENGINE_ADJUSTMENT);
 }
 
+void isr_panic_timer(void)
+{
+	(X32_QR_a0 != 0) ? (X32_QR_a0--) : (X32_QR_a0 = 0);
+	(X32_QR_a1 != 0) ? (X32_QR_a1--) : (X32_QR_a1 = 0);
+	(X32_QR_a2 != 0) ? (X32_QR_a2--) : (X32_QR_a2 = 0);
+	(X32_QR_a3 != 0) ? (X32_QR_a3--) : (X32_QR_a3 = 0);
+
+}
+
 void SetupEngines (void){
 	e1.EngineSetpoint = 0;
 	e2.EngineSetpoint = 0;
@@ -25,6 +34,15 @@ void SetupEngines (void){
     ENABLE_INTERRUPT(INTERRUPT_TIMER1);
 }
 
+void EnginePANIC(void){
+    DISABLE_INTERRUPT(INTERRUPT_TIMER1);
+    X32_timer_per = 2 * CLOCKS_PER_MS;
+    SET_INTERRUPT_VECTOR(INTERRUPT_TIMER1, &isr_panic_timer);
+    ENABLE_INTERRUPT(INTERRUPT_TIMER1);
+
+	SetEngineValues (0,0,0,0);
+}
+
 /*this fucntions should be used to set new engine vaules*/
 void SetEngineValues (unsigned short p1, unsigned short p2, unsigned short p3, unsigned short p4){
 	/*clip values at maximum and assing*/
@@ -34,9 +52,9 @@ void SetEngineValues (unsigned short p1, unsigned short p2, unsigned short p3, u
 	(p4 < MAX_ENGINE_POWER) ? (e4.EngineSetpoint = p4) : (e4.EngineSetpoint = MAX_ENGINE_POWER);
 }
 
-/*------------------------------------------------------------------
- * isr_timer -- timer #1 interrupt handler -- update ae regs QR - Copy pasted from example
- *------------------------------------------------------------------
- */
-
-
+bool EnginesOff(void){
+	if(X32_QR_a0 || X32_QR_a0 || X32_QR_a0 || X32_QR_a0){
+		return false;
+	}
+	return true;
+}
