@@ -18,7 +18,7 @@
  	to just create a big statc block on the heap.
 */
 
-LogEntry Log[LOG_ENTRY_SIZE]/* = {{0}}*/;
+LogEntry Log[LOG_ENTRY_SIZE] = {{0}};
 
 union LoggingData loggingData;
 
@@ -177,8 +177,6 @@ void SendLog(void){
 #else
 	}
 #endif
-
-
 }
 
 #ifdef __linux_DEBUG__ /*for debugging purposes, wont be in the quadro copter*/

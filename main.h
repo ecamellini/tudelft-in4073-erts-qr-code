@@ -1,5 +1,3 @@
-#include <stdint.h>
-
 #ifndef MAIN_H
 #define MAIN_H
 
@@ -39,7 +37,9 @@
 	#define fb(A) (byte)((uint16_t)A>>8)
 	#define sb(A) (byte) A&0xFF
 
-	typedef uint8_t				byte;
+	typedef unsigned char		byte;
+	typedef unsigned short		uint16_t;
+	typedef unsigned char		uint8_t;
 
 	//bolean support
 	typedef int 				bool;
