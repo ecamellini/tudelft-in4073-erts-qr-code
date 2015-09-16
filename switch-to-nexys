@@ -10,5 +10,3 @@ cd ../../in4073_xufo/x32-tools/lib-x32
 rm x32.h
 cp ../../x32_nexys.h x32.h
 cd ../
-#make clean
-#make all
