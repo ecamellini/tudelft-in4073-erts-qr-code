@@ -1,6 +1,8 @@
 #include <string.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include "../main.h"
+#include "../protocol.h"
 #include "logger.h"
 
 /* Page 58 of X32 user manual states:
@@ -28,7 +30,7 @@ int InitLogger(){
 	return LogText("Logger Started");
 }
 
-int LogData(LogType msgType ,LogVar varType, unsigned char NumArgs, ...){
+int LogData(LogType msgType ,LogVar varType, byte NumArgs, ...){
 	va_list argp;
 	int i = 0;
 
@@ -54,15 +56,15 @@ int LogData(LogType msgType ,LogVar varType, unsigned char NumArgs, ...){
 
 		switch(varType){
 		case UINT8:
-			loggingData.uint8[CurrentDataEntry] = (unsigned char) va_arg(argp,int);
+			loggingData.uint8[CurrentDataEntry] = (uint8_t) va_arg(argp,int);
 			CurrentDataEntry++;
 			break;
 		case UINT16:
-			loggingData.uint16[CurrentDataEntry/2] = (unsigned short) va_arg(argp,int);
+			loggingData.uint16[CurrentDataEntry/2] = (uint8_t) va_arg(argp,int);
 			CurrentDataEntry += 2;
 			break;
 		case UINT32:
-			loggingData.uint32[CurrentDataEntry/4] = (unsigned int) va_arg(argp,int);
+			loggingData.uint32[CurrentDataEntry/4] = (uint8_t) va_arg(argp,int);
 			CurrentDataEntry += 4;
 			break;
 		case INT8:
@@ -70,7 +72,7 @@ int LogData(LogType msgType ,LogVar varType, unsigned char NumArgs, ...){
 			CurrentDataEntry++;
 			break;
 		case INT16:
-			loggingData.int16[CurrentDataEntry/2] = (short) va_arg(argp,int);
+			loggingData.int16[CurrentDataEntry/2] = (uint16_t) va_arg(argp,int);
 			CurrentDataEntry += 2;
 			break;
 		case INT32:
@@ -158,8 +160,15 @@ void SendLog(void){
 		memcpy(&sendBuffer.data[0], &loggingData.int8[Log[i].dataLoc], TypeToSize(sendBuffer.varType) * sendBuffer.numOfVars);
 
 		msgSize = sendBuffer.numOfVars * TypeToSize(sendBuffer.varType) + 12;
-		/*check if send buffer is empty*/
-		/*send log line*/
+
+		//todo this is just a stub for the integration, Hajo has to check it!
+
+		/* check if send buffer has space for the message */
+		if(uart_buffer_space() > msgSize) {
+			/*send log line*/
+			protocol_send_new_message(TYPE_LOG, msgSize, (void *)&sendBuffer.data[0]);
+			//use debug_printf to send debug info using the protocol to the pc program
+		}
 
 #ifdef __linux_DEBUG__
 		PrintLine(&sendBuffer);

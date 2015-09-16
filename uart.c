@@ -71,6 +71,13 @@ int uart_buffer_size() {
 }
 
 /**
+ * Calculates the amount of space in the send buffer
+ */
+int uart_buffer_space() {
+	return BUFFERSIZE - uart_buffer_size();
+}
+
+/**
  * returns the char from the buffer with a certain offset
  */
 byte uart_get_byte(int offset) {

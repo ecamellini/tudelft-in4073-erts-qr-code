@@ -70,7 +70,7 @@ int main() {
 		}
 
 		if(wait_passed(TIMER_3)) {
-			//protocol_send_message(protocol_create_message(TYPE_CONTROL, sizeof(MessageControl), (void *)message_control), sizeof(MessageControl));
+			protocol_send_new_message(TYPE_CONTROL, sizeof(MessageControl), (void *)message_control);
 			wait_init(TIMER_3, 500);
 		}
 

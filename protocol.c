@@ -90,7 +90,7 @@ bool protocol_parse_message() {
 				payloadptr[i] = uart_get_byte(PAYLOAD_BYTE+i);
 			}
 
-			debug_printf("control: %d %d %d %d", message_control->lift, message_control->pitch, message_control->roll, message_control->yaw);
+			//debug_printf("control: %d %d %d %d", message_control->lift, message_control->pitch, message_control->roll, message_control->yaw);
 
 			message->payload = payloadptr;
 			message->checksum = uart_get_byte(PAYLOAD_BYTE+8);
@@ -111,6 +111,8 @@ bool protocol_parse_message() {
 
 			message->payload = payloadptr;
 			message->checksum = uart_get_byte(PAYLOAD_BYTE+1);
+
+			debug_printf("Mode changed: %d \n\r", message_mode->mode);
 
 			checksum = protocol_calc_checksum(TYPE_MODE, message->payload, plength);
 			if(message->checksum == checksum) {
@@ -258,11 +260,19 @@ void protocol_send_message(Message *message, int plength) {
 	free(message);
 }
 
+/**
+ * Shorthand for protocol_send_message(protocol_create_message(...), ...);
+ */
+void protocol_send_new_message(byte message_type, int plength, void *payload) {
+	protocol_send_message(protocol_create_message(message_type, plength, payload), plength);
+}
+
 void protocol_ack(char type) {
 	//send the acknowledgment
 	uart_send_byte(START_BYTE_VALUE);
 	uart_send_byte(TYPE_ACK);
-	uart_send_byte(TYPE_ACK);
+	uart_send_byte(type);
+	uart_send_byte((uint8_t)(TYPE_ACK + type));
 
 }
 

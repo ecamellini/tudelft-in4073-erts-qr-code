@@ -62,6 +62,7 @@
 	void protocol_send_fixed_message(byte, int, ...);
 	Message* protocol_create_message(byte, int, void*);
 	void protocol_send_message(Message*, int);
+	void protocol_send_new_message(byte, int, void*);
 	void protocol_ack(char);
 	bool protocol_buffer_empty();
 	int protocol_message_size(int);
