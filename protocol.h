@@ -35,10 +35,10 @@
 	 * Word union is defined in main.h, a word is a 2 byte value. The individual bytes are accessible using eg. lift.bytes.byte_msb
 	 */
 	typedef struct message_control {
-		uint16_t lift;
-		uint16_t roll;
-		uint16_t pitch;
-		uint16_t yaw;
+		short int lift;
+		int16_t roll;
+		int16_t pitch;
+		int16_t yaw;
 	} MessageControl;
 
 	typedef struct message_mode {
@@ -47,9 +47,9 @@
 
 
 	typedef struct message_params {
-		uint16_t P0;
-		uint16_t P1;
-		uint16_t P2;
+		int16_t P0;
+		int16_t P1;
+		int16_t P2;
 	} MessageParameters;
 
 	typedef struct message_debug {

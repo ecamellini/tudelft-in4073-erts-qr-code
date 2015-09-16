@@ -1,18 +1,23 @@
 #include "statemachine.h"
+#include "EngineControl/EngineControl.h"
 #include "engines.h"
+#include "debug.h"
 #include "LazyTimer/LazyTimer.h"
 #include "Logger/logger.h"
 
-static ProgramState MainState = MANUAL_MODE;
+static ProgramState MainState = SAFE_MODE;
+ProgramState nextState;
+
 unsigned int FirstTime = 1;
 
-void RunStateMachine(void){
+void RunStateMachine(void) {
 	LazyTimer StateMachineTimer;
 	initTimer(&StateMachineTimer);
 
-	while(1)
-	{
-		switch(MainState){
+	//check if state changes before running state machine
+	changeStateCheck();
+
+	switch(MainState){
 		case SAFE_MODE:
 			if(FirstTime){
 				FirstTime = 0;
@@ -37,10 +42,9 @@ void RunStateMachine(void){
 			break;
 
 		case MANUAL_MODE:
-			/*check for new instructions*/
-
-			/*do new instructions*/
-
+			// instructions are set from the protocol module
+			// update engine values
+			RunManualControl();
 			break;
 
 		case CALIBRATION_MODE: break;
@@ -57,10 +61,64 @@ void RunStateMachine(void){
 		default:
 			MainState = PANIC_MODE;
 			break;
-		}
 	}
 }
 
 void PANIC(void){
 	MainState = PANIC_MODE;
+}
+
+/**
+ * setState is called from e.g. the protocol module to set the state machine to a certain mode.
+ * For some mode checks have to be done before change is valid.
+ */
+void setState(uint8_t state) {
+	nextState = state;
+}
+
+void changeStateCheck() {
+	ProgramState currentState = MainState;
+	switch(nextState) {
+		case SAFE_MODE:
+			// safe state can only be entered if previous mode was panic or engine values are 0?
+			if(MainState == PANIC_MODE || EnginesOff()) {
+				MainState = SAFE_MODE;
+			}
+			break;
+
+		case PANIC_MODE:
+			// panic mode can alway be entered
+			MainState = PANIC_MODE;
+			break;
+
+		case MANUAL_MODE:
+			if(getLift() < 10) {
+				MainState = MANUAL_MODE;
+			}
+			break;
+
+		case CALIBRATION_MODE:
+			break;
+
+		case YAW_CONTROLL_MODE:
+			break;
+
+		case FULL_CONTROLL_MODE:
+			break;
+
+		case SEND_LOG_MODE:
+			//logs can only be send in safe mode, after sending logs state returns automatically to safe
+			if(MainState == SAFE_MODE) {
+				MainState = SEND_LOG_MODE;
+			}
+			break;
+
+		default:
+			break;
+	}
+
+	if(MainState != currentState) {
+		//debug that mode has changed
+		debug_printf("Mode changed: %d \n\r", MainState);
+	}
 }
