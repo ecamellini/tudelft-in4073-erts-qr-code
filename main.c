@@ -36,12 +36,8 @@ int main() {
 
 	debug_printf("Communication established!\r\n");
 
-	//todo implement sending real time telemetry data to computer (control response time, etc. see ass p. 5)
+	//todo implement sending real time telemetry data to computer (control response time, etc. see ass p. 5) -> should be implemented in e.g. engine controller
 	//todo measure timeout
-	//todo empty messages from buffer after parsing
-	//todo free message alloc after using
-	//todo make one function to check/parse messages
-	//todo ack important messages (define on wiki)
 
 	wait_init(TIMER_1, 10);
 	wait_init(TIMER_2, 5000);

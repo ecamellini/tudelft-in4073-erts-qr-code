@@ -122,6 +122,39 @@ bool protocol_parse_message() {
 			}
 
 			break;
+
+		case TYPE_ALGO_PARAMS:
+			payloadptr = malloc(sizeof(MessageParameters));
+			message_params = (MessageParameters *)payloadptr;
+
+			for(i = 0; i < sizeof(MessageParameters); i++) {
+				payloadptr[i] = uart_get_byte(PAYLOAD_BYTE+i);
+			}
+
+			message->payload = payloadptr;
+			message->checksum = uart_get_byte(PAYLOAD_BYTE+6);
+
+			checksum = protocol_calc_checksum(TYPE_ALGO_PARAMS, message->payload, plength);
+			if(message->checksum == checksum) {
+				//call other modules function
+				protocol_ack(TYPE_ALGO_PARAMS);
+				debug_printf("algo p: %d %d %d", message_params->P0, message_params->P1, message_params->P2);
+			} else {
+				//message is discarded
+				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
+			}
+
+			break;
+
+		case TYPE_DEBUG:
+		case TYPE_TELEMTERY:
+		case TYPE_LOG:
+		case TYPE_ACK:
+		default:
+			//only send by fpga and receivemente implemented on pc
+			free(message);
+			return false;
+			break;
 	}
 
 	//remove this message from the buffer: start byte (1), message type (1), payload (~) and checksum (1)
@@ -238,23 +271,5 @@ int protocol_message_size(int type) {
 		return MessageTypeSize[type-1];
 	}
 	return 0;
-}
-
-void protocol_send_realtimeinfo() {
-	Message message;
-	MessageControl messagepl;
-	MessageHeader header;
-	message.type = 1;
-	messagepl.lift = 30;
-	messagepl.pitch = 60;
-	messagepl.roll = 90;
-	messagepl.yaw = 2;
-	/*header.checksum = (byte) header.message_type
-							+ message.lift.bytes[0] + message.lift.bytes[1]
-							+ message.pitch.bytes[0] + message.pitch.bytes[1]
-			                + message.roll.bytes[0] + message.roll.bytes[1]
-							+ message.yaw.bytes[0] + message.yaw.bytes[1];*/
-
-
 }
 
