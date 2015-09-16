@@ -11,12 +11,14 @@
 
 typedef struct LazyTimer{
 	int startTime;
+	int targetTime;
 	int timerRunning;
 }LazyTimer;
 
 void initTimer(LazyTimer * timer);
-void StartTimer(LazyTimer * timer);
 void ResetTimer(LazyTimer * timer);
+
 int TimePassed(LazyTimer * timer, int PassedTime);
+int runTimer(LazyTimer * timer, int waitTime);
 
 #endif

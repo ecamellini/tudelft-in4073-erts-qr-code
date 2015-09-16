@@ -1,11 +1,14 @@
 #include "statemachine.h"
 #include "engines.h"
+#include "LazyTimer/LazyTimer.h"
+#include "Logger/logger.h"
 
 static ProgramState MainState = MANUAL_MODE;
 unsigned int FirstTime = 1;
 
 void RunStateMachine(void){
-
+	LazyTimer StateMachineTimer;
+	initTimer(&StateMachineTimer);
 
 	while(1)
 	{
@@ -21,12 +24,15 @@ void RunStateMachine(void){
 			if(FirstTime){
 				FirstTime = 0;
 				EnginePANIC();
+				ResetTimer(&StateMachineTimer);
 			}
 
 			if(EnginesOff()){
-				SetupEngines();
-				MainState = SAFE_MODE;
-				FirstTime = 1;
+				if(runTimer(&StateMachineTimer, 2000)){
+					SetupEngines();
+					MainState = SAFE_MODE;
+					FirstTime = 1;
+				}
 			}
 			break;
 
