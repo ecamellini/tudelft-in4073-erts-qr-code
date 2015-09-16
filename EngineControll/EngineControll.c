@@ -2,7 +2,7 @@
 #include "MathMacros.h"
 
 #ifndef __linux_DEBUG__
-#include "engines.h"
+#include "../engines.h"
 #endif
 
 static short roll = 0; 	/*side angle - min = -45 degrees, max = 45 degrees*/
@@ -15,7 +15,9 @@ void SetControlls(short Roll, short Pitch, short Yaw, short Lift){
 	roll = Roll >> 7;	/*max +255, min -255*/
 	pitch = Pitch >> 7;	/*max +255, min -255*/
 	yaw = Yaw >> 7;		/*max +255, min -255*/
-	lift = CLAMP(Lift >> 5,0,0x3ff); 	/*max +1023, min 0*/
+	lift = Lift >> 5; 	/*max +1023, min 0*/
+
+	CLAMP(lift,0,0x3ff);
 }
 
 /*should run @ an set interval*/
@@ -39,10 +41,10 @@ void RunManualControll(void){
 	ae2 -= yaw;
 	ae4 -= yaw;
 
-	ae1 = CLAMP(ae1,0,0x3ff);
-	ae2 = CLAMP(ae2,0,0x3ff);
-	ae3 = CLAMP(ae3,0,0x3ff);
-	ae4 = CLAMP(ae4,0,0x3ff);
+	CLAMP(ae1,0,0x3ff);
+	CLAMP(ae2,0,0x3ff);
+	CLAMP(ae3,0,0x3ff);
+	CLAMP(ae4,0,0x3ff);
 
 #ifndef __linux_DEBUG__
 	/*set engine values*/

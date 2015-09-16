@@ -1,11 +1,8 @@
 #ifndef _MATHMACROS_H_GUARD_
 #define _MATHMACROS_H_GUARD_
 
-#define CLAMP(x, low, high) ({\
-  __typeof__(x) __x = (x); \
-  __typeof__(low) __low = (low);\
-  __typeof__(high) __high = (high);\
-  __x > __high ? __high : (__x < __low ? __low : __x);\
-  })
+/* clamps value bewteen 2 values ~ x = x is a nasty stub to ensure nothing happens.*/
+#define CLAMP(x, low, high) (x < low) ? (x = low):((x > high) ? (x = high) : (x = x));
+
 
 #endif
