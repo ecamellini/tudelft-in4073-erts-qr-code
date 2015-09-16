@@ -1,8 +1,8 @@
-
 #include <x32.h>
 #include <stdio.h>
 #include "uart.h"
 #include "main.h"
+#include "debug.h"
 
 /*------------------------------------------------------------------
  * uart_init -- init the uart for communication with the pc
@@ -39,17 +39,16 @@ void uart_init() {
  * isr_rs232_rx -- rs232 rx interrupt handler, fires when byte is received
  *
  */
-void isr_rs232_rx(void)
-{
+void isr_rs232_rx(void) {
 	int	c;
 
 	// may have received > 1 char before IRQ is serviced so loop
 	while (X32_rs232_char) {
-		fifo[iptr++] = X32_rs232_data; // - '0'
+		//fifo[iptr++] = X32_rs232_data; // - '0'
+		fifo[iptr++] = getchar();
 		if (iptr >= BUFFERSIZE)
 			iptr = 0;
 	}
-
 }
 
 /**
@@ -86,20 +85,24 @@ byte uart_get_byte(int offset) {
 /**
  * Discards the first char from the buffer
  */
-void uart_delete_byte() {
-	if(uart_buffer_size() > 0) {
-		optr++;
+bool uart_delete_byte(int offset) {
+	if(uart_buffer_size() >= offset) {
+		optr = (optr+offset)%BUFFERSIZE;
+		return true;
+	}
+	else {
+		return false;
 	}
 }
 
 void uart_print() {
 	int i = 0, j = uart_buffer_size();
 
-	printf("Buffer: ");
+	debug_printf("Buffer: ");
 	for(; i<j; i++) {
-		printf("%2x ", fifo[(optr+i)%BUFFERSIZE]);
+		debug_printf("%2x ", fifo[(optr+i)%BUFFERSIZE]);
 	}
-	printf("\r\n");
+	debug_printf("\n\r");
 }
 
 int uart_checksum(int start, int nbytes) {
@@ -119,15 +122,22 @@ int uart_checksum(int start, int nbytes) {
 void uart_send_byte(byte b) {
 	sndbuf[isndptr] = b;
 	isndptr = (isndptr + 1) % BUFFERSIZE;
-	if(sndready) uart_putchar();
+	#if DEBUG_MODE == DEBUG_MODE_DIRECT
+		debug_printf("%02x ", b);
+	#else
+		if(sndready) uart_putchar();
+	#endif
+
 }
 
 void uart_putchar() {
-	sndready = false;
-	if(isndptr != osndptr) {
-		putchar(sndbuf[osndptr]);
-		osndptr = (osndptr + 1) % BUFFERSIZE;
-	} else {
-		sndready = true;
-	}
+	#if DEBUG_MODE == DEBUG_MODE_PROTOCOL
+		sndready = false;
+		if(isndptr != osndptr && X32_rs232_write) {
+			putchar(sndbuf[osndptr]);
+			osndptr = (osndptr + 1) % BUFFERSIZE;
+		} else {
+			sndready = true;
+		}
+	#endif
 }

@@ -4,7 +4,7 @@
 #define UART_H
 
 	// RX FIFO
-	#define BUFFERSIZE 30
+	#define BUFFERSIZE 100
 	byte	fifo[BUFFERSIZE];
 	int		iptr, optr;
 
@@ -16,7 +16,7 @@
 	void uart_init(void);
 	void isr_rs232_rx(void);
 	void isr_rs232_tx(void);
-	void uart_delete_byte(void);
+	bool uart_delete_byte(int);
 	void uart_print(void);
 	int uart_checksum(int, int);
 	void uart_send_byte(byte);

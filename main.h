@@ -26,6 +26,7 @@
 	#define X32_rs232_data		peripherals[PERIPHERAL_PRIMARY_DATA]
 	#define X32_rs232_stat		peripherals[PERIPHERAL_PRIMARY_STATUS]
 	#define X32_rs232_char		(X32_rs232_stat & 0x02)
+	#define X32_rs232_write		(X32_rs232_stat & 0x01)
 
 	#define X32_wireless_data	peripherals[PERIPHERAL_WIRELESS_DATA]
 	#define X32_wireless_stat	peripherals[PERIPHERAL_WIRELESS_STATUS]
@@ -34,15 +35,11 @@
 	#define X32_button			peripherals[PERIPHERAL_BUTTONS]
 	#define X32_switches		peripherals[PERIPHERAL_SWITCHES]
 
-	typedef uint8_t				byte;
-	typedef union word {
-		uint8_t bytes[2];
-		uint16_t w;
-	} Word;
+	#define word(A, B) (uint16_t)((uint16_t)A<<8|(byte)B)
+	#define fb(A) (byte)((uint16_t)A>>8)
+	#define sb(A) (byte) A&0xFF
 
-	/*typedef struct word {
-		uint8_t bytes[2];
-	} Word;*/
+	typedef uint8_t				byte;
 
 	//bolean support
 	typedef int 				bool;

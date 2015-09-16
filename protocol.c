@@ -1,24 +1,29 @@
 #include "main.h"
 #include "uart.h"
 #include "protocol.h"
+#include "debug.h"
 #include <stdlib.h>
 #include <stdio.h>
 
 /**
  * Check the fifo buffer if it contains a valid message. Bytes before the start byte are discarded.
  */
-bool protocol_check_message() {
+bool _protocol_check_message() {
 	char c, type;
 	int message_size;
+
+	if(uart_buffer_size() < 3) {
+		return false;
+	}
 
 	//delete received bytes until START_BYTE is found, message always starts with a start byte
 	c = uart_get_byte(START_BYTE);
 	while (c != START_BYTE_VALUE) {
-		if(uart_buffer_size() <= 0) {
-			return false;
+		//if buffer is empty, uart_delete_byte will return false
+		if(!uart_delete_byte(1)) {
+			break;
 		}
-		uart_delete_byte();
-		printf("No start byte (0x%2x) \r\n", c);
+		debug_printf("No start byte (0x%2x) \r\n", c);
 
 		c = uart_get_byte(START_BYTE);
 	}
@@ -28,12 +33,16 @@ bool protocol_check_message() {
 	type = uart_get_byte(MESSAGE_TYPE_BYTE);
 
 	//check if type exists and is not zero
-	if(type <= 0 && type > sizeof(MessageTypeSize)) {
+	if(type <= 0 || type > sizeof(MessageTypeSize)) {
+		//if type not exists, remove bytes
+		debug_printf("Wrong type (%d) \r\n", type);
+		uart_delete_byte(MESSAGE_TYPE_BYTE);
 		return false;
 	}
 
+
 	message_size = MessageTypeSize[type-1];
-	printf("payl: %d, mess: %d \r\n", message_size, uart_buffer_size());
+	//debug_printf("payl: %d, mess: %d \r\n", message_size, uart_buffer_size());
 
 	if(uart_buffer_size() >= MIN_MESSAGE_SIZE + message_size) {
 		return true;
@@ -43,93 +52,208 @@ bool protocol_check_message() {
 }
 
 
-byte* protocol_parse_message() {
+bool protocol_parse_message() {
 	// init the variables,
 	// create a pointer for each message type to which with malloc a pointer to memory can be initialised
-	MessageHeader message_header;
+	Message *message = malloc(sizeof(Message));
 	MessageControl *message_control;
+	MessageMode *message_mode;
 	MessageParameters *message_params;
-	byte *message, checksum;
+	byte *payloadptr, checksum;
 	char c;
+	int i, plength;
+
+	//printf("before fetch:\r\n");
+	//uart_print();
 
 	//check if there could be a message
-	if(!protocol_check_message()) {
-		return 0;
+	if(!_protocol_check_message()) {
+		free(message);
+		return false;
 	}
 
 	//process the message further
-	message_header.start_byte = uart_get_byte(START_BYTE);
-	message_header.message_type = uart_get_byte(MESSAGE_TYPE_BYTE);
+	message->startbyte = uart_get_byte(START_BYTE);
+	message->type = uart_get_byte(MESSAGE_TYPE_BYTE);
+
+	//debug_printf("type: %d", message->type);
+
+	plength = protocol_message_size(message->type);
 
 	//create a new pointer to the message in a different variable with the desired type and fill the content
-	switch(message_header.message_type) {
-		case 0x01:
-			message = malloc(sizeof(MessageControl));
-			message_control = (MessageControl *)message;
+	switch(message->type) {
+		case TYPE_CONTROL:
+			payloadptr = malloc(sizeof(MessageControl));
+			message_control = (MessageControl *)payloadptr;
 
-			message_control->header = message_header;
-			message_control->lift.bytes[0] = uart_get_byte(PAYLOAD_BYTE);
-			message_control->lift.bytes[1] = uart_get_byte(PAYLOAD_BYTE+1);
-			message_control->pitch.bytes[0] = uart_get_byte(PAYLOAD_BYTE+2);
-			message_control->pitch.bytes[1] = uart_get_byte(PAYLOAD_BYTE+3);
-			message_control->roll.bytes[0] = uart_get_byte(PAYLOAD_BYTE+4);
-			message_control->roll.bytes[1] = uart_get_byte(PAYLOAD_BYTE+5);
-			message_control->yaw.bytes[0] = uart_get_byte(PAYLOAD_BYTE+6);
-			message_control->yaw.bytes[1] = uart_get_byte(PAYLOAD_BYTE+7);
-
-			message_control->header.checksum = uart_get_byte(PAYLOAD_BYTE+8);
-
-			checksum = uart_checksum(MESSAGE_TYPE_BYTE, 1+MessageTypeSize[message_header.message_type-1]);
-
-			if(message_control->header.checksum == checksum) {
-				//printf();
-			} else {
-				printf("checksum rec: %d calc: %d", message_control->header.checksum, checksum);
+			for(i = 0; i < sizeof(MessageControl); i++) {
+				payloadptr[i] = uart_get_byte(PAYLOAD_BYTE+i);
 			}
-			break;
-		case 0x02:
-			//*message = malloc(sizeof(MessageParameters));
-			message_params = (MessageParameters *)message;
 
-			message_params->header = message_header;
+			debug_printf("control: %d %d %d %d", message_control->lift, message_control->pitch, message_control->roll, message_control->yaw);
+
+			message->payload = payloadptr;
+			message->checksum = uart_get_byte(PAYLOAD_BYTE+8);
+
+			checksum = protocol_calc_checksum(TYPE_CONTROL, message->payload, plength);
+			if(message->checksum == checksum) {
+				//call other modules function
+			} else {
+				//message is discarded
+				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
+			}
+
+			break;
+		case TYPE_MODE:
+			payloadptr = malloc(sizeof(MessageMode));
+			message_mode = (MessageMode *)payloadptr;
+			message_mode->mode = uart_get_byte(PAYLOAD_BYTE);
+
+			message->payload = payloadptr;
+			message->checksum = uart_get_byte(PAYLOAD_BYTE+1);
+
+			checksum = protocol_calc_checksum(TYPE_MODE, message->payload, plength);
+			if(message->checksum == checksum) {
+				//call other modules function
+				protocol_ack(TYPE_MODE);
+			} else {
+				//message is discarded
+				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
+			}
+
 			break;
 	}
 
+	//remove this message from the buffer: start byte (1), message type (1), payload (~) and checksum (1)
 
-	return message;
+	uart_delete_byte(PAYLOAD_BYTE + protocol_message_size(message->type) + 1);
+	//printf("after fetch:\n\r");
+	//uart_print();
+
+	free(message);
+	free(payloadptr);
+
+	return true;
 }
 
-int protocol_calc_checksum(byte *message, int length) {
-	byte sum = 0;
-	int i = 0;
+int protocol_calc_checksum(int type, byte* payload, int length) {
+	//init vars, also sum type
+	byte sum = type;
+	int i;
 
-	//access the message struct like an array, byte by byte
-	for(; i < length; i++) {
+	// access the message struct like an array, byte by byte
+	for(i = 0; i < length; i++) {
 		//sum the bytes, because we use a byte as type, it will overflow many times, which is what we need
-		sum += message[i];
+		sum += payload[i];
 	}
 
 	return sum;
 }
 
-void protocol_fill_message() {
+Message* protocol_create_message(byte message_type, int plength, void *payload) {
+	byte* messageptr = malloc(sizeof(Message));
+	Message* message = (Message *)messageptr;
+	int i, mlength;
+
+	message->type = message_type;
+	mlength = protocol_message_size(message->type);
+
+	if(plength > mlength) {
+		plength = mlength;
+	}
+
+	message->payload = payload;
+	return message;
+}
+
+/**
+ * Send a message, calculates the checksum from the type and payload
+ */
+void protocol_send_fixed_message(byte type, int payload_size, ...) {
+	int i;
+	byte b;
+	byte checksum = type;
+	va_list ap;
+
+	uart_send_byte(START_BYTE_VALUE);
+	uart_send_byte(type);
+
+	va_start(ap, payload_size);
+	for(i = 0; i < payload_size; i++) {
+		b = va_arg(ap, byte);
+		checksum += b;
+		uart_send_byte(b);
+	}
+
+	uart_send_byte(checksum);
+
+	va_end(ap);
+}
+
+void protocol_send_message(Message *message, int plength) {
+	int i, mlength;
+	byte checksum;
+
+	//check type and message/payload length
+	mlength = protocol_message_size(message->type);
+	if(mlength == 0 || plength > mlength) {
+		debug_printf("error");
+		return;
+	}
+
+	//calculate the checksum
+	message->checksum = protocol_calc_checksum(message->type, message->payload, plength);
+
+	//send the message
+	uart_send_byte(START_BYTE_VALUE);
+	uart_send_byte(message->type);
+
+	//send the payload
+	for(i = 0; i < plength; i++) {
+		uart_send_byte(message->payload[i]);
+	}
+
+	//send 0-bytes if the payload is shorter than message size
+	for(; i < mlength; i++) {
+		uart_send_byte(0);
+	}
+
+	//send the checksum
+	uart_send_byte(message->checksum);
+
+	//free the memory
+	free(message);
+}
+
+void protocol_ack(char type) {
+	//send the acknowledgment
+	uart_send_byte(START_BYTE_VALUE);
+	uart_send_byte(TYPE_ACK);
+	uart_send_byte(TYPE_ACK);
 
 }
 
+int protocol_message_size(int type) {
+	if(type > 0 && type < sizeof(MessageTypeSize)) {
+		return MessageTypeSize[type-1];
+	}
+	return 0;
+}
+
 void protocol_send_realtimeinfo() {
-	MessageControl message;
+	Message message;
+	MessageControl messagepl;
 	MessageHeader header;
-	header.message_type = 1;
-	message.header = header;
-	message.lift.w = 30;
-	message.pitch.w = 60;
-	message.roll.w = 90;
-	message.yaw.w = 2;
-	header.checksum = (byte) header.message_type
+	message.type = 1;
+	messagepl.lift = 30;
+	messagepl.pitch = 60;
+	messagepl.roll = 90;
+	messagepl.yaw = 2;
+	/*header.checksum = (byte) header.message_type
 							+ message.lift.bytes[0] + message.lift.bytes[1]
 							+ message.pitch.bytes[0] + message.pitch.bytes[1]
 			                + message.roll.bytes[0] + message.roll.bytes[1]
-							+ message.yaw.bytes[0] + message.yaw.bytes[1];
+							+ message.yaw.bytes[0] + message.yaw.bytes[1];*/
 
 
 }
