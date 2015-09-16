@@ -5,7 +5,7 @@
 #define X32_ms_clock 1 /*this is a stub*/
 
 #else
-#include "main.h"
+#include "../main.h"
 #include <x32.h>
 #endif
 
