@@ -1,10 +1,9 @@
 #include "../EngineControl/EngineControl.h"
 #include "../EngineControl/MathMacros.h"
 #include "../debug.h"
-
-#ifndef __linux_DEBUG__
 #include "../engines.h"
-#endif
+
+
 
 static short roll = 0; 	/*side angle - min = -45 degrees, max = 45 degrees*/
 static short pitch = 0; 	/*forward/backward angle - min = -45 degrees, max = 45 degrees*/
@@ -48,10 +47,6 @@ void RunManualControl(void){
 	CLAMP(ae4,0,0x3ff);
 
 	SetEngineValues(ae1, ae2, ae3, ae4);
-#ifndef __linux_DEBUG__
-	/*set engine values*/
-
-#endif
 }
 
 short getLift() {

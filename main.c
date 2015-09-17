@@ -27,7 +27,7 @@ int main() {
 	struct teststr *test;
 
 	uart_init();
-	SetupEngines();
+	Engines_init();
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);

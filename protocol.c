@@ -286,7 +286,7 @@ void protocol_ack(char type) {
 }
 
 int protocol_message_size(int type) {
-	if(type > 0 && type < sizeof(MessageTypeSize)) {
+	if((type > 0) && (type <= sizeof(MessageTypeSize))) {
 		return MessageTypeSize[type-1];
 	}
 	return 0;

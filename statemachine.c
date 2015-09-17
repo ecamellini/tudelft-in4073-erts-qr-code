@@ -34,9 +34,8 @@ void RunStateMachine(void) {
 
 			if(EnginesOff()){
 				if(runTimer(&StateMachineTimer, 2000)){
-					//reset engine values to 0 and reset timer interrupt to normal isr
-					SetupEngines();
 					setState(SAFE_MODE);
+					Engines_init();
 				}
 			}
 			break;

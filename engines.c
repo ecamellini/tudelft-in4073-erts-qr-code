@@ -1,7 +1,7 @@
-#include "engines.h"
 #include "main.h"
-#include "debug.h"
+#include "engines.h"
 #include "x32.h"
+#include "debug.h"
 
 Engine e1, e2, e3, e4;
 static int EngineAdjustment = ENGINE_ADJUSTMENT;
@@ -12,34 +12,35 @@ void SetEngineAdjustement (int newVal){
 
 void isr_timer(void)
 {
-        //(e1.currentValue > e1.setPoint) ? (e1.currentValue -= EngineAdjustment) : (e1.currentValue += EngineAdjustment);
-        //(e2.currentValue > e2.setPoint) ? (e2.currentValue -= EngineAdjustment) : (e2.currentValue += EngineAdjustment);
-        //(e3.currentValue > e3.setPoint) ? (e3.currentValue -= EngineAdjustment) : (e3.currentValue += EngineAdjustment);
-        //(e4.currentValue > e4.setPoint) ? (e4.currentValue -= EngineAdjustment) : (e4.currentValue += EngineAdjustment);
+		//commented part is faster, but uncomented one is garanteed to work.*/
+		//(e1.real > e1.EngineSetpoint) ? (e1.real -= EngineAdjustment) : (e1.real += EngineAdjustment);
+		//(e2.real > e2.EngineSetpoint) ? (e2.real -= EngineAdjustment) : (e2.real += EngineAdjustment);
+		//(e3.real > e3.EngineSetpoint) ? (e3.real -= EngineAdjustment) : (e3.real += EngineAdjustment);
+		//(e4.real > e4.EngineSetpoint) ? (e4.real -= EngineAdjustment) : (e4.real += EngineAdjustment);
 
 		// this way it's also possible to keep engines at 0 (needed for enginesOff())
-        if(e1.currentValue > e1.setPoint) {
-        	e1.currentValue -= EngineAdjustment;
-        } else if(e1.currentValue < e1.setPoint) {
-        	e1.currentValue += EngineAdjustment;
+        if(e1.real > e1.EngineSetpoint) {
+        	e1.real -= EngineAdjustment;
+        } else if(e1.real < e1.EngineSetpoint) {
+        	e1.real += EngineAdjustment;
         }
 
-        if(e2.currentValue > e2.setPoint) {
-			e2.currentValue -= EngineAdjustment;
-		} else if(e2.currentValue < e2.setPoint) {
-			e2.currentValue += EngineAdjustment;
+        if(e2.real > e2.EngineSetpoint) {
+			e2.real -= EngineAdjustment;
+		} else if(e2.real < e2.EngineSetpoint) {
+			e2.real += EngineAdjustment;
 		}
 
-        if(e3.currentValue > e3.setPoint) {
-			e3.currentValue -= EngineAdjustment;
-		} else if(e3.currentValue < e3.setPoint) {
-			e3.currentValue += EngineAdjustment;
+        if(e3.real > e3.EngineSetpoint) {
+			e3.real -= EngineAdjustment;
+		} else if(e3.real < e3.EngineSetpoint) {
+			e3.real += EngineAdjustment;
 		}
 
-        if(e4.currentValue > e4.setPoint) {
-			e4.currentValue -= EngineAdjustment;
-		} else if(e4.currentValue < e4.setPoint) {
-			e4.currentValue += EngineAdjustment;
+        if(e4.real > e4.EngineSetpoint) {
+			e4.real -= EngineAdjustment;
+		} else if(e4.real < e4.EngineSetpoint) {
+			e4.real += EngineAdjustment;
 		}
 
         _updateEngineValues();
@@ -47,10 +48,10 @@ void isr_timer(void)
 
 void isr_panic_timer(void)
 {
-	(e1.currentValue != 0) ? (e1.currentValue--) : (e1.currentValue = 0);
-	(e2.currentValue != 0) ? (e2.currentValue--) : (e2.currentValue = 0);
-	(e3.currentValue != 0) ? (e3.currentValue--) : (e3.currentValue = 0);
-	(e4.currentValue != 0) ? (e4.currentValue--) : (e4.currentValue = 0);
+	(e1.real != 0) ? (e1.real--) : (e1.real = 0);
+	(e2.real != 0) ? (e2.real--) : (e2.real = 0);
+	(e3.real != 0) ? (e3.real--) : (e3.real = 0);
+	(e4.real != 0) ? (e4.real--) : (e4.real = 0);
 
 	_updateEngineValues();
 }
@@ -60,22 +61,23 @@ void isr_panic_timer(void)
  * copies the current values to the engine registers.
  */
 void _updateEngineValues() {
-	X32_QR_a0 = e1.currentValue;
-	X32_QR_a1 = e2.currentValue;
-	X32_QR_a2 = e3.currentValue;
-	X32_QR_a3 = e4.currentValue;
+	X32_QR_a0 = e1.real;
+	X32_QR_a1 = e2.real;
+	X32_QR_a2 = e3.real;
+	X32_QR_a3 = e4.real;
 }
 
-void SetupEngines(){
-	e1.setPoint = 0;
-	e2.setPoint = 0;
-	e3.setPoint = 0;
-	e4.setPoint = 0;
 
-	e1.currentValue = 0;
-	e2.currentValue = 0;
-	e3.currentValue = 0;
-	e4.currentValue = 0;
+void Engines_init(void){
+	e1.EngineSetpoint = 0;
+	e2.EngineSetpoint = 0;
+	e3.EngineSetpoint = 0;
+	e4.EngineSetpoint = 0;
+
+	e1.real = 0;
+	e2.real = 0;
+	e3.real = 0;
+	e4.real = 0;
 
 	/*Copy pasted from example*/
     X32_timer_per = 2 * CLOCKS_PER_MS;
@@ -100,20 +102,20 @@ void EnginePANIC(void){
  */
 void SetEngineValues(unsigned short p1, unsigned short p2, unsigned short p3, unsigned short p4){
 	/*clip values at maximum and assing*/
-	(p1 < MAX_ENGINE_POWER) ? (e1.setPoint = p1) : (e1.setPoint = MAX_ENGINE_POWER);
-	(p2 < MAX_ENGINE_POWER) ? (e2.setPoint = p2) : (e2.setPoint = MAX_ENGINE_POWER);
-	(p3 < MAX_ENGINE_POWER) ? (e3.setPoint = p3) : (e3.setPoint = MAX_ENGINE_POWER);
-	(p4 < MAX_ENGINE_POWER) ? (e4.setPoint = p4) : (e4.setPoint = MAX_ENGINE_POWER);
+	(p1 < MAX_ENGINE_POWER) ? (e1.EngineSetpoint = p1) : (e1.EngineSetpoint = MAX_ENGINE_POWER);
+	(p2 < MAX_ENGINE_POWER) ? (e2.EngineSetpoint = p2) : (e2.EngineSetpoint = MAX_ENGINE_POWER);
+	(p3 < MAX_ENGINE_POWER) ? (e3.EngineSetpoint = p3) : (e3.EngineSetpoint = MAX_ENGINE_POWER);
+	(p4 < MAX_ENGINE_POWER) ? (e4.EngineSetpoint = p4) : (e4.EngineSetpoint = MAX_ENGINE_POWER);
 }
 
 
 bool EnginesOff(void){
-	if(e1.currentValue || e2.currentValue || e3.currentValue || e4.currentValue){
+	if(e1.real || e2.real || e3.real || e4.real){
 		return false;
 	}
 	return true;
 }
 
 void printEngineValues() {
-	debug_printf("Engines: %d %d %d %d (%d) \n\r", e1.currentValue, e2.currentValue, e3.currentValue, e4.currentValue, EnginesOff());
+	debug_printf("Engines: %d %d %d %d (%d) \n\r", e1.real, e2.real, e3.real, e4.real, EnginesOff());
 }
