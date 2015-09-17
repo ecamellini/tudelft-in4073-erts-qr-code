@@ -1,4 +1,5 @@
 #include "LazyTimer.h"
+#include "../debug.h"
 
 void initTimer(LazyTimer * timer){
 	timer->startTime = 0;
@@ -12,10 +13,8 @@ int runTimer(LazyTimer * timer, int waitTime){
 		timer->targetTime = timer->startTime + waitTime;
 		timer->timerRunning = 1;
 	}
-	else{
-		if(X32_ms_clock > timer->targetTime){
-			return 1;
-		}
+	else if(X32_ms_clock > timer->targetTime){
+		return 1;
 	}
 	return 0;
 }

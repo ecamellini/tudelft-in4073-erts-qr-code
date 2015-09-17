@@ -235,9 +235,14 @@ void protocol_send_message(Message *message, int plength) {
 
 	//check type and message/payload length
 	mlength = protocol_message_size(message->type);
-	if(mlength == 0 || plength > mlength) {
+	if(mlength == 0) {
 		debug_printf("error");
 		return;
+	}
+
+	//if payload size is larger than max message size, cut of the message
+	if(plength > mlength) {
+		plength = mlength;
 	}
 
 	//calculate the checksum

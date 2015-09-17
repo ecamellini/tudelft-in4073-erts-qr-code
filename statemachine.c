@@ -12,7 +12,7 @@ unsigned int FirstTime = 1;
 
 void RunStateMachine(void) {
 	LazyTimer StateMachineTimer;
-	initTimer(&StateMachineTimer);
+	//initTimer(&StateMachineTimer);
 
 	//check if state changes before running state machine
 	changeStateCheck();
@@ -21,7 +21,7 @@ void RunStateMachine(void) {
 		case SAFE_MODE:
 			if(FirstTime){
 				FirstTime = 0;
-				SetEngineValues (0,0,0,0);
+				SetEngineValues(0, 0, 0, 0);
 			}
 			break;
 
@@ -34,9 +34,9 @@ void RunStateMachine(void) {
 
 			if(EnginesOff()){
 				if(runTimer(&StateMachineTimer, 2000)){
+					//reset engine values to 0 and reset timer interrupt to normal isr
 					SetupEngines();
-					MainState = SAFE_MODE;
-					FirstTime = 1;
+					setState(SAFE_MODE);
 				}
 			}
 			break;
@@ -55,11 +55,11 @@ void RunStateMachine(void) {
 
 		case SEND_LOG_MODE:
 			SendLog();
-			MainState = SAFE_MODE;
+			setState(SAFE_MODE);
 			break;
 
 		default:
-			MainState = PANIC_MODE;
+			setState(PANIC_MODE);
 			break;
 	}
 }
@@ -118,6 +118,8 @@ void changeStateCheck() {
 	}
 
 	if(MainState != currentState) {
+		//reset first time flag
+		FirstTime = 1;
 		//debug that mode has changed
 		debug_printf("Mode changed: %d \n\r", MainState);
 	}
