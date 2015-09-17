@@ -1,9 +1,8 @@
 #include "EngineControll.h"
 #include "MathMacros.h"
-
-#ifndef __linux_DEBUG__
 #include "../engines.h"
-#endif
+#include "../debug.h"
+
 
 static short roll = 0; 	/*side angle - min = -45 degrees, max = 45 degrees*/
 static short pitch = 0; 	/*forward/backward angle - min = -45 degrees, max = 45 degrees*/
@@ -46,9 +45,8 @@ void RunManualControll(void){
 	CLAMP(ae3,0,0x3ff);
 	CLAMP(ae4,0,0x3ff);
 
-#ifndef __linux_DEBUG__
-	/*set engine values*/
-#endif
+	SetEngineValues(ae1,ae2,ae3,ae4);
+	debug_printf("%d %d %d %d\n\r", ae1,ae2,ae3,ae4);
 }
 
 #ifdef __linux_DEBUG__

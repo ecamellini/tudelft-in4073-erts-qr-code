@@ -1,6 +1,7 @@
-#include "engines.h"
 #include "main.h"
+#include "engines.h"
 #include "x32.h"
+#include "debug.h"
 
 Engine e1, e2, e3, e4;
 static int EngineAdjustment = ENGINE_ADJUSTMENT;
@@ -11,26 +12,44 @@ void SetEngineAdjustement (int newVal){
 
 void isr_timer(void)
 {
-        (X32_QR_a0 > e1.EngineSetpoint) ? (X32_QR_a0 -= EngineAdjustment) : (X32_QR_a0 += EngineAdjustment);
-        (X32_QR_a1 > e2.EngineSetpoint) ? (X32_QR_a1 -= EngineAdjustment) : (X32_QR_a1 += EngineAdjustment);
-        (X32_QR_a2 > e3.EngineSetpoint) ? (X32_QR_a2 -= EngineAdjustment) : (X32_QR_a2 += EngineAdjustment);
-        (X32_QR_a3 > e4.EngineSetpoint) ? (X32_QR_a3 -= EngineAdjustment) : (X32_QR_a3 += EngineAdjustment);
+	static int i = 0;
+	//commented part is faster, but uncomented one is garanteed to work.*/
+    (e1.real > e1.EngineSetpoint) ? (e1.real -= EngineAdjustment) : (e1.real += EngineAdjustment);
+    (e2.real > e2.EngineSetpoint) ? (e2.real -= EngineAdjustment) : (e2.real += EngineAdjustment);
+    (e3.real > e3.EngineSetpoint) ? (e3.real -= EngineAdjustment) : (e3.real += EngineAdjustment);
+    (e4.real > e4.EngineSetpoint) ? (e4.real -= EngineAdjustment) : (e4.real += EngineAdjustment);
+
+    X32_QR_a0 = e1.real;
+    X32_QR_a1 = e2.real;
+    X32_QR_a2 = e3.real;
+    X32_QR_a3 = e4.real;
+
+    //if(i++ %20 == 0) debug_printf("%d\n\r",e1.real);
 }
 
 void isr_panic_timer(void)
 {
-	(X32_QR_a0 != 0) ? (X32_QR_a0--) : (X32_QR_a0 = 0);
-	(X32_QR_a1 != 0) ? (X32_QR_a1--) : (X32_QR_a1 = 0);
-	(X32_QR_a2 != 0) ? (X32_QR_a2--) : (X32_QR_a2 = 0);
-	(X32_QR_a3 != 0) ? (X32_QR_a3--) : (X32_QR_a3 = 0);
+	(e1.real != 0) ? (e1.real--) : (e1.real = 0);
+	(e2.real != 0) ? (e2.real--) : (e2.real = 0);
+	(e3.real != 0) ? (e3.real--) : (e3.real = 0);
+	(e4.real != 0) ? (e4.real--) : (e4.real = 0);
 
+	X32_QR_a0 = e1.real;
+    X32_QR_a1 = e2.real;
+    X32_QR_a2 = e3.real;
+    X32_QR_a3 = e4.real;
 }
 
-void SetupEngines (void){
+void InitEngines (void){
 	e1.EngineSetpoint = 0;
 	e2.EngineSetpoint = 0;
 	e3.EngineSetpoint = 0;
 	e4.EngineSetpoint = 0;
+
+	e1.real = 0;
+	e2.real = 0;
+	e3.real = 0;
+	e4.real = 0;
 
 	/*Copy pasted from example*/
     X32_timer_per = 2 * CLOCKS_PER_MS;
@@ -58,7 +77,7 @@ void SetEngineValues (unsigned short p1, unsigned short p2, unsigned short p3, u
 }
 
 bool EnginesOff(void){
-	if(X32_QR_a0 || X32_QR_a0 || X32_QR_a0 || X32_QR_a0){
+	if(e1.real || e2.real || e3.real || e4.real){
 		return false;
 	}
 	return true;

@@ -29,7 +29,7 @@ void RunStateMachine(void){
 
 			if(EnginesOff()){
 				if(runTimer(&StateMachineTimer, 2000)){
-					SetupEngines();
+					InitEngines();
 					MainState = SAFE_MODE;
 					FirstTime = 1;
 				}
