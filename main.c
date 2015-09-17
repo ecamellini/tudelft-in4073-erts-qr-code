@@ -1,10 +1,7 @@
-/*------------------------------------------------------------------
- *  main.c
- *------------------------------------------------------------------
- */
-
-
 #include "main.h"
+#include "statemachine.h"
+#include "engines.h"
+#include "EngineControl/EngineControl.h"
 #include "uart.h"
 #include "protocol.h"
 #include "timer.h"
@@ -30,6 +27,7 @@ int main() {
 	struct teststr *test;
 
 	uart_init();
+	Engines_init();
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
@@ -40,8 +38,8 @@ int main() {
 	//todo measure timeout
 
 	wait_init(TIMER_1, 10);
-	wait_init(TIMER_2, 5000);
-	wait_init(TIMER_3, 5000);
+	wait_init(TIMER_2, 0);
+	wait_init(TIMER_3, 500);
 
 	message = malloc(sizeof(MessageControl));
 	message_control = (MessageControl *)message;
@@ -65,13 +63,15 @@ int main() {
 		}
 
 		if(wait_passed(TIMER_2)) {
-			uart_print();
-			wait_init(TIMER_2, 1000);
+			RunStateMachine();
+			wait_init(TIMER_2, 100);
 		}
 
 		if(wait_passed(TIMER_3)) {
-			protocol_send_new_message(TYPE_CONTROL, sizeof(MessageControl), (void *)message_control);
-			wait_init(TIMER_3, 500);
+			printControlValues();
+			printEngineValues();
+			//protocol_send_new_message(TYPE_CONTROL, sizeof(MessageControl), (void *)message_control);
+			wait_init(TIMER_3, 1500);
 		}
 
 		delay(1);

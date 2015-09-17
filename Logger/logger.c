@@ -26,7 +26,7 @@ unsigned short CurrentLogEntry = 0;
 unsigned short CurrentDataEntry = 0;
 
 
-int InitLogger(){
+int Logger_init(void){
 	return LogText("Logger Started");
 }
 

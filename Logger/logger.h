@@ -50,7 +50,7 @@ typedef struct LogSendFormat{
 	char data[100];
 }LogSendFormat;
 
-int InitLogger(void);
+int Logger_init(void);
 int LogData(LogType msgType ,LogVar varType, unsigned char NumArgs, ...);
 int LogText(const char * text);
 void SendLog(void);

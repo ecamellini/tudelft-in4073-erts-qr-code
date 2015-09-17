@@ -40,7 +40,7 @@ void isr_panic_timer(void)
     X32_QR_a3 = e4.real;
 }
 
-void InitEngines (void){
+void Engines_init(void){
 	e1.EngineSetpoint = 0;
 	e2.EngineSetpoint = 0;
 	e3.EngineSetpoint = 0;
@@ -67,7 +67,9 @@ void EnginePANIC(void){
 	SetEngineValues (0,0,0,0);
 }
 
-/*this fucntions should be used to set new engine vaules*/
+/**
+ * this fucntions should be used to set new engine vaules
+ */
 void SetEngineValues (unsigned short p1, unsigned short p2, unsigned short p3, unsigned short p4){
 	/*clip values at maximum and assing*/
 	(p1 < MAX_ENGINE_POWER) ? (e1.EngineSetpoint = p1) : (e1.EngineSetpoint = MAX_ENGINE_POWER);
@@ -76,9 +78,14 @@ void SetEngineValues (unsigned short p1, unsigned short p2, unsigned short p3, u
 	(p4 < MAX_ENGINE_POWER) ? (e4.EngineSetpoint = p4) : (e4.EngineSetpoint = MAX_ENGINE_POWER);
 }
 
+
 bool EnginesOff(void){
 	if(e1.real || e2.real || e3.real || e4.real){
 		return false;
 	}
 	return true;
+}
+
+void printEngineValues() {
+	debug_printf("Engines: %d %d %d %d \n\r", X32_QR_a0, X32_QR_a1, X32_QR_a2, X32_QR_a3);
 }

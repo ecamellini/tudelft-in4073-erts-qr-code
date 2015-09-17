@@ -2,6 +2,8 @@
 #include "uart.h"
 #include "protocol.h"
 #include "debug.h"
+#include "statemachine.h"
+#include "EngineControl/EngineControl.h"
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -98,6 +100,7 @@ bool protocol_parse_message() {
 			checksum = protocol_calc_checksum(TYPE_CONTROL, message->payload, plength);
 			if(message->checksum == checksum) {
 				//call other modules function
+				SetControls(message_control->roll, message_control->pitch, message_control->yaw, message_control->lift);
 			} else {
 				//message is discarded
 				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
@@ -112,11 +115,12 @@ bool protocol_parse_message() {
 			message->payload = payloadptr;
 			message->checksum = uart_get_byte(PAYLOAD_BYTE+1);
 
-			debug_printf("Mode changed: %d \n\r", message_mode->mode);
+			//debug_printf("Mode changed: %d \n\r", message_mode->mode);
 
 			checksum = protocol_calc_checksum(TYPE_MODE, message->payload, plength);
 			if(message->checksum == checksum) {
 				//call other modules function
+				setState(message_mode->mode);
 				protocol_ack(TYPE_MODE);
 			} else {
 				//message is discarded

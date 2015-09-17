@@ -1,7 +1,8 @@
-#include "EngineControll.h"
-#include "MathMacros.h"
-#include "../engines.h"
+#include "../EngineControl/EngineControl.h"
+#include "../EngineControl/MathMacros.h"
 #include "../debug.h"
+#include "../engines.h"
+
 
 
 static short roll = 0; 	/*side angle - min = -45 degrees, max = 45 degrees*/
@@ -10,7 +11,7 @@ static short yaw = 0; 	/*twist - min = turn left, max is turn right*/
 static short lift = 0;
 
 
-void SetControlls(short Roll, short Pitch, short Yaw, short Lift){
+void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
 	roll = Roll >> 7;	/*max +255, min -255*/
 	pitch = Pitch >> 7;	/*max +255, min -255*/
 	yaw = Yaw >> 7;		/*max +255, min -255*/
@@ -21,7 +22,7 @@ void SetControlls(short Roll, short Pitch, short Yaw, short Lift){
 
 /*should run @ an set interval*/
 /*anti stalling is handled by the motor cotroller itself*/
-void RunManualControll(void){
+void RunManualControl(void){
 
 	/*ensure no negative value for lift*/
 	int ae1 = lift;
@@ -45,8 +46,15 @@ void RunManualControll(void){
 	CLAMP(ae3,0,0x3ff);
 	CLAMP(ae4,0,0x3ff);
 
-	SetEngineValues(ae1,ae2,ae3,ae4);
-	debug_printf("%d %d %d %d\n\r", ae1,ae2,ae3,ae4);
+	SetEngineValues(ae1, ae2, ae3, ae4);
+}
+
+short getLift() {
+	return lift;
+}
+
+void printControlValues() {
+	debug_printf("controls: %d %d %d %d \n\r", roll, pitch, yaw, lift);
 }
 
 #ifdef __linux_DEBUG__
