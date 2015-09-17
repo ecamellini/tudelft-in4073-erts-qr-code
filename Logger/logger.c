@@ -159,14 +159,16 @@ void SendLog(void){
 		/*ohhh, if i see how dirty this is 0.o*/
 		memcpy(&sendBuffer.data[0], &loggingData.int8[Log[i].dataLoc], TypeToSize(sendBuffer.varType) * sendBuffer.numOfVars);
 
-		msgSize = sendBuffer.numOfVars * TypeToSize(sendBuffer.varType) + 12;
+		msgSize = sendBuffer.numOfVars * TypeToSize(sendBuffer.varType) + 16;
 
 		//todo this is just a stub for the integration, Hajo has to check it!
 
 		/* check if send buffer has space for the message */
+		while(!(uart_buffer_space() > msgSize));
+
 		if(uart_buffer_space() > msgSize) {
 			/*send log line*/
-			protocol_send_new_message(TYPE_LOG, msgSize, (void *)&sendBuffer.data[0]);
+			protocol_send_new_message(TYPE_LOG, msgSize, (void *)&sendBuffer);
 			//use debug_printf to send debug info using the protocol to the pc program
 		}
 

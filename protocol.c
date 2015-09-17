@@ -232,7 +232,7 @@ void protocol_send_message(Message *message, int plength) {
 	//check type and message/payload length
 	mlength = protocol_message_size(message->type);
 	if(mlength == 0 || plength > mlength) {
-		debug_printf("error");
+		debug_printf("error, msg too big\n\r");
 		return;
 	}
 
@@ -277,7 +277,7 @@ void protocol_ack(char type) {
 }
 
 int protocol_message_size(int type) {
-	if(type > 0 && type < sizeof(MessageTypeSize)) {
+	if((type > 0) && (type <= sizeof(MessageTypeSize))) {
 		return MessageTypeSize[type-1];
 	}
 	return 0;
