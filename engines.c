@@ -78,8 +78,6 @@ void Engines_init(void){
     SET_INTERRUPT_VECTOR(INTERRUPT_TIMER1, &isr_timer);
     SET_INTERRUPT_PRIORITY(INTERRUPT_TIMER1, 22);
     ENABLE_INTERRUPT(INTERRUPT_TIMER1);
-
-    _updateEngineValues();
 }
 
 void EnginePANIC(void){

@@ -30,7 +30,7 @@ int main() {
 
 	uart_init();
 	Engines_init();
-	initTimer(message_timer);
+	initTimer(&message_timer);
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
@@ -62,7 +62,7 @@ int main() {
 			//check for new messages
 			//printf("\n\r");
 			if(protocol_parse_message()) {
-				ResetTimer(message_timer);
+				ResetTimer(&message_timer);
 				RunStateMachine();
 			}
 			wait_init(TIMER_1, 20);
@@ -80,7 +80,7 @@ int main() {
 			wait_init(TIMER_3, 1500);
 		}
 
-		if(runTimer(message_timer)) {
+		if(runTimer(&message_timer, 500)) {
 			PANIC();
 		}
 
