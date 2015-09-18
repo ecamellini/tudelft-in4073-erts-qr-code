@@ -26,11 +26,13 @@ int main() {
 	byte *message;
 	MessageControl *message_control;
 	struct teststr *test;
-	LazyTimer message_timer;
+	LazyTimer parse_timer, debug_timer, com_timeout_timer;
 
 	uart_init();
 	Engines_init();
-	initTimer(&message_timer);
+	initTimer(&parse_timer);
+	initTimer(&debug_timer);
+	initTimer(&com_timeout_timer);
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
@@ -38,7 +40,7 @@ int main() {
 	debug_printf("Communication established!\r\n");
 
 	//todo implement sending real time telemetry data to computer (control response time, etc. see ass p. 5) -> should be implemented in e.g. engine controller
-	//todo measure timeout
+	//todo improve timeout measurement
 
 	wait_init(TIMER_1, 10);
 	wait_init(TIMER_2, 0);
@@ -58,28 +60,26 @@ int main() {
 	debug_printf("typesize: %d \n\r", sizeof(message_control));
 
 	while (1) {
-		if(wait_passed(TIMER_1)) {
+		if(runTimer(&parse_timer, 20)) {
 			//check for new messages
 			//printf("\n\r");
 			if(protocol_parse_message()) {
-				ResetTimer(&message_timer);
+				ResetTimer(&com_timeout_timer);
 			}
-			wait_init(TIMER_1, 20);
-		}
-
-		if(wait_passed(TIMER_2)) {
 			RunStateMachine();
-			wait_init(TIMER_2, 100);
+			ResetTimer(&parse_timer);
 		}
 
-		if(wait_passed(TIMER_3)) {
+		if(runTimer(&debug_timer, 500)) {
 			printControlValues();
 			printEngineValues();
-			//protocol_send_new_message(TYPE_CONTROL, sizeof(MessageControl), (void *)message_control);
-			wait_init(TIMER_3, 1500);
+			if(protocol_log_requested()) {
+				//protocol_send_new_message(TYPE_LOG_SENSORS, protocol_message_size(TYPE_LOG_SENSORS), (void *)message_control);
+			}
+			ResetTimer(&debug_timer);
 		}
 
-		if(runTimer(&message_timer, 500)) {
+		if(runTimer(&com_timeout_timer, 500)) {
 			PANIC();
 		}
 

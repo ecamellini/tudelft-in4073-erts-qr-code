@@ -168,7 +168,7 @@ void SendLog(void){
 
 		if(uart_buffer_space() > msgSize) {
 			/*send log line*/
-			protocol_send_new_message(TYPE_LOG, msgSize, (void *)&sendBuffer);
+			//protocol_send_new_message(TYPE_LOG, msgSize, (void *)&sendBuffer);
 			//use debug_printf to send debug info using the protocol to the pc program
 		}
 

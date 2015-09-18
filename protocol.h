@@ -12,11 +12,14 @@
 	#define TYPE_ALGO_PARAMS	3
 	#define TYPE_DEBUG			4
 	#define TYPE_TELEMTERY		5
-	#define TYPE_LOG			6
-	#define TYPE_ACK			7
+	#define TYPE_ACK			6
+	#define TYPE_LOG_START		7
+	#define TYPE_LOG_REQUEST	8
+	#define TYPE_LOG_SENSORS	9
+	#define TYPE_LOG_TELEMETRY  10
 
 	//define the size of the message types
-	byte MessageTypeSize[6] = {8, 1, 6, 30, 4, 100};
+	byte MessageTypeSize[] = {8, 1, 6, 30, 4, 1, 0, 0, 16, 32};
 
 	typedef struct message {
 		byte startbyte;
@@ -64,7 +67,8 @@
 	void protocol_send_message(Message*, int);
 	void protocol_send_new_message(byte, int, void*);
 	void protocol_ack(char);
-	bool protocol_buffer_empty();
+	bool protocol_buffer_empty(void);
+	bool protocol_log_requested(void);
 	int protocol_message_size(int);
 
 #endif

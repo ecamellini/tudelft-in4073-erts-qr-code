@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+bool log_requested; //global var is initialized by compiler to 0
+
 /**
  * Check the fifo buffer if it contains a valid message. Bytes before the start byte are discarded.
  */
@@ -43,7 +45,7 @@ bool _protocol_check_message() {
 	}
 
 
-	message_size = MessageTypeSize[type-1];
+	message_size = protocol_message_size(type);
 	//debug_printf("payl: %d, mess: %d \r\n", message_size, uart_buffer_size());
 
 	if(uart_buffer_size() >= MIN_MESSAGE_SIZE + message_size) {
@@ -156,9 +158,29 @@ bool protocol_parse_message() {
 
 			break;
 
+		case TYPE_LOG_START:
+			if(uart_checksum(MESSAGE_TYPE_BYTE, 1)) {
+				//checksum is right, so call log module function to start logging
+				checksum_right = true;
+				protocol_ack(TYPE_LOG_START);
+				//SensorLoggerStart();
+			}
+			break;
+
+		case TYPE_LOG_REQUEST:
+			if(uart_checksum(MESSAGE_TYPE_BYTE, 1)) {
+				//checksum is right, so call log module function to start sending log
+				checksum_right = true;
+				log_requested = true;
+				protocol_ack(TYPE_LOG_REQUEST);
+				//SensorLoggerRequest();
+			}
+			break;
+
+		case TYPE_LOG_SENSORS:
+		case TYPE_LOG_TELEMETRY:
 		case TYPE_DEBUG:
 		case TYPE_TELEMTERY:
-		case TYPE_LOG:
 		case TYPE_ACK:
 		default:
 			//only send by fpga and receivemente implemented on pc
@@ -296,3 +318,6 @@ int protocol_message_size(int type) {
 	return 0;
 }
 
+bool protocol_log_requested() {
+	return log_requested;
+}
