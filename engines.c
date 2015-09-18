@@ -43,7 +43,10 @@ void isr_timer(void)
 			e4.real += EngineAdjustment;
 		}
 
-        _updateEngineValues();
+    	X32_QR_a0 = e1.real;
+    	X32_QR_a1 = e2.real;
+    	X32_QR_a2 = e3.real;
+    	X32_QR_a3 = e4.real;
 }
 
 void isr_panic_timer(void)
@@ -53,20 +56,11 @@ void isr_panic_timer(void)
 	(e3.real != 0) ? (e3.real--) : (e3.real = 0);
 	(e4.real != 0) ? (e4.real--) : (e4.real = 0);
 
-	_updateEngineValues();
-}
-
-/**
- * function should only be called from within this file
- * copies the current values to the engine registers.
- */
-void _updateEngineValues() {
 	X32_QR_a0 = e1.real;
 	X32_QR_a1 = e2.real;
 	X32_QR_a2 = e3.real;
 	X32_QR_a3 = e4.real;
 }
-
 
 void Engines_init(void){
 	e1.EngineSetpoint = 0;
@@ -90,7 +84,7 @@ void Engines_init(void){
 
 void EnginePANIC(void){
     DISABLE_INTERRUPT(INTERRUPT_TIMER1);
-    X32_timer_per = 2 * CLOCKS_PER_MS;
+    X32_timer_per = 20 * CLOCKS_PER_MS;
     SET_INTERRUPT_VECTOR(INTERRUPT_TIMER1, &isr_panic_timer);
     ENABLE_INTERRUPT(INTERRUPT_TIMER1);
 

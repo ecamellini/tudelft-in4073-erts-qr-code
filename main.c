@@ -2,6 +2,7 @@
 #include "statemachine.h"
 #include "engines.h"
 #include "EngineControl/EngineControl.h"
+#include "LazyTimer/LazyTimer.h"
 #include "uart.h"
 #include "protocol.h"
 #include "timer.h"
@@ -25,9 +26,11 @@ int main() {
 	byte *message;
 	MessageControl *message_control;
 	struct teststr *test;
+	LazyTimer message_timer;
 
 	uart_init();
 	Engines_init();
+	initTimer(message_timer);
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
@@ -58,7 +61,10 @@ int main() {
 		if(wait_passed(TIMER_1)) {
 			//check for new messages
 			//printf("\n\r");
-			protocol_parse_message();
+			if(protocol_parse_message()) {
+				ResetTimer(message_timer);
+				RunStateMachine();
+			}
 			wait_init(TIMER_1, 20);
 		}
 
@@ -72,6 +78,10 @@ int main() {
 			printEngineValues();
 			//protocol_send_new_message(TYPE_CONTROL, sizeof(MessageControl), (void *)message_control);
 			wait_init(TIMER_3, 1500);
+		}
+
+		if(runTimer(message_timer)) {
+			PANIC();
 		}
 
 		delay(1);

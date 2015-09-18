@@ -64,6 +64,7 @@ bool protocol_parse_message() {
 	byte *payloadptr, checksum;
 	char c;
 	int i, plength;
+	bool checksum_right = false;
 
 	//printf("before fetch:\r\n");
 	//uart_print();
@@ -101,6 +102,7 @@ bool protocol_parse_message() {
 			if(message->checksum == checksum) {
 				//call other modules function
 				SetControls(message_control->roll, message_control->pitch, message_control->yaw, message_control->lift);
+				checksum_right = true;
 			} else {
 				//message is discarded
 				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
@@ -122,6 +124,7 @@ bool protocol_parse_message() {
 				//call other modules function
 				setState(message_mode->mode);
 				protocol_ack(TYPE_MODE);
+				checksum_right = true;
 			} else {
 				//message is discarded
 				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
@@ -145,6 +148,7 @@ bool protocol_parse_message() {
 				//call other modules function
 				protocol_ack(TYPE_ALGO_PARAMS);
 				debug_printf("algo p: %d %d %d", message_params->P0, message_params->P1, message_params->P2);
+				checksum_right = true;
 			} else {
 				//message is discarded
 				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
@@ -172,7 +176,7 @@ bool protocol_parse_message() {
 	free(message);
 	free(payloadptr);
 
-	return true;
+	return checksum_right;
 }
 
 int protocol_calc_checksum(int type, byte* payload, int length) {
