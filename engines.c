@@ -1,6 +1,7 @@
 #include "main.h"
 #include "engines.h"
 #include "x32.h"
+#include "Logger/SensorLogger.h"
 #include "debug.h"
 
 Engine e1, e2, e3, e4;
@@ -47,6 +48,10 @@ void isr_timer(void)
     	X32_QR_a1 = e2.real;
     	X32_QR_a2 = e3.real;
     	X32_QR_a3 = e4.real;
+
+    	if(SensorLoggerStatus()){
+    		SensorLoggerRun();
+    	}
 }
 
 void isr_panic_timer(void)
