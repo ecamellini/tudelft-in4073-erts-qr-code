@@ -36,10 +36,10 @@ void RunManualControl(void){
 	ae1 += pitch;
 	ae3 -= pitch;
 
-	ae1 += yaw;
-	ae3 += yaw;
-	ae2 -= yaw;
-	ae4 -= yaw;
+	ae1 -= yaw;
+	ae3 -= yaw;
+	ae2 += yaw;
+	ae4 += yaw;
 
 	CLAMP(ae1,0,0x3ff);
 	CLAMP(ae2,0,0x3ff);

@@ -9,5 +9,6 @@ void PANIC(void);
 void RunStateMachine(void);
 void setState(uint8_t);
 void changeStateCheck(void);
+void PANIC(void);
 
 #endif
