@@ -4,6 +4,7 @@
 #include "debug.h"
 #include "statemachine.h"
 #include "EngineControl/EngineControl.h"
+#include "Logger/SensorLogger.h"
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -163,7 +164,7 @@ bool protocol_parse_message() {
 				//checksum is right, so call log module function to start logging
 				checksum_right = true;
 				protocol_ack(TYPE_LOG_START);
-				//SensorLoggerStart();
+				SensorLoggerStart();
 			}
 			break;
 
@@ -173,7 +174,6 @@ bool protocol_parse_message() {
 				checksum_right = true;
 				log_requested = true;
 				protocol_ack(TYPE_LOG_REQUEST);
-				//SensorLoggerRequest();
 			}
 			break;
 

@@ -3,6 +3,7 @@
 #include "engines.h"
 #include "EngineControl/EngineControl.h"
 #include "LazyTimer/LazyTimer.h"
+#include "Logger/SensorLogger.h"
 #include "uart.h"
 #include "protocol.h"
 #include "timer.h"
@@ -22,7 +23,7 @@ int malloc_memory_size = 1024;
  */
 int main() {
 	char c;
-	int i;
+	int i, j;
 	byte *message;
 	MessageControl *message_control;
 	struct teststr *test;
@@ -33,6 +34,8 @@ int main() {
 	initTimer(&parse_timer);
 	initTimer(&debug_timer);
 	initTimer(&com_timeout_timer);
+
+	j = 500;
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
@@ -70,11 +73,12 @@ int main() {
 			ResetTimer(&parse_timer);
 		}
 
-		if(runTimer(&debug_timer, 500)) {
+		if(runTimer(&debug_timer, j)) {
 			printControlValues();
 			printEngineValues();
 			if(protocol_log_requested()) {
-				//protocol_send_new_message(TYPE_LOG_SENSORS, protocol_message_size(TYPE_LOG_SENSORS), (void *)message_control);
+				SensorLoggerSendLog();
+				j = 50;
 			}
 			ResetTimer(&debug_timer);
 		}

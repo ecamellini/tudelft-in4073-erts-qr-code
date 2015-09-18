@@ -9,5 +9,7 @@ typedef struct Log500Hz{
 
 void SensorLoggerRun(void);
 bool SensorLoggerStatus(void);
+void SensorLoggerStart(void);
+void SensorLoggerSendLog(void);
 
 #endif
