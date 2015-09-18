@@ -63,7 +63,6 @@ int main() {
 			//printf("\n\r");
 			if(protocol_parse_message()) {
 				ResetTimer(&message_timer);
-				RunStateMachine();
 			}
 			wait_init(TIMER_1, 20);
 		}

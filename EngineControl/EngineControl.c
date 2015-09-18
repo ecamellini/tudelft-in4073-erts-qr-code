@@ -49,8 +49,8 @@ void RunManualControl(void){
 	SetEngineValues(ae1, ae2, ae3, ae4);
 }
 
-short getLift() {
-	return lift;
+short controlsZero() {
+	return (roll == 0 && pitch == 0 && yaw == 0 && lift == 0);
 }
 
 void printControlValues() {

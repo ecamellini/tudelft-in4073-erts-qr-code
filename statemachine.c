@@ -91,7 +91,7 @@ void changeStateCheck() {
 			break;
 
 		case MANUAL_MODE:
-			if(getLift() == 0) {
+			if(controlsZero()) {
 				MainState = MANUAL_MODE;
 			}
 			break;
