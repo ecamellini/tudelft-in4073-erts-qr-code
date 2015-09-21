@@ -9,11 +9,9 @@ static ProgramState MainState = SAFE_MODE;
 ProgramState nextState;
 
 unsigned int FirstTime = 1;
+LazyTimer StateMachineTimer;
 
 void RunStateMachine(void) {
-	LazyTimer StateMachineTimer;
-	//initTimer(&StateMachineTimer);
-
 	//check if state changes before running state machine
 	changeStateCheck();
 
@@ -77,11 +75,20 @@ void setState(uint8_t state) {
 
 void changeStateCheck() {
 	ProgramState currentState = MainState;
+
+	//save compute power if state does not have to be changed
+	if(nextState == MainState) {
+		return;
+	}
+
 	switch(nextState) {
 		case SAFE_MODE:
 			// safe state can only be entered if previous mode was panic or engine values are 0?
-			if(MainState == PANIC_MODE || EnginesOff()) {
+			if(EnginesOff()) {
 				MainState = SAFE_MODE;
+			}
+			else if(MainState != PANIC_MODE) {
+				setState(PANIC_MODE);
 			}
 			break;
 
@@ -120,6 +127,6 @@ void changeStateCheck() {
 		//reset first time flag
 		FirstTime = 1;
 		//debug that mode has changed
-		debug_printf("Mode changed: %d \n\r", MainState);
+		debug_printf("Mode changed: %d->%d \n\r", currentState, MainState);
 	}
 }

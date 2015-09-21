@@ -38,7 +38,7 @@ void SensorLoggerSendLog(void){
 	int msgSize = 3 + sizeof(Log500Hz);
 
 	if((LogPtr < &Log[5000]) && (logStatus != 0)){
-		while(uart_buffer_space() > msgSize)
+		if(uart_buffer_space() > msgSize)
 		{
 			/*send log line*/
 			protocol_send_new_message(TYPE_LOG_SENSORS, msgSize, (void *)&LogPtr);

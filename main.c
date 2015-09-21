@@ -73,13 +73,13 @@ int main() {
 			ResetTimer(&parse_timer);
 		}
 
-		if(runTimer(&debug_timer, j)) {
+		if(runTimer(&debug_timer, 500)) {
 			printControlValues();
 			printEngineValues();
-			if(protocol_log_requested()) {
+			/*if(protocol_log_requested()) {
 				SensorLoggerSendLog();
 				j = 50;
-			}
+			}*/
 			ResetTimer(&debug_timer);
 		}
 

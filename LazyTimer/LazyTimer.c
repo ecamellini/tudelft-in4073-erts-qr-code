@@ -11,7 +11,7 @@ int runTimer(LazyTimer * timer, int waitTime){
 	if(!timer->timerRunning){
 		timer->startTime = X32_ms_clock;
 		timer->targetTime = timer->startTime + waitTime;
-		timer->timerRunning = 1;
+		timer->timerRunning = true;
 	}
 	else if(X32_ms_clock > timer->targetTime){
 		return 1;

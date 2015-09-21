@@ -10,9 +10,9 @@
 #endif
 
 typedef struct LazyTimer{
-	int startTime;
-	int targetTime;
-	int timerRunning;
+	unsigned int startTime;
+	unsigned int targetTime;
+	unsigned int timerRunning;
 }LazyTimer;
 
 void initTimer(LazyTimer * timer);
