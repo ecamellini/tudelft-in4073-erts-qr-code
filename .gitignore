@@ -10,6 +10,8 @@
 /LazyTimer/LazyTimer.o
 /Logger/logger.d
 /Logger/logger.o
+/Logger/SensorLogger.d
+/Logger/SensorLogger.o
 /engines.d
 /engines.o
 /main.ce
