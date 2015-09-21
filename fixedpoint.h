@@ -1,0 +1,29 @@
+#ifndef FIXEDPOINT_H
+#define FIXEDPOINT_H
+
+	#define INT_BSIZE 		32 //the type bit size
+	//#define INIT_PRECISION 	32 //the precision of newly initiated FixedPoint
+
+	#define FIXEDPT_ONE	((int)((int)1 << FIXEDPT_FBITS))
+	#define FIXEDPT_ONE_HALF (FIXEDPT_ONE >> 1)
+	#define FIXEDPT_TWO	(FIXEDPT_ONE + FIXEDPT_ONE)
+
+	#define fp_from_int(N, P) ( (int)( N * (int)(1 << P) ) + ((N) >= 0 ? 0.5 : -0.5) )
+	#define fp(N, P) fp_cons(fp_from_int(N, P), P)
+	#define fp_mask(P) ((1 << P) - 1)
+	#define fp_int(N,P) (N >> P)
+	#define fp_frac(N,P) ( N & fp_mask(P) )
+
+	typedef struct fixed_point {
+		int n; //number
+		int p; //precision
+	} FixedPoint;
+
+
+	FixedPoint fp_cons(int N, int P);
+	FixedPoint fp_mul(FixedPoint A, FixedPoint B);
+	FixedPoint fp_div(FixedPoint A, FixedPoint B);
+	void fp_conv(FixedPoint* A, int precision);
+	void fp_print(FixedPoint A, char *str);
+
+#endif

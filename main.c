@@ -1,6 +1,7 @@
 #include "main.h"
 #include "statemachine.h"
 #include "engines.h"
+#include "fixedpoint.h"
 #include "EngineControl/EngineControl.h"
 #include "LazyTimer/LazyTimer.h"
 #include "Logger/SensorLogger.h"
@@ -28,6 +29,8 @@ int main() {
 	MessageControl *message_control;
 	struct teststr *test;
 	LazyTimer parse_timer, debug_timer, com_timeout_timer;
+	FixedPoint a, b;
+	char dstr[10];
 
 	uart_init();
 	Engines_init();
@@ -49,6 +52,7 @@ int main() {
 	wait_init(TIMER_2, 0);
 	wait_init(TIMER_3, 500);
 
+	/*
 	message = malloc(sizeof(MessageControl));
 	message_control = (MessageControl *)message;
 
@@ -60,7 +64,12 @@ int main() {
 	for(i = 0; i < 15; i++) {
 		debug_printf("%d ", message[i]);
 	}
-	debug_printf("typesize: %d \n\r", sizeof(message_control));
+	debug_printf("int: %d \n\r", sizeof(int));
+ 	*/
+
+
+	a = fp(1.2345, 14);
+	b = fp_mul(a, fp(2, 14));
 
 	while (1) {
 		if(runTimer(&parse_timer, 20)) {
@@ -74,8 +83,18 @@ int main() {
 		}
 
 		if(runTimer(&debug_timer, 500)) {
-			printControlValues();
-			printEngineValues();
+			//printControlValues();
+			//printEngineValues();
+
+			debug_printf("fp = %d \n\r", a.n);
+			debug_printf("dec 1 = %d \n\r", fp_frac(a.n, a.p) );
+
+			fp_print(a, dstr);
+			debug_printf("a = %s \n\r", dstr);
+
+			fp_print(b, dstr);
+			debug_printf("b = %s \n\r", dstr);
+
 			/*if(protocol_log_requested()) {
 				SensorLoggerSendLog();
 				j = 50;

@@ -1,6 +1,6 @@
 CC=lcc-x32
 CFLAGS=-I$(X32INC)
-OBJS=uart.o protocol.o main.o Logger/logger.o Logger/SensorLogger.o engines.o EngineControl/EngineControl.o LazyTimer/LazyTimer.o statemachine.o timer.o debug.o
+OBJS=fixedpoint.o uart.o protocol.o main.o Logger/logger.o Logger/SensorLogger.o engines.o EngineControl/EngineControl.o LazyTimer/LazyTimer.o statemachine.o timer.o debug.o
 
 .PHONY: clean stubbed stubbedrun uploadrun test
 
