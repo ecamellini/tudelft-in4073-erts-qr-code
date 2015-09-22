@@ -25,9 +25,6 @@ int malloc_memory_size = 1024;
 int main() {
 	char c;
 	int i, j;
-	byte *message;
-	MessageControl *message_control;
-	struct teststr *test;
 	LazyTimer parse_timer, debug_timer, com_timeout_timer;
 	FixedPoint a, b;
 	char dstr[10];
@@ -48,28 +45,10 @@ int main() {
 	//todo implement sending real time telemetry data to computer (control response time, etc. see ass p. 5) -> should be implemented in e.g. engine controller
 	//todo improve timeout measurement
 
-	wait_init(TIMER_1, 10);
-	wait_init(TIMER_2, 0);
-	wait_init(TIMER_3, 500);
-
-	/*
-	message = malloc(sizeof(MessageControl));
-	message_control = (MessageControl *)message;
-
-	message_control->lift = 0x15;
-	message_control->pitch = 0x25;
-	message_control->roll = 0x35;
-	message_control->yaw = 0x45;
-
-	for(i = 0; i < 15; i++) {
-		debug_printf("%d ", message[i]);
-	}
-	debug_printf("int: %d \n\r", sizeof(int));
- 	*/
-
-
-	a = fp(1.2345, 16);
-	b = fp_mul(a, fp(2, 16));
+	a = fp(1.2345, 14);
+	//b = fp_div(a, fp(2, 5));
+	b = fp_pow(a, 3);
+	//todo test fp_pow
 
 	while (1) {
 		if(runTimer(&parse_timer, 20)) {
@@ -92,10 +71,6 @@ int main() {
 			fp_print(b, dstr);
 			debug_printf("b = %s \n\r", dstr);
 
-			/*if(protocol_log_requested()) {
-				SensorLoggerSendLog();
-				j = 50;
-			}*/
 			ResetTimer(&debug_timer);
 		}
 

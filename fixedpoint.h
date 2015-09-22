@@ -23,6 +23,7 @@
 	FixedPoint fp_cons(int N, int P);
 	FixedPoint fp_mul(FixedPoint A, FixedPoint B);
 	FixedPoint fp_div(FixedPoint A, FixedPoint B);
+	FixedPoint fp_pow(FixedPoint A, int pow);
 	void fp_conv(FixedPoint* A, int precision);
 	void fp_print(FixedPoint A, char *str);
 

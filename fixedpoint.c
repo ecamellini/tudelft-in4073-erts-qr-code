@@ -39,8 +39,29 @@ FixedPoint fp_div(FixedPoint A, FixedPoint B) {
 		fp_conv(&B, A.p);
 	}
 
-	R.n = (((int)A.n << (INT_BSIZE - A.p)) / (int)B.n);
+	R.n = ((A.n << A.p) / B.n);
 
+	return R;
+}
+
+/**
+ * Calculates the power of an FixedPoint number, power can only be integers
+ */
+FixedPoint fp_pow(FixedPoint A, int pow) {
+	int i;
+	FixedPoint R = A;
+
+	if(pow == 0) {
+		A.n = 0;
+	}
+	else if(pow == 1) {
+		return A;
+	}
+	else {
+		for(i = 0; i < pow-1; i++) {
+			R = fp_mul(R, A);
+		}
+	}
 	return R;
 }
 
@@ -48,33 +69,42 @@ FixedPoint fp_div(FixedPoint A, FixedPoint B) {
  * Converts FixedPoint to given precision
  */
 void fp_conv(FixedPoint* A, int precision) {
-	A->n = A->n >> (A->p - precision);
+	int shift = A->p - precision;
+	if(shift < 0) {
+		A->n = A->n << -1*shift;
+	} else {
+		A->n = A->n >> shift;
+	}
 }
 
 void fp_print(FixedPoint A, char *str) {
-	uint32_t pos, i, mask, frac, shift;
+	uint32_t pos, i, mask, frac, frac_space;
 
-	//print integer part, easy...
+	// print integer part, easy...
 	pos = sprintf(str, "%d.", fp_int(A.n, A.p));
 
-	//due to the way the fraction part is save, this is a bit harder
-	//calculate shift with round up
-	shift = ((A.p - 1) / 8 + 1) * 8;
-	debug_printf("shift = %d \n\r", shift);
+	// due to the way the fraction part is saved, this is a bit harder
 
-	shift = A.p;
-	mask = fp_mask(shift);
-	frac = fp_frac(A.n, A.p) << (shift - A.p);
-	//i = (A.p/2 > 4)? 4 : A.p / 2;
-	i = shift/8;
+	// calculate the space in which we store the fraction for now, byte aligned
+	frac_space = ((A.p - 1) / 8 + 1) * 8;
 
+	// create a mask of 1's for fraction space
+	mask = fp_mask(frac_space);
+
+	// get the fraction and shift it so it is aligned to beginning of frac_space
+	frac = fp_frac(A.n, A.p) << (frac_space - A.p);
+
+	// for each byte a decimal is printed
+	i = frac_space/4;
+
+	// get the fraction which is left inside the mask, multiply with 10,
+	// and get the value by shifting out the fraction space
 	while(frac != 0 && i > 0) {
 		frac = (frac & mask) * 10;
-		str[pos++] = '0' + (frac >> shift) % 10;
+		str[pos++] = '0' + (frac >> frac_space) % 10;
 		i--;
 	}
 
+	//terminate the string
 	str[pos] = '\0';
-
-	//debug_printf("%d", A.n);
 }
