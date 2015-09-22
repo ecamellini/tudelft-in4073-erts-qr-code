@@ -52,18 +52,25 @@ void fp_conv(FixedPoint* A, int precision) {
 }
 
 void fp_print(FixedPoint A, char *str) {
-	int pos, frac, i, mask;
+	uint32_t pos, i, mask, frac, shift;
+
 	//print integer part, easy...
 	pos = sprintf(str, "%d.", fp_int(A.n, A.p));
-	mask = fp_mask(A.p*2);
 
 	//due to the way the fraction part is save, this is a bit harder
-	frac = fp_frac(A.n, A.p) << A.p;
-	i = (A.p/2 > 4)? 4 : A.p / 2;
+	//calculate shift with round up
+	shift = ((A.p - 1) / 8 + 1) * 8;
+	debug_printf("shift = %d \n\r", shift);
+
+	shift = A.p;
+	mask = fp_mask(shift);
+	frac = fp_frac(A.n, A.p) << (shift - A.p);
+	//i = (A.p/2 > 4)? 4 : A.p / 2;
+	i = shift/8;
 
 	while(frac != 0 && i > 0) {
 		frac = (frac & mask) * 10;
-		str[pos++] = '0' + ((frac >> 2*A.p) % 10);
+		str[pos++] = '0' + (frac >> shift) % 10;
 		i--;
 	}
 

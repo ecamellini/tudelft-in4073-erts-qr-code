@@ -68,8 +68,8 @@ int main() {
  	*/
 
 
-	a = fp(1.2345, 14);
-	b = fp_mul(a, fp(2, 14));
+	a = fp(1.2345, 16);
+	b = fp_mul(a, fp(2, 16));
 
 	while (1) {
 		if(runTimer(&parse_timer, 20)) {
@@ -82,12 +82,9 @@ int main() {
 			ResetTimer(&parse_timer);
 		}
 
-		if(runTimer(&debug_timer, 500)) {
+		if(runTimer(&debug_timer, 1500)) {
 			//printControlValues();
 			//printEngineValues();
-
-			debug_printf("fp = %d \n\r", a.n);
-			debug_printf("dec 1 = %d \n\r", fp_frac(a.n, a.p) );
 
 			fp_print(a, dstr);
 			debug_printf("a = %s \n\r", dstr);
