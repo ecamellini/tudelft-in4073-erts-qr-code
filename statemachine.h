@@ -8,7 +8,7 @@ typedef enum {SAFE_MODE, PANIC_MODE, MANUAL_MODE, CALIBRATION_MODE, YAW_CONTROLL
 void PANIC(void);
 void RunStateMachine(void);
 void setState(uint8_t);
-void changeStateCheck(void);
+void changeState(void);
 void PANIC(void);
 
 #endif
