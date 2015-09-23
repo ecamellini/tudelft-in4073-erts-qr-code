@@ -69,6 +69,7 @@
 	void protocol_ack(char);
 	bool protocol_buffer_empty(void);
 	bool protocol_log_requested(void);
+	void protocol_log_send(void);
 	int protocol_message_size(int);
 
 #endif

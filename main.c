@@ -31,6 +31,7 @@ int main() {
 	Engines_init();
 	initTimer(&debug_timer);
 	initTimer(&com_timeout_timer);
+	initStatemachine();
 
 	j = 500;
 
@@ -51,11 +52,11 @@ int main() {
 
 		RunStateMachine();
 
-		if(runTimer(&debug_timer, 500)) {
-			printControlValues();
-			printEngineValues();
-			ResetTimer(&debug_timer);
-		}
+//		if(runTimer(&debug_timer, 1000)) {
+//			printControlValues();
+//			printEngineValues();
+//			ResetTimer(&debug_timer);
+//		}
 	}
 
 	DISABLE_INTERRUPT(INTERRUPT_GLOBAL);
