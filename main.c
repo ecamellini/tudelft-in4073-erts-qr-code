@@ -25,13 +25,10 @@ int malloc_memory_size = 1024;
 int main() {
 	char c;
 	int i, j;
-	LazyTimer parse_timer, debug_timer, com_timeout_timer;
-	FixedPoint a, b;
-	char dstr[10];
+	LazyTimer debug_timer, com_timeout_timer;
 
 	uart_init();
 	Engines_init();
-	initTimer(&parse_timer);
 	initTimer(&debug_timer);
 	initTimer(&com_timeout_timer);
 
@@ -42,46 +39,25 @@ int main() {
 
 	debug_printf("Communication established!\r\n");
 
-	//todo implement sending real time telemetry data to computer (control response time, etc. see ass p. 5) -> should be implemented in e.g. engine controller
-	//todo improve timeout measurement
-
-	a = fp(1.2345, 14);
-	//b = fp_div(a, fp(2, 5));
-	b = fp_pow(a, 3);
-	//todo test fp_pow
-
-	while (1) {
-		if(runTimer(&parse_timer, 20)) {
-			//check for new messages
-			//printf("\n\r");
-			if(protocol_parse_message()) {
-				ResetTimer(&com_timeout_timer);
+	while(1){
+		if(protocol_parse_message()){
+			ResetTimer(&com_timeout_timer);
+		}
+		else{
+			if(runTimer(&com_timeout_timer, 500)) {
+				PANIC();
 			}
-			RunStateMachine();
-			ResetTimer(&parse_timer);
 		}
 
-		if(runTimer(&debug_timer, 1500)) {
-			//printControlValues();
-			//printEngineValues();
+		RunStateMachine();
 
-			fp_print(a, dstr);
-			debug_printf("a = %s \n\r", dstr);
-
-			fp_print(b, dstr);
-			debug_printf("b = %s \n\r", dstr);
-
+		if(runTimer(&debug_timer, 500)) {
+			printControlValues();
+			printEngineValues();
 			ResetTimer(&debug_timer);
 		}
-
-		if(runTimer(&com_timeout_timer, 500)) {
-			PANIC();
-		}
-
-		delay(1);
 	}
 
 	DISABLE_INTERRUPT(INTERRUPT_GLOBAL);
-
 	return 0;
 }

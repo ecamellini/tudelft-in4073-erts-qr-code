@@ -3,7 +3,7 @@
 #include "engines.h"
 #include "debug.h"
 #include "LazyTimer/LazyTimer.h"
-#include "Logger/logger.h"
+#include "Logger/SensorLogger.h"
 
 static ProgramState MainState = SAFE_MODE;
 ProgramState nextState;
@@ -13,23 +13,16 @@ LazyTimer StateMachineTimer;
 
 void RunStateMachine(void) {
 	//check if state changes before running state machine
-	changeStateCheck();
+	changeState();
 
 	switch(MainState){
 		case SAFE_MODE:
-			if(FirstTime){
-				FirstTime = 0;
-				SetEngineValues(0, 0, 0, 0);
-			}
+			/*no specific tasks need to be done.*/
+			SetEngineValues (0,0,0,0);
 			break;
 
 		case PANIC_MODE:
-			if(FirstTime){
-				FirstTime = 0;
-				EnginePANIC();
-				ResetTimer(&StateMachineTimer);
-			}
-
+			SetEngineValues (0,0,0,0);
 			if(EnginesOff()){
 				if(runTimer(&StateMachineTimer, 2000)){
 					setState(SAFE_MODE);
@@ -51,8 +44,9 @@ void RunStateMachine(void) {
 		case FULL_CONTROLL_MODE: break;
 
 		case SEND_LOG_MODE:
-			SendLog();
-			setState(SAFE_MODE);
+			if(SensorLoggerSendLog()){
+				setState(SAFE_MODE);
+			}
 			break;
 
 		default:
@@ -73,7 +67,7 @@ void setState(uint8_t state) {
 	nextState = state;
 }
 
-void changeStateCheck() {
+void changeState() {
 	ProgramState currentState = MainState;
 
 	//save compute power if state does not have to be changed
@@ -95,6 +89,10 @@ void changeStateCheck() {
 		case PANIC_MODE:
 			// panic mode can alway be entered
 			MainState = PANIC_MODE;
+
+			/*start panic*/
+			EnginePANIC();
+			ResetTimer(&StateMachineTimer);
 			break;
 
 		case MANUAL_MODE:
@@ -104,6 +102,9 @@ void changeStateCheck() {
 			break;
 
 		case CALIBRATION_MODE:
+			if(MainState == SAFE_MODE) {
+				MainState = CALIBRATION_MODE;
+			}
 			break;
 
 		case YAW_CONTROLL_MODE:
@@ -115,7 +116,9 @@ void changeStateCheck() {
 		case SEND_LOG_MODE:
 			//logs can only be send in safe mode, after sending logs state returns automatically to safe
 			if(MainState == SAFE_MODE) {
-				MainState = SEND_LOG_MODE;
+				if(SensorLoggerStatus() == READY_TO_SEND){
+					MainState = SEND_LOG_MODE;
+				}
 			}
 			break;
 

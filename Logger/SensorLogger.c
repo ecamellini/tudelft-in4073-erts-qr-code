@@ -2,13 +2,13 @@
 #include "../main.h"
 #include "x32.h"
 #include "../protocol.h"
+#include "../uart.h"
 
 Log500Hz Log[10*500];
 Log500Hz * LogPtr = &Log[0];
+static LoggerStatus logStatus = IDLE;
 
-static int logStatus = 0;
-
-bool SensorLoggerStatus(void){
+LoggerStatus SensorLoggerStatus(void){
 	return logStatus;
 }
 
@@ -25,20 +25,25 @@ void SensorLoggerRun(void){
 		LogPtr++;
 	}
 	else{
-		logStatus = false;
+		logStatus = READY_TO_SEND;
 		LogPtr = &Log[0];
 	}
 }
 
 void SensorLoggerStart(void){
-	logStatus = true;
+	logStatus = LOGGING;
 }
 
-void SensorLoggerSendLog(void){
+/*returns true if done sending full log*/
+LoggerStatus SensorLoggerSendLog(void){
 	int msgSize = 3 + sizeof(Log500Hz);
 
-	if((LogPtr < &Log[5000]) && (logStatus != 0)){
-		if(uart_buffer_space() > msgSize)
+	if(logStatus == READY_TO_SEND){
+		logStatus = SENDING;
+	}
+
+	if((LogPtr < &Log[5000]) && (logStatus == SENDING)){
+		if(uart_buffer_space() > BUFFERSIZE/2)
 		{
 			/*send log line*/
 			protocol_send_new_message(TYPE_LOG_SENSORS, msgSize, (void *)&LogPtr);
@@ -47,4 +52,10 @@ void SensorLoggerSendLog(void){
 			LogPtr++;
 		}
 	}
+
+	/*done sending log*/
+	if(LogPtr == &Log[5000]){
+		logStatus = IDLE;
+	}
+	return logStatus;
 }

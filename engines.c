@@ -49,7 +49,7 @@ void isr_timer(void)
     	X32_QR_a2 = e3.real;
     	X32_QR_a3 = e4.real;
 
-    	if(SensorLoggerStatus()){
+    	if(SensorLoggerStatus() == LOGGING){
     		SensorLoggerRun();
     	}
 }

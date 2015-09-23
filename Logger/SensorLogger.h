@@ -7,9 +7,11 @@ typedef struct Log500Hz{
 	short sensor[6];
 } Log500Hz;
 
+typedef enum {LOGGING, READY_TO_SEND, SENDING, IDLE} LoggerStatus;
+
 void SensorLoggerRun(void);
-bool SensorLoggerStatus(void);
+LoggerStatus SensorLoggerStatus(void);
 void SensorLoggerStart(void);
-void SensorLoggerSendLog(void);
+LoggerStatus SensorLoggerSendLog(void);
 
 #endif
