@@ -65,6 +65,24 @@ FixedPoint fp_pow(FixedPoint A, int pow) {
 	return R;
 }
 
+FixedPoint fp_plus(FixedPoint A, FixedPoint B) {
+	FixedPoint R;
+	if(A.p != B.p) {
+		fp_conv(&B, A.p);
+	}
+	R.n = A.n + B.n;
+	return R;
+}
+
+FixedPoint fp_min(FixedPoint A, FixedPoint B) {
+	FixedPoint R;
+	if(A.p != B.p) {
+		fp_conv(&B, A.p);
+	}
+	R.n = A.n - B.n;
+	return R;
+}
+
 /**
  * Converts FixedPoint to given precision
  */
@@ -77,25 +95,28 @@ void fp_conv(FixedPoint* A, int precision) {
 	}
 }
 
-void fp_print(FixedPoint A, char *str) {
+void fp_print(FixedPoint* A, char *str) {
 	uint32_t pos, i, mask, frac, frac_space;
 
 	// print integer part, easy...
-	pos = sprintf(str, "%d.", fp_int(A.n, A.p));
+	pos = sprintf(str, "%d", fp_int(A->n, A->p));
 
 	// due to the way the fraction part is saved, this is a bit harder
 
 	// calculate the space in which we store the fraction for now, byte aligned
-	frac_space = ((A.p - 1) / 8 + 1) * 8;
+	frac_space = ((A->p - 1) / 8 + 1) * 8;
 
 	// create a mask of 1's for fraction space
 	mask = fp_mask(frac_space);
 
 	// get the fraction and shift it so it is aligned to beginning of frac_space
-	frac = fp_frac(A.n, A.p) << (frac_space - A.p);
+	frac = fp_frac(A->n, A->p) << (frac_space - A->p);
 
 	// for each byte a decimal is printed
 	i = frac_space/4;
+	if(i > 0) {
+		str[pos++] = '.';
+	}
 
 	// get the fraction which is left inside the mask, multiply with 10,
 	// and get the value by shifting out the fraction space
