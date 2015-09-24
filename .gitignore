@@ -22,6 +22,8 @@
 /main.o
 /protocol.d
 /protocol.o
+/pidcontroller.d
+/pidcontroller.o
 /statemachine.d
 /statemachine.o
 /uart.d

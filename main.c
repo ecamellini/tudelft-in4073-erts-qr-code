@@ -28,7 +28,6 @@ int main() {
 	int i, j;
 	LazyTimer debug_timer, com_timeout_timer;
 	FixedPoint* test;
-	char dprint[10];
 
 	uart_init();
 	Engines_init();
@@ -57,10 +56,6 @@ int main() {
 		if(runTimer(&debug_timer, 500)) {
 			printControlValues();
 			printEngineValues();
-
-			pid_yaw_control(400, 50, fp(0.1, 14), test);
-			fp_print(test, dprint);
-			debug_printf("test = %s", dprint);
 
 			ResetTimer(&debug_timer);
 		}
