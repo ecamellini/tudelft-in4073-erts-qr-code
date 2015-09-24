@@ -45,24 +45,24 @@ void pid_set_sensors() {
 	//todo implement when is know in which format they are delivered
 }
 
-FixedPoint pid_yaw_control(int setpoint, int curr_value, FixedPoint dt) {
+void pid_yaw_control(int setpoint, int curr_value, FixedPoint dt, FixedPoint* nvalue) {
 	static FixedPoint prev_error;
-	FixedPoint error, derror, ret;
-	debug_printf("1");
+	FixedPoint error, derror;
+
 	error = fp((setpoint - curr_value), PID_DEFAULT_PRECISION);
-	derror = fp_min(error, prev_error);
+	fp_min(&derror, &error, &prev_error);
+
 	// ret = Py*error + (error - prev_error)/dt
-	debug_printf("2");
-	ret = fp_plus(
+	fp_plus(nvalue, fp_min(nvalue, &error, &dt), &dt);
+	/*ret = fp_plus(
 			fp_mul(Py, error),
 			fp_div(
 				fp_min(error, prev_error),
 				dt
 			)
-		  );
+		  );*/
+
 	prev_error = error;
-	debug_printf("3");
-	return ret;
 }
 
 void pid_pitch_control() {

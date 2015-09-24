@@ -22,11 +22,11 @@
 
 
 	FixedPoint fp_cons(int N, int P);
-	FixedPoint fp_mul(FixedPoint A, FixedPoint B);
-	FixedPoint fp_div(FixedPoint A, FixedPoint B);
-	FixedPoint fp_pow(FixedPoint A, int pow);
-	FixedPoint fp_plus(FixedPoint A, FixedPoint B);
-	FixedPoint fp_min(FixedPoint A, FixedPoint B);
+	FixedPoint* fp_mul(FixedPoint* R, FixedPoint* A, FixedPoint* B);
+	FixedPoint* fp_div(FixedPoint* R, FixedPoint* A, FixedPoint* B);
+	FixedPoint* fp_pow(FixedPoint* R, FixedPoint* A, int pow);
+	FixedPoint* fp_plus(FixedPoint* R, FixedPoint* A, FixedPoint* B);
+	FixedPoint* fp_min(FixedPoint* R, FixedPoint* A, FixedPoint* B);
 	void fp_conv(FixedPoint* A, int precision);
 	void fp_print(FixedPoint *A, char *str);
 

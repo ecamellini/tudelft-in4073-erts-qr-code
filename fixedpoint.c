@@ -17,29 +17,27 @@ FixedPoint fp_cons(int N, int P) {
  * Multiplies two FixedPoint numbers, returns the result.
  * Resulting precision is precision from A
  */
-FixedPoint fp_mul(FixedPoint A, FixedPoint B) {
-	FixedPoint R;
-	R.p = A.p;
+FixedPoint* fp_mul(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
+	R->p = A->p;
 
-	if(R.p != B.p) {
-		fp_conv(&B, R.p);
+	if(R->p != B->p) {
+		fp_conv(B, R->p);
 	}
-	R.n = (int)(((int64_t)A.n * B.n) >> A.p);
+	R->n = (int)(((int64_t)A->n * B->n) >> A->p);
 	return R;
 }
 
 /*
- * Divides two FixedPoint numbers, returns the result.
+ * Divides two FixedPoint numbers, returns a pointer to the result R.
  */
-FixedPoint fp_div(FixedPoint A, FixedPoint B) {
-	FixedPoint R;
-	R.p = A.p;
+FixedPoint* fp_div(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
+	R->p = A->p;
 
-	if(A.p != B.p) {
-		fp_conv(&B, A.p);
+	if(A->p != B->p) {
+		fp_conv(B, A->p);
 	}
 
-	R.n = ((A.n << A.p) / B.n);
+	R->n = ((A->n << A->p) / B->n);
 
 	return R;
 }
@@ -47,39 +45,41 @@ FixedPoint fp_div(FixedPoint A, FixedPoint B) {
 /**
  * Calculates the power of an FixedPoint number, power can only be integers
  */
-FixedPoint fp_pow(FixedPoint A, int pow) {
+FixedPoint* fp_pow(FixedPoint* R, FixedPoint* A, int pow) {
 	int i;
-	FixedPoint R = A;
+	R->n = A->n;
+	R->p = A->p;
 
 	if(pow == 0) {
-		A.n = 0;
+		A->n = 0;
 	}
 	else if(pow == 1) {
-		return A;
+		//R=A, so return current value of A
+		return R;
 	}
 	else {
 		for(i = 0; i < pow-1; i++) {
-			R = fp_mul(R, A);
+			fp_mul(R, R, A);
 		}
 	}
 	return R;
 }
 
-FixedPoint fp_plus(FixedPoint A, FixedPoint B) {
-	FixedPoint R;
-	if(A.p != B.p) {
-		fp_conv(&B, A.p);
+
+FixedPoint* fp_plus(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
+	if(A->p != B->p) {
+		fp_conv(B, A->p);
 	}
-	R.n = A.n + B.n;
+	R->n = A->n + B->n;
 	return R;
 }
 
-FixedPoint fp_min(FixedPoint A, FixedPoint B) {
-	FixedPoint R;
-	if(A.p != B.p) {
-		fp_conv(&B, A.p);
+
+FixedPoint* fp_min(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
+	if(A->p != B->p) {
+		fp_conv(B, A->p);
 	}
-	R.n = A.n - B.n;
+	R->n = A->n - B->n;
 	return R;
 }
 
