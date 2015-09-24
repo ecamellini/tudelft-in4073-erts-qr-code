@@ -3,7 +3,7 @@
 #include "fixedpoint.h"
 
 /**
- * A constructor to construc a FixedPoint number. N should already be in fixed point notation.
+ * A constructor to construct a FixedPoint number. N should already be in fixed point notation.
  * Use fp(N,P) instead to get a correctly formated fp number.
  */
 FixedPoint fp_cons(int N, int P) {
@@ -14,7 +14,7 @@ FixedPoint fp_cons(int N, int P) {
 }
 
 /*
- * Multiplies two FixedPoint numbers, returns the result.
+ * Multiplies two FixedPoint numbers, returns a pointer (for nesting) to R in which result is also placed.
  * Resulting precision is precision from A
  */
 FixedPoint* fp_mul(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
@@ -28,7 +28,7 @@ FixedPoint* fp_mul(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 }
 
 /*
- * Divides two FixedPoint numbers, returns a pointer to the result R.
+ * Divides two FixedPoint numbers, returns a pointer (for nesting) to R in which result is also placed.
  */
 FixedPoint* fp_div(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	R->p = A->p;
@@ -43,7 +43,8 @@ FixedPoint* fp_div(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 }
 
 /**
- * Calculates the power of an FixedPoint number, power can only be integers
+ * Calculates the power of an FixedPoint number, power can only be integers.
+ * Returns a pointer (for nesting) to R in which result is also placed.
  */
 FixedPoint* fp_pow(FixedPoint* R, FixedPoint* A, int pow) {
 	int i;
@@ -65,7 +66,10 @@ FixedPoint* fp_pow(FixedPoint* R, FixedPoint* A, int pow) {
 	return R;
 }
 
-
+/**
+ * Adds two FP numbers, returns a pointer (for nesting) to R in which result is also placed.
+ * If used without nesting, it is also possible to use R.n = A.n + B.n.
+ */
 FixedPoint* fp_plus(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	if(A->p != B->p) {
 		fp_conv(B, A->p);
@@ -74,7 +78,10 @@ FixedPoint* fp_plus(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	return R;
 }
 
-
+/**
+ * Subtracts two FP numbers, returns a pointer (for nesting) to R in which result is also placed.
+ * If used without nesting, it is also possible to use R.n = A.n - B.n.
+ */
 FixedPoint* fp_min(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	if(A->p != B->p) {
 		fp_conv(B, A->p);
@@ -114,7 +121,7 @@ void fp_print(FixedPoint* A, char *str) {
 
 	// for each byte a decimal is printed
 	i = frac_space/4;
-	if(i > 0) {
+	if(frac != 0 && i > 0) {
 		str[pos++] = '.';
 	}
 
