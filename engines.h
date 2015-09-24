@@ -18,6 +18,9 @@ typedef struct Engine{
 	unsigned short real;
 }Engine;
 
-
+unsigned short getEngine1(void);
+unsigned short getEngine2(void);
+unsigned short getEngine3(void);
+unsigned short getEngine4(void);
 
 #endif

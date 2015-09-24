@@ -57,6 +57,18 @@ void printControlValues() {
 	debug_printf("controls: %d %d %d %d \n\r", roll, pitch, yaw, lift);
 }
 
+short getCurrRoll(void){
+	return roll;
+}
+
+short getCurrPitch(void){
+	return pitch;
+}
+
+short getCurrYaw(void){
+	return yaw;
+}
+
 #ifdef __linux_DEBUG__
 int main(void){
 
