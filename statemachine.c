@@ -4,21 +4,35 @@
 #include "debug.h"
 #include "LazyTimer/LazyTimer.h"
 #include "Logger/SensorLogger.h"
+#include "protocol.h"
 
 static ProgramState MainState = SAFE_MODE;
-ProgramState nextState;
+ProgramState nextState = 0;
 
 unsigned int FirstTime = 1;
-LazyTimer StateMachineTimer;
+LazyTimer StateMachineTimer, debug_timer;
+
+void initStatemachine(void){
+	initTimer(&debug_timer);
+}
 
 void RunStateMachine(void) {
 	//check if state changes before running state machine
 	changeState();
 
+	if(runTimer(&debug_timer, 1000)){
+		ResetTimer(&debug_timer);
+		debug_printf("Mainstate = %d, Nextstate = %d", MainState, nextState);
+		printlogsendstatus();
+	}
+
 	switch(MainState){
 		case SAFE_MODE:
 			/*no specific tasks need to be done.*/
 			SetEngineValues (0,0,0,0);
+			if(protocol_log_requested()){
+				setState(SEND_LOG_MODE);
+			}
 			break;
 
 		case PANIC_MODE:
@@ -44,7 +58,8 @@ void RunStateMachine(void) {
 		case FULL_CONTROLL_MODE: break;
 
 		case SEND_LOG_MODE:
-			if(SensorLoggerSendLog()){
+			if(SensorLoggerSendLog() != SENDING){
+				protocol_log_send();
 				setState(SAFE_MODE);
 			}
 			break;
@@ -80,6 +95,7 @@ void changeState() {
 			// safe state can only be entered if previous mode was panic or engine values are 0?
 			if(EnginesOff()) {
 				MainState = SAFE_MODE;
+				debug_printf("Entering SAFE_MODE");
 			}
 			else if(MainState != PANIC_MODE) {
 				setState(PANIC_MODE);
@@ -89,7 +105,7 @@ void changeState() {
 		case PANIC_MODE:
 			// panic mode can alway be entered
 			MainState = PANIC_MODE;
-
+			debug_printf("Entering PANIC_MODE");
 			/*start panic*/
 			EnginePANIC();
 			ResetTimer(&StateMachineTimer);
@@ -97,12 +113,14 @@ void changeState() {
 
 		case MANUAL_MODE:
 			if(controlsZero()) {
+				debug_printf("Entering MANUAL_MODE");
 				MainState = MANUAL_MODE;
 			}
 			break;
 
 		case CALIBRATION_MODE:
 			if(MainState == SAFE_MODE) {
+				debug_printf("Entering CALIBRATION_MODE");
 				MainState = CALIBRATION_MODE;
 			}
 			break;
@@ -117,6 +135,7 @@ void changeState() {
 			//logs can only be send in safe mode, after sending logs state returns automatically to safe
 			if(MainState == SAFE_MODE) {
 				if(SensorLoggerStatus() == READY_TO_SEND){
+					debug_printf("Entering SEND_LOG_MODE");
 					MainState = SEND_LOG_MODE;
 				}
 			}
@@ -126,10 +145,10 @@ void changeState() {
 			break;
 	}
 
-	if(MainState != currentState) {
-		//reset first time flag
-		FirstTime = 1;
-		//debug that mode has changed
-		debug_printf("Mode changed: %d->%d \n\r", currentState, MainState);
-	}
+//	if(MainState != currentState) {
+//		//reset first time flag
+//		FirstTime = 1;
+//		//debug that mode has changed
+//		debug_printf("Mode changed: %d->%d \n\r", currentState, MainState);
+//	}
 }

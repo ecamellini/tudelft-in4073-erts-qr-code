@@ -33,6 +33,7 @@ int main() {
 	Engines_init();
 	initTimer(&debug_timer);
 	initTimer(&com_timeout_timer);
+	initStatemachine();
 
 	j = 500;
 
@@ -59,7 +60,7 @@ int main() {
 
 			ResetTimer(&debug_timer);
 		}
-	}
+
 
 	DISABLE_INTERRUPT(INTERRUPT_GLOBAL);
 	return 0;

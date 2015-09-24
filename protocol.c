@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-bool log_requested; //global var is initialized by compiler to 0
+bool log_requested = 0; //global var is initialized by compiler to 0 EDIT: nope its not.
 
 /**
  * Check the fifo buffer if it contains a valid message. Bytes before the start byte are discarded.
@@ -120,7 +120,7 @@ bool protocol_parse_message() {
 			message->payload = payloadptr;
 			message->checksum = uart_get_byte(PAYLOAD_BYTE+1);
 
-			//debug_printf("Mode changed: %d \n\r", message_mode->mode);
+			//debug_printf("Mode msg received: %d", message_mode->mode);
 
 			checksum = protocol_calc_checksum(TYPE_MODE, message->payload, plength);
 			if(message->checksum == checksum) {
@@ -163,7 +163,8 @@ bool protocol_parse_message() {
 			if(uart_checksum(MESSAGE_TYPE_BYTE, 1)) {
 				//checksum is right, so call log module function to start logging
 				checksum_right = true;
-				protocol_ack(TYPE_LOG_START);
+				protocol_ack(TYPE_LOG_START);			free(message);
+
 				SensorLoggerStart();
 			}
 			break;
@@ -171,6 +172,7 @@ bool protocol_parse_message() {
 		case TYPE_LOG_REQUEST:
 			if(uart_checksum(MESSAGE_TYPE_BYTE, 1)) {
 				//checksum is right, so call log module function to start sending log
+				debug_printf("a log is now requested");
 				checksum_right = true;
 				log_requested = true;
 				protocol_ack(TYPE_LOG_REQUEST);
@@ -320,4 +322,8 @@ int protocol_message_size(int type) {
 
 bool protocol_log_requested() {
 	return log_requested;
+}
+
+void protocol_log_send(void){
+	log_requested = false;
 }
