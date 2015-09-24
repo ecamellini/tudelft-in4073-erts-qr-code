@@ -1,6 +1,7 @@
 #include "main.h"
 #include "statemachine.h"
 #include "engines.h"
+#include "fixedpoint.h"
 #include "EngineControl/EngineControl.h"
 #include "LazyTimer/LazyTimer.h"
 #include "Logger/SensorLogger.h"
@@ -24,7 +25,6 @@ int malloc_memory_size = 1024;
 int main() {
 	char c;
 	int i, j;
-	struct teststr *test;
 	LazyTimer debug_timer, com_timeout_timer;
 
 	uart_init();
