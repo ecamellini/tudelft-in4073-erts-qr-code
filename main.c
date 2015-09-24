@@ -27,14 +27,15 @@ int main() {
 	char c;
 	int i, j;
 	LazyTimer debug_timer, com_timeout_timer;
-	FixedPoint* test;
+	FixedPoint test, one, two;
+	char dprint[10];
 
 	uart_init();
 	Engines_init();
 	initTimer(&debug_timer);
 	initTimer(&com_timeout_timer);
 
-	j = 500;
+	j = 1;
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
@@ -56,6 +57,14 @@ int main() {
 		if(runTimer(&debug_timer, 500)) {
 			printControlValues();
 			printEngineValues();
+
+			pid_set_params(fp_from_int(1,14), fp_from_int(1,14), fp_from_int(1,14), fp_from_int(1,14));
+			pid_yaw_control(400, 50, fp(0.1, 14), test);
+
+			fp_print(&test, dprint);
+			debug_printf("test = %s", dprint);
+
+			j += 500;
 
 			ResetTimer(&debug_timer);
 		}

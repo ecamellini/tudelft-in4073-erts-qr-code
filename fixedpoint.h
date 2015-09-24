@@ -9,11 +9,21 @@
 	#define FIXEDPT_TWO			(FIXEDPT_ONE + FIXEDPT_ONE)
 	#define NP					*(int*)		//NP is short for: pointer to n field of FixedPoint struct
 
-	#define fp_from_int(N, P) ( (int)( N * (int)(1 << P) ) ) //+ ((N) >= 0 ? 0.5 : -0.5)
-	#define fp(N, P) fp_cons(fp_from_int(N, P), P)
-	#define fp_mask(P) ((1 << P) - 1)
-	#define fp_int(N,P) (N >> P)
-	#define fp_frac(N,P) ( N & fp_mask(P) )
+	#define fp_from_int(N, P) 	( (int)( N * (int)(1 << P) ) ) //+ ((N) >= 0 ? 0.5 : -0.5)
+	#define fp(N, P) 			fp_cons(fp_from_int(N, P), P)
+	#define fp_mask(P) 			((1 << P) - 1)
+	#define fp_int(N,P) 		(N >> P)
+	#define fp_frac(N,P) 		( N & fp_mask(P) )
+
+	/**
+	 * Faster (_f) versions but no checks, make sure precision is the same
+	 * Always test before usage!
+	 */
+	#define fp_mul_f(R,A,B)		R->n = (A->n >> (A->p/2)) * (B->n >> (A->p/2))
+	#define fp_div_f(R,A,B)		R->n = ((A->n) / B->n) << A->p
+	#define fp_plus_f(R,A,B)	R->n = A->n + B->n
+	#define fp_min_f(R,A,B)		R->n = A->n - B->n
+
 
 	typedef struct fixed_point {
 		int n; //number
