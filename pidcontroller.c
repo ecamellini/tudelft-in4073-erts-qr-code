@@ -52,16 +52,11 @@ void pid_yaw_control(int setpoint, int curr_value, FixedPoint dt, FixedPoint* nv
 	static FixedPoint prev_error;
 	FixedPoint error, derror;
 	FixedPoint div;
-
+	prev_error = fp_cons(0,14);
 	error = fp((setpoint - curr_value), PID_DEFAULT_PRECISION);
-	fp_min(&derror, &error, &prev_error);
 
 	// ret = Py*error + (error - prev_error)/dt
-	fp_mul(nvalue, &Py, &error);
-
-
-	//fp_min(nvalue, &error, &prev_error);
-	/*fp_plus(
+	fp_plus_f(
 		nvalue,
 		fp_mul(nvalue, &Py, &error),
 		fp_div(
@@ -69,9 +64,9 @@ void pid_yaw_control(int setpoint, int curr_value, FixedPoint dt, FixedPoint* nv
 			fp_min(&div, &error, &prev_error),
 			&dt
 		)
-	);*/
+	);
 
-	prev_error = error;
+	//prev_error = error;
 }
 
 void pid_pitch_control() {

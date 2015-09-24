@@ -84,6 +84,7 @@ FixedPoint* fp_plus(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	if(A->p != B->p) {
 		fp_conv(B, A->p);
 	}
+	R->p = A->p;
 	R->n = A->n + B->n;
 	return R;
 }
@@ -96,6 +97,7 @@ FixedPoint* fp_min(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	if(A->p != B->p) {
 		fp_conv(B, A->p);
 	}
+	R->p = A->p;
 	R->n = A->n - B->n;
 	return R;
 }

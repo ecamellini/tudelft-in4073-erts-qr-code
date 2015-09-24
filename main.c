@@ -59,12 +59,16 @@ int main() {
 			printEngineValues();
 
 			pid_set_params(fp_from_int(1,14), fp_from_int(1,14), fp_from_int(1,14), fp_from_int(1,14));
-			pid_yaw_control(400, 50, fp(0.1, 14), test);
+			pid_yaw_control(400, 50, fp(0.1, 14), &test);
+			/*one = fp(j,14);
+			two = fp(0.1,14);
+			test = fp_cons(0,14);
 
+			fp_div_f((&test), (&one), (&two));*/
 			fp_print(&test, dprint);
 			debug_printf("test = %s", dprint);
 
-			j += 500;
+			j += 5;
 
 			ResetTimer(&debug_timer);
 		}
