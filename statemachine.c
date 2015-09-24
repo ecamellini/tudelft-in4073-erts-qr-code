@@ -5,6 +5,7 @@
 #include "LazyTimer/LazyTimer.h"
 #include "Logger/SensorLogger.h"
 #include "protocol.h"
+#include "filter.h"
 
 static ProgramState MainState = SAFE_MODE;
 ProgramState nextState = 0;
@@ -18,6 +19,8 @@ void initStatemachine(void){
 
 void RunStateMachine(void) {
 	//check if state changes before running state machine
+	int filter1Cntr = 0;
+
 	changeState();
 
 	if(runTimer(&debug_timer, 1000)){
@@ -53,7 +56,9 @@ void RunStateMachine(void) {
 
 		case CALIBRATION_MODE: break;
 
-		case YAW_CONTROLL_MODE: break;
+		case YAW_CONTROLL_MODE:
+			while((runButterworth1()) && (filter1Cntr++ < 4)); /*run 5 times or until no new samples are availdable*/
+			break;
 
 		case FULL_CONTROLL_MODE: break;
 

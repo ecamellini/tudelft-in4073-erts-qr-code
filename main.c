@@ -37,6 +37,8 @@ typedef struct telemetryData{
  */
 int main() {
 	int i = 0;
+	int j = 0;
+
 	unsigned int totalLoopTime = 0;
 	unsigned int loopTimeArray[64] = {0};
 	unsigned short maxLoopTime = 0;
@@ -72,6 +74,12 @@ int main() {
 		}
 
 		RunStateMachine();
+
+    	if(SensorLoggerStatus() == LOGGING){
+    		while((SensorLoggerRun()) && (j++ < 4)); /*l/og 5 most recent values or up to date*/
+    		j = 0;
+    	}
+
 		totalLoopTime -= loopTimeArray[i];
 		loopTimeArray[i] = TimePassed_us(&performance_timer);
 		totalLoopTime += loopTimeArray[i];

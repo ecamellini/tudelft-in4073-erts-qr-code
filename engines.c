@@ -3,6 +3,7 @@
 #include "x32.h"
 #include "Logger/SensorLogger.h"
 #include "debug.h"
+#include "filter.h"
 
 Engine e1, e2, e3, e4;
 static int EngineAdjustment = ENGINE_ADJUSTMENT;
@@ -13,6 +14,7 @@ void SetEngineAdjustement (int newVal){
 
 void isr_timer(void)
 {
+		static unsigned int i = 0;
 		//commented part is faster, but uncomented one is garanteed to work.*/
 		//(e1.real > e1.EngineSetpoint) ? (e1.real -= EngineAdjustment) : (e1.real += EngineAdjustment);
 		//(e2.real > e2.EngineSetpoint) ? (e2.real -= EngineAdjustment) : (e2.real += EngineAdjustment);
@@ -49,9 +51,13 @@ void isr_timer(void)
     	X32_QR_a2 = e3.real;
     	X32_QR_a3 = e4.real;
 
-    	if(SensorLoggerStatus() == LOGGING){
-    		SensorLoggerRun();
-    	}
+    	sensors[0][SensorWriteIndex] = X32_QR_s0;
+    	sensors[1][SensorWriteIndex] = X32_QR_s1;
+    	sensors[2][SensorWriteIndex] = X32_QR_s2;
+    	sensors[3][SensorWriteIndex] = X32_QR_s3;
+    	sensors[4][SensorWriteIndex] = X32_QR_s4;
+    	sensors[5][SensorWriteIndex] = X32_QR_s5;
+    	(SensorWriteIndex == 99) ? (SensorWriteIndex = 0): (SensorWriteIndex++);
 }
 
 void isr_panic_timer(void)

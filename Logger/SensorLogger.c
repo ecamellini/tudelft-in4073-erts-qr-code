@@ -4,40 +4,51 @@
 #include "../protocol.h"
 #include "../uart.h"
 #include "../debug.h"
+#include "../filter.h"
 
 Log500Hz Log[10*500];
 Log500Hz * LogPtr = &Log[0];
 static LoggerStatus logStatus = IDLE;
+static unsigned char readIndex;
 
 LoggerStatus SensorLoggerStatus(void){
 	return logStatus;
 }
 
-void SensorLoggerRun(void){
-	if(LogPtr < &Log[5000]){
-		LogPtr->time = X32_us_clock;
-		LogPtr->sensor[0] =  X32_QR_s0;
-		LogPtr->sensor[1] =  X32_QR_s1;
-		LogPtr->sensor[2] =  X32_QR_s2;
-		LogPtr->sensor[3] =  X32_QR_s3;
-		LogPtr->sensor[4] =  X32_QR_s4;
-		LogPtr->sensor[5] =  X32_QR_s5;
+/*returns false if no new sample was availdable*/
+bool SensorLoggerRun(void){
+	if(readIndex != SensorWriteIndex){
+		if(LogPtr < &Log[5000]){
+			LogPtr->time = timstamps[0];
+			LogPtr->sensor[0] = sensors[0][readIndex];
+			LogPtr->sensor[1] = sensors[1][readIndex];
+			LogPtr->sensor[2] = sensors[2][readIndex];
+			LogPtr->sensor[3] = sensors[3][readIndex];
+			LogPtr->sensor[4] = sensors[4][readIndex];
+			LogPtr->sensor[5] = sensors[5][readIndex];
 
-		LogPtr++;
+			LogPtr++;
+
+			return true;
+		}
+		else{
+			logStatus = READY_TO_SEND;
+			LogPtr = &Log[0];
+		}
 	}
-	else{
-		logStatus = READY_TO_SEND;
-		LogPtr = &Log[0];
-	}
+
+	return false
+
 }
 
 void printlogsendstatus(void){
 	if(logStatus == SENDING)
-	debug_printf("Sending log, %d of 5000",&Log[5000] - LogPtr);
+		debug_printf("Sending log, %d of 5000",&Log[5000] - LogPtr);
 }
 
 void SensorLoggerStart(void){
 	logStatus = LOGGING;
+	readIndex = SensorWriteIndex;
 }
 
 /*returns true if done sending full log*/
