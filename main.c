@@ -50,6 +50,7 @@ int main() {
 	unsigned short minLoopTime = 0x7FFF; /*dont want to take the risk the processor does not understand unsigned values*/
 	bool sendTelemetry = false;
 
+	X32_leds = 0xFFFFFFFF;
 
 	filter_init();
 	uart_init();
@@ -129,6 +130,7 @@ int main() {
 		if((uart_buffer_space() > 30) && (sendTelemetry)){
 			protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
 			sendTelemetry = false;
+			X32_leds ^= 0xFFFFFFFF;
 		}
 	}
 
