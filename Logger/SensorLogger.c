@@ -30,6 +30,10 @@ bool SensorLoggerRun(void){
 
 			LogPtr++;
 			readIndex++;
+			if(readIndex == 100){
+				readIndex = 0;
+			}
+			
 			return true;
 		}
 		else{
