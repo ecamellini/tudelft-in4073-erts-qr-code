@@ -85,7 +85,7 @@ int main() {
 		RunStateMachine();
 
     	if(SensorLoggerStatus() == LOGGING){
-    		while((SensorLoggerRun()) && (j++ < 4)); /*l/og 5 most recent values or up to date*/
+    		while((SensorLoggerRun()) && (j++ < 4)); /*log 5 most recent values or up to date*/
     		j = 0;
     	}
 
@@ -107,16 +107,16 @@ int main() {
 		}
 
 		/*gather data to send via telemetry at 5 Hz*/
-		if(runTimer_ms(&telemetry_timer,200)){
+		if(runTimer(&telemetry_timer,250)){
 			telMsg.avgLoopTime = totalLoopTime >> 8;
 			telMsg.maxLoopTime = maxLoopTime;
 			telMsg.currActualRoll = getCurrRoll();
 			telMsg.currActualPich = getCurrPitch();
 			telMsg.currActualYaw = getCurrYaw();
 			telMsg.engine1 = getEngine1();
-			telMsg.engine1 = getEngine2();
-			telMsg.engine1 = getEngine3();
-			telMsg.engine1 = getEngine4();
+			telMsg.engine2 = getEngine2();
+			telMsg.engine3 = getEngine3();
+			telMsg.engine4 = getEngine4();
 			telMsg.MainState = getMainState();
 			maxLoopTime = 0;
 			minLoopTime = 0x7FFF;
@@ -126,7 +126,7 @@ int main() {
 		}
 
 		/*send telemetry if place in buffer*/
-		if((uart_buffer_space() > BUFFERSIZE/2) && (sendTelemetry)){
+		if((uart_buffer_space() > 30) && (sendTelemetry)){
 			protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
 			sendTelemetry = false;
 		}
