@@ -6,5 +6,10 @@ void RunManualControl(void);
 short getLift();
 void printControlValues(void);
 
+/*telemetry functions*/
+short getCurrRoll(void);
+short getCurrPitch(void);
+short getCurrYaw(void);
+
 
 #endif

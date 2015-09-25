@@ -18,7 +18,10 @@ typedef struct LazyTimer{
 void initTimer(LazyTimer * timer);
 void ResetTimer(LazyTimer * timer);
 
-int TimePassed(LazyTimer * timer, int PassedTime);
+int TimePassed(LazyTimer * timer);
 int runTimer(LazyTimer * timer, int waitTime);
+
+int TimePassed_us(LazyTimer * timer);
+int runTimer_us(LazyTimer * timer, int waitTime);
 
 #endif

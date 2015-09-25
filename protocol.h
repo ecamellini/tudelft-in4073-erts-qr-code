@@ -19,7 +19,7 @@
 	#define TYPE_LOG_TELEMETRY  10
 
 	//define the size of the message types
-	byte MessageTypeSize[] = {8, 1, 6, 30, 4, 1, 0, 0, 16, 32};
+	byte MessageTypeSize[] = {8, 1, 6, 30, 22, 1, 0, 0, 16, 32};
 
 	typedef struct message {
 		byte startbyte;
@@ -69,6 +69,7 @@
 	void protocol_ack(char);
 	bool protocol_buffer_empty(void);
 	bool protocol_log_requested(void);
+	void protocol_log_send(void);
 	int protocol_message_size(int);
 
 #endif

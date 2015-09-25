@@ -19,11 +19,9 @@ int runTimer(LazyTimer * timer, int waitTime){
 	return 0;
 }
 
-int TimePassed(LazyTimer * timer, int PassedTime){
+int TimePassed(LazyTimer * timer){
 	if(timer->timerRunning){
-		if(timer->startTime + PassedTime > X32_ms_clock){
-			return 1;
-		}
+		return X32_ms_clock - timer->startTime;
 	}
 	return 0;
 }
@@ -32,6 +30,25 @@ void ResetTimer(LazyTimer * timer){
 	timer->startTime = 0;
 	timer->timerRunning = 0;
 	timer->targetTime = 0;
+}
+
+int runTimer_us(LazyTimer * timer, int waitTime){
+	if(!timer->timerRunning){
+		timer->startTime = X32_us_clock;
+		timer->targetTime = timer->startTime + waitTime;
+		timer->timerRunning = true;
+	}
+	else if(X32_us_clock > timer->targetTime){
+		return 1;
+	}
+	return 0;
+}
+
+int TimePassed_us(LazyTimer * timer){
+	if(timer->timerRunning){
+		return X32_us_clock - timer->startTime;
+	}
+	return 0;
 }
 
 #ifdef __linux_DEBUG__
