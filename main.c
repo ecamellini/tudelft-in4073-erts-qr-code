@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <x32.h>
+#include "filter.h"
 
 //static allocation of memmory for malloc calls
 char malloc_memory[1024];
@@ -49,7 +50,7 @@ int main() {
 	unsigned short minLoopTime = 0x7FFF; /*dont want to take the risk the processor does not understand unsigned values*/
 
 
-
+	filter_init();
 	uart_init();
 	Engines_init();
 	initTimer(&performance_timer);
