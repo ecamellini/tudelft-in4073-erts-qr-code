@@ -12,7 +12,7 @@ static LoggerStatus logStatus = IDLE;
 static unsigned char readIndex;
 
 LoggerStatus SensorLoggerStatus(void){
-	debug_printf("readinx = %d, writeindx = %d", readIndex, SensorWriteIndex);
+	//debug_printf("readinx = %d, writeindx = %d", readIndex, SensorWriteIndex);
 	return logStatus;
 }
 
@@ -20,7 +20,7 @@ LoggerStatus SensorLoggerStatus(void){
 bool SensorLoggerRun(void){
 	if(readIndex != SensorWriteIndex){
 		if(LogPtr < &Log[5000]){
-			LogPtr->time = timstamps[0];
+			LogPtr->time = timestamps[readIndex];
 			LogPtr->sensor[0] = sensors[0][readIndex];
 			LogPtr->sensor[1] = sensors[1][readIndex];
 			LogPtr->sensor[2] = sensors[2][readIndex];
@@ -29,7 +29,7 @@ bool SensorLoggerRun(void){
 			LogPtr->sensor[5] = sensors[5][readIndex];
 
 			LogPtr++;
-
+			readIndex++;
 			return true;
 		}
 		else{

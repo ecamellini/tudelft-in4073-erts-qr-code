@@ -11,7 +11,7 @@
 
 EXTERN unsigned char SensorWriteIndex;
 EXTERN short sensors[6][SENSOR_BUFFER_SIZE];
-EXTERN unsigned int timstamps[SENSOR_BUFFER_SIZE];
+EXTERN unsigned int timestamps[SENSOR_BUFFER_SIZE];
 
 EXTERN short filterOutput[6];
 
