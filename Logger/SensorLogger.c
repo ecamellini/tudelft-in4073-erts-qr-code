@@ -12,6 +12,7 @@ static LoggerStatus logStatus = IDLE;
 static unsigned char readIndex;
 
 LoggerStatus SensorLoggerStatus(void){
+	debug_printf("readinx = %d, writeindx = %d", readIndex, SensorWriteIndex);
 	return logStatus;
 }
 
