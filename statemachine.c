@@ -26,6 +26,7 @@ void RunStateMachine(void) {
 	if(runTimer(&debug_timer, 1000)){
 		ResetTimer(&debug_timer);
 		debug_printf("Mainstate = %d, Nextstate = %d", MainState, nextState);
+		debug_printf("Logstate = %d", SensorLoggerStatus);
 		printlogsendstatus();
 	}
 

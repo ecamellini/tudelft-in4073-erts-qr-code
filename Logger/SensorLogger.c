@@ -32,6 +32,7 @@ bool SensorLoggerRun(void){
 			return true;
 		}
 		else{
+			debug_printf("Done logging");
 			logStatus = READY_TO_SEND;
 			LogPtr = &Log[0];
 		}
