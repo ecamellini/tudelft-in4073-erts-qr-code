@@ -12,7 +12,6 @@ static LoggerStatus logStatus = IDLE;
 static unsigned char readIndex;
 
 LoggerStatus SensorLoggerStatus(void){
-	//debug_printf("readinx = %d, writeindx = %d", readIndex, SensorWriteIndex);
 	return logStatus;
 }
 
@@ -49,7 +48,7 @@ bool SensorLoggerRun(void){
 
 void printlogsendstatus(void){
 	if(logStatus == SENDING)
-		debug_printf("Sending log, %d of 5000",&Log[5000] - LogPtr);
+		debug_printf("Sending log, %d lines to go...",&Log[5000] - LogPtr);
 }
 
 void SensorLoggerStart(void){
