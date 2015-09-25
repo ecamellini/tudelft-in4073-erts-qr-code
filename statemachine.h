@@ -5,6 +5,7 @@
 
 typedef enum {SAFE_MODE, PANIC_MODE, MANUAL_MODE, CALIBRATION_MODE, YAW_CONTROLL_MODE, FULL_CONTROLL_MODE, SEND_LOG_MODE} ProgramState;
 
+ProgramState getMainState(void);
 void PANIC(void);
 void RunStateMachine(void);
 void setState(uint8_t);

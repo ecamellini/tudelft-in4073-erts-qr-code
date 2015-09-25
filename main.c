@@ -22,6 +22,7 @@ int malloc_memory_size = 1024;
 typedef struct telemetryData{
 	unsigned int avgLoopTime;
 	unsigned int maxLoopTime;
+	unsigned int MainState;
 	unsigned short currActualRoll;
 	unsigned short currActualPich;
 	unsigned short currActualYaw;
@@ -29,7 +30,6 @@ typedef struct telemetryData{
 	unsigned short engine2;
 	unsigned short engine3;
 	unsigned short engine4;
-
 }telemetryData;
 
 
@@ -38,7 +38,7 @@ typedef struct telemetryData{
  *
  */
 int main() {
-	LazyTimer debug_timer, com_timeout_timer, performance_timer;
+	LazyTimer com_timeout_timer, performance_timer, telemetry_timer;
 	telemetryData telMsg;
 
 	int i = 0;
@@ -48,6 +48,7 @@ int main() {
 	unsigned int loopTimeArray[64] = {0};
 	unsigned short maxLoopTime = 0;
 	unsigned short minLoopTime = 0x7FFF; /*dont want to take the risk the processor does not understand unsigned values*/
+	bool sendTelemetry = false;
 
 
 	filter_init();
@@ -55,6 +56,7 @@ int main() {
 	Engines_init();
 	initTimer(&performance_timer);
 	initTimer(&com_timeout_timer);
+	initTimer(&telemetry_timer);
 
 	j = 1;
 	initStatemachine();
@@ -82,51 +84,52 @@ int main() {
 
 		RunStateMachine();
 
-
-		if(runTimer(&debug_timer, 500)) {
-//			printControlValues();
-//			printEngineValues();
-			ResetTimer(&debug_timer);
-		}
-
     	if(SensorLoggerStatus() == LOGGING){
     		while((SensorLoggerRun()) && (j++ < 4)); /*l/og 5 most recent values or up to date*/
     		j = 0;
     	}
 
-//		totalLoopTime -= loopTimeArray[i];
-//		loopTimeArray[i] = TimePassed_us(&performance_timer);
-//		totalLoopTime += loopTimeArray[i];
-//
-//		if(loopTimeArray[i] < minLoopTime){
-//			minLoopTime = loopTimeArray[i];
-//		}
-//
-//		if(loopTimeArray[i] > maxLoopTime){
-//			maxLoopTime = loopTimeArray[i];
-//		}
-//
-//		if(i++ == 64){
-//			i = 0;
-//			telMsg.avgLoopTime = totalLoopTime >> 8;
-//			telMsg.maxLoopTime = maxLoopTime;
-//			telMsg.currActualRoll = getCurrRoll();
-//			telMsg.currActualPich = getCurrPitch();
-//			telMsg.currActualYaw = getCurrYaw();
-//			telMsg.engine1 = getEngine1();
-//			telMsg.engine1 = getEngine2();
-//			telMsg.engine1 = getEngine3();
-//			telMsg.engine1 = getEngine4();
-//
-//			if(uart_buffer_space() > BUFFERSIZE/2){
-//				protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
-//			}
-//
-//
-//			maxLoopTime = 0;
-//			minLoopTime = 0x7FFF;
-//
-//		}
+    	/*this part calculates the average, min and max loop times*/
+		totalLoopTime -= loopTimeArray[i];
+		loopTimeArray[i] = TimePassed_us(&performance_timer);
+		totalLoopTime += loopTimeArray[i];
+
+		if(loopTimeArray[i] < minLoopTime){
+			minLoopTime = loopTimeArray[i];
+		}
+
+		if(loopTimeArray[i] > maxLoopTime){
+			maxLoopTime = loopTimeArray[i];
+		}
+
+		if(i++ == 64){
+			i = 0;
+		}
+
+		/*gather data to send via telemetry at 5 Hz*/
+		if(runTimer_ms(&telemetry_timer,200)){
+			telMsg.avgLoopTime = totalLoopTime >> 8;
+			telMsg.maxLoopTime = maxLoopTime;
+			telMsg.currActualRoll = getCurrRoll();
+			telMsg.currActualPich = getCurrPitch();
+			telMsg.currActualYaw = getCurrYaw();
+			telMsg.engine1 = getEngine1();
+			telMsg.engine1 = getEngine2();
+			telMsg.engine1 = getEngine3();
+			telMsg.engine1 = getEngine4();
+			telMsg.MainState = getMainState();
+			maxLoopTime = 0;
+			minLoopTime = 0x7FFF;
+
+			ResetTimer(&telemetry_timer);
+			sendTelemetry = true;
+		}
+
+		/*send telemetry if place in buffer*/
+		if((uart_buffer_space() > BUFFERSIZE/2) && (sendTelemetry)){
+			protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
+			sendTelemetry = false;
+		}
 	}
 
 	DISABLE_INTERRUPT(INTERRUPT_GLOBAL);

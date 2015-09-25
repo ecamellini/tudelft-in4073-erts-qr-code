@@ -13,6 +13,10 @@ ProgramState nextState = 0;
 unsigned int FirstTime = 1;
 LazyTimer StateMachineTimer, debug_timer;
 
+ProgramState getMainState(void){
+	return MainState;
+}
+
 void initStatemachine(void){
 	initTimer(&debug_timer);
 }
@@ -26,7 +30,6 @@ void RunStateMachine(void) {
 	if(runTimer(&debug_timer, 1000)){
 		ResetTimer(&debug_timer);
 		debug_printf("Mainstate = %d, Nextstate = %d", MainState, nextState);
-		debug_printf("Logstate = %d", SensorLoggerStatus());
 		printlogsendstatus();
 	}
 
