@@ -2,9 +2,9 @@
 #define _FILTER_H_GUARD_
 
 #ifdef FILTER_GLOBAL_DEFENITIONS
-#define EXTERN extern
-#else
 #define EXTERN
+#else
+#define EXTERN extern
 #endif
 
 #define SENSOR_BUFFER_SIZE 100
