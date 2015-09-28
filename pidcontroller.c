@@ -8,6 +8,12 @@
 #include "debug.h"
 #include "main.h"
 #include "fixedpoint.h"
+#include "EngineControl/EngineControl.h"
+
+/**
+ * The yaw, pitch, roll and lift set points from EngineControl.c
+ */
+extern short yaw, pitch, roll, lift;
 
 /**
  * Controller parameters: (other names than in assignment)
@@ -16,7 +22,6 @@
  *   - Ppr: Proportion (P) for pitch/roll control
  *   - Dpr: Derivative (D) for pitch/roll control
  */
-
 FixedPoint Py, Dy, Ppr, Dpr;
 
 /**
@@ -48,17 +53,19 @@ void pid_set_sensors() {
 /*
  * Not usable yet
  */
-void pid_yaw_control(int setpoint, int curr_value, FixedPoint dt, FixedPoint* nvalue) {
+void pid_yaw_control(int dt_ms) {
 	static FixedPoint prev_error;
-	FixedPoint error, derror;
-	FixedPoint div;
+	FixedPoint error, derror, new_yaw, div, dt;
+
 	prev_error = fp_cons(0,14);
-	error = fp((setpoint - curr_value), PID_DEFAULT_PRECISION);
+	error = fp((yaw - gyro_3), PID_DEFAULT_PRECISION);
+	dt = fp(dt_ms, PID_DEFAULT_PRECISION);
+	fp_div_fc(&dt, &dt, 1000);
 
 	// ret = Py*error + (error - prev_error)/dt
 	fp_plus_f(
-		nvalue,
-		fp_mul(nvalue, &Py, &error),
+		&new_yaw,
+		fp_mul(&new_yaw, &Py, &error),
 		fp_div(
 			&div,
 			fp_min(&div, &error, &prev_error),
@@ -66,7 +73,9 @@ void pid_yaw_control(int setpoint, int curr_value, FixedPoint dt, FixedPoint* nv
 		)
 	);
 
-	//prev_error = error;
+	prev_error = error;
+
+	calculateEngineValues(roll, pitch, fp_int(&new_yaw), lift);
 }
 
 void pid_pitch_control() {
@@ -76,19 +85,3 @@ void pid_pitch_control() {
 void pid_roll_control() {
 
 }
-
-/*void pid_reset(PIDParams *params) {
-	params->derivative = 0;
-	params->integral = 0;
-	params->prev_error = 0;
-}
-
-void pid_set_params(PIDParams *params, FixedPoint Pp, FixedPoint Ip, FixedPoint Dp) {
-	params->P_param = Pp;
-	params->I_param = Ip;
-	params->D_param = Dp;
-}
-
-FixedPoint pid_calculate(PIDParams *params, int dt, int setpoint, int curr_value) {
-
-}*/

@@ -118,7 +118,7 @@ void fp_print(FixedPoint* A, char *str) {
 	uint32_t pos, i, mask, frac, frac_space;
 
 	// print integer part, easy...
-	pos = sprintf(str, "%d", fp_int(A->n, A->p));
+	pos = sprintf(str, "%d", fp_int(A));
 
 	// due to the way the fraction part is saved, this is a bit harder
 

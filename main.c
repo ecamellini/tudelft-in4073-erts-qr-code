@@ -50,8 +50,6 @@ int main() {
 	unsigned short minLoopTime = 0x7FFF; /*dont want to take the risk the processor does not understand unsigned values*/
 	bool sendTelemetry = false;
 
-	X32_leds = 0xFFFFFFFF;
-
 	filter_init();
 	uart_init();
 	Engines_init();

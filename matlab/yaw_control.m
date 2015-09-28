@@ -36,11 +36,11 @@ end;
 
 % create plot
 hold on
-h = plot(x, s_yawrate(1:vect_l)) 
-h = plot(x, N_s)
-h = plot(x, yaw_setp)
-h = plot(x, e)
+h = plot(x, s_yawrate(1:vect_l));
+h = plot(x, N_s);
+h = plot(x, yaw_setp);
+h = plot(x, e);
 set(h(1), 'LineWidth', 1);
 h.Color(4) = 0.2;
 %set(h(1),'linewidth',5);
-legend('Sensor','Engine','JS input', 'Error')
+legend('Sensor','Engine','JS input', 'Error');

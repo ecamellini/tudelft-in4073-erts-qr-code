@@ -6,12 +6,16 @@
 #include "Logger/SensorLogger.h"
 #include "protocol.h"
 #include "filter.h"
+#include "pidcontroller.h"
 
+/**
+ * Init global variables
+ */
 static ProgramState MainState = SAFE_MODE;
 ProgramState nextState = 0;
-
-unsigned int FirstTime = 1;
+bool FirstTime = 1;
 LazyTimer StateMachineTimer, debug_timer;
+uint32_t prevPidTime = 0;
 
 ProgramState getMainState(void){
 	return MainState;
@@ -22,14 +26,15 @@ void initStatemachine(void){
 }
 
 void RunStateMachine(void) {
-	//check if state changes before running state machine
-	int filter1Cntr = 0;
+	//init variables
+	int filter1Cntr;
 
+	//check if state changes before running state machine
 	changeState();
 
 	if(runTimer(&debug_timer, 1000)){
 		ResetTimer(&debug_timer);
-		debug_printf("Mainstate = %d, Nextstate = %d", MainState, nextState);
+		//debug_printf("Mainstate = %d, Nextstate = %d", MainState, nextState);
 		printlogsendstatus();
 	}
 
@@ -60,11 +65,17 @@ void RunStateMachine(void) {
 
 		case CALIBRATION_MODE: break;
 
-		case YAW_CONTROLL_MODE:
-			while((runButterworth1()) && (filter1Cntr++ < 4)); /*run 5 times or until no new samples are availdable*/
+		case YAW_CONTROL_MODE:
+			// run 5 times or until no new samples are available
+			filter1Cntr = 0;
+			while((runButterworth1()) && (filter1Cntr++ < 4));
+
+			//call yaw controller
+			pid_yaw_control(X32_ms_clock - prevPidTime);
+			prevPidTime = X32_ms_clock;
 			break;
 
-		case FULL_CONTROLL_MODE: break;
+		case FULL_CONTROL_MODE: break;
 
 		case SEND_LOG_MODE:
 			if(SensorLoggerSendLog() != SENDING){
@@ -134,10 +145,15 @@ void changeState() {
 			}
 			break;
 
-		case YAW_CONTROLL_MODE:
+		case YAW_CONTROL_MODE:
+			if(MainState != YAW_CONTROL_MODE) {
+				debug_printf("Entering YAW_CONTROL_MODE");
+				prevPidTime = X32_ms_clock;
+				MainState = YAW_CONTROL_MODE;
+			}
 			break;
 
-		case FULL_CONTROLL_MODE:
+		case FULL_CONTROL_MODE:
 			break;
 
 		case SEND_LOG_MODE:

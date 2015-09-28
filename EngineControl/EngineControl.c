@@ -4,11 +4,13 @@
 #include "../engines.h"
 
 
-
-static short roll = 0; 	/*side angle - min = -45 degrees, max = 45 degrees*/
-static short pitch = 0; 	/*forward/backward angle - min = -45 degrees, max = 45 degrees*/
-static short yaw = 0; 	/*twist - min = turn left, max is turn right*/
-static short lift = 0;
+/**
+ * These setpoints are set from the protocol module, and read by both this engine controller and the pid controllers.
+ */
+short roll = 0; 	/*side angle - min = -45 degrees, max = 45 degrees*/
+short pitch = 0; 	/*forward/backward angle - min = -45 degrees, max = 45 degrees*/
+short yaw = 0; 	/*twist - min = turn left, max is turn right*/
+short lift = 0;
 
 
 void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
@@ -20,10 +22,19 @@ void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
 	CLAMP(lift,0,0x3ff);
 }
 
-/*should run @ an set interval*/
-/*anti stalling is handled by the motor cotroller itself*/
+/**
+ * should run @ an set interval
+ * anti stalling is handled by the motor controller itself
+ */
 void RunManualControl(void){
+	calculateEngineValues(roll, pitch, yaw, lift);
+}
 
+/**
+ * Calculates the engine values based on give roll, pitch, yaw and lift.
+ * Used by both manual control (using direct values from pc) and PID controllers (using output of controller).
+ */
+void calculateEngineValues(short roll, short pitch, short yaw, short lift) {
 	/*ensure no negative value for lift*/
 	int ae1 = lift;
 	int ae2 = lift;
