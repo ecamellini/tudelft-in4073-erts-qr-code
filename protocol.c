@@ -29,7 +29,7 @@ bool _protocol_check_message() {
 		if(!uart_delete_byte(1)) {
 			break;
 		}
-		debug_printf("No start byte (0x%2x) \r\n", c);
+		debug_printf("No start byte (0x%2x)", c);
 
 		c = uart_get_byte(START_BYTE);
 	}
@@ -41,7 +41,7 @@ bool _protocol_check_message() {
 	//check if type exists and is not zero
 	if(type <= 0 || type > sizeof(MessageTypeSize)) {
 		//if type not exists, remove bytes
-		debug_printf("Wrong type (%d) \r\n", type);
+		debug_printf("Wrong type (%d)", type);
 		uart_delete_byte(MESSAGE_TYPE_BYTE);
 		return false;
 	}
@@ -111,6 +111,7 @@ bool protocol_parse_message() {
 				//message is discarded
 				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
 			}
+			free(payloadptr);
 
 			break;
 		case TYPE_MODE:
@@ -133,6 +134,7 @@ bool protocol_parse_message() {
 				//message is discarded
 				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
 			}
+			free(payloadptr);
 
 			break;
 
@@ -151,13 +153,16 @@ bool protocol_parse_message() {
 			if(message->checksum == checksum) {
 				//call other modules function
 				protocol_ack(TYPE_ALGO_PARAMS);
-				debug_printf("algo p: %d %d %d", message_params->P0, message_params->P1, message_params->P2);
+
+				//debug_printf("algo p: %d %d %d", message_params->P0, message_params->P1, message_params->P2);
 				pid_set_params(message_params->P0, message_params->P1, message_params->P2);
+
 				checksum_right = true;
 			} else {
 				//message is discarded
 				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
 			}
+			free(payloadptr);
 
 			break;
 
@@ -166,7 +171,6 @@ bool protocol_parse_message() {
 				//checksum is right, so call log module function to start logging
 				checksum_right = true;
 				protocol_ack(TYPE_LOG_START);
-				//free(message);
 
 				SensorLoggerStart();
 			}
@@ -177,7 +181,8 @@ bool protocol_parse_message() {
 				//checksum is right, so call log module function to start sending log
 				debug_printf("a log is now requested");
 				checksum_right = true;
-				log_requested = true;
+				//log_requested = true;
+				setState(SEND_LOG_MODE);
 				protocol_ack(TYPE_LOG_REQUEST);
 			}
 			break;
@@ -188,7 +193,7 @@ bool protocol_parse_message() {
 		case TYPE_TELEMTERY:
 		case TYPE_ACK:
 		default:
-			//only send by fpga and receivemente implemented on pc
+			//only send by fpga and receiving implemented on PC
 			free(message);
 			return false;
 			break;
@@ -201,7 +206,7 @@ bool protocol_parse_message() {
 	//uart_print();
 
 	free(message);
-	free(payloadptr);
+	//free(payloadptr);
 
 	return checksum_right;
 }
@@ -266,10 +271,10 @@ void protocol_send_message(Message *message, int plength) {
 
 	//check type and message/payload length
 	mlength = protocol_message_size(message->type);
-	if(mlength == 0) {
+	/*if(mlength == 0) {
 		debug_printf("error");
 		return;
-	}
+	}*/
 
 	//if payload size is larger than max message size, cut of the message
 	if(plength > mlength) {
@@ -321,12 +326,4 @@ int protocol_message_size(int type) {
 		return MessageTypeSize[type-1];
 	}
 	return 0;
-}
-
-bool protocol_log_requested() {
-	return log_requested;
-}
-
-void protocol_log_send(void){
-	log_requested = false;
 }

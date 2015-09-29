@@ -125,7 +125,7 @@ bool EnginesOff(void){
 }
 
 void printEngineValues() {
-	debug_printf("Engines: %d %d %d %d (%d) \n\r", e1.real, e2.real, e3.real, e4.real, EnginesOff());
+	debug_printf("Engines: %d %d %d %d (%d)", e1.real, e2.real, e3.real, e4.real, EnginesOff());
 }
 
 unsigned short getEngine1(void){

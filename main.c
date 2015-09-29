@@ -61,11 +61,10 @@ int main() {
 	j = 1;
 	initStatemachine();
 
-
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
 
-	debug_printf("Communication established!\r\n");
+	debug_printf("Communication established!");
 
 	while(1){
 		ResetTimer(&performance_timer);
@@ -86,9 +85,10 @@ int main() {
 
 		if(runTimer(&led_timer, 1000)) {
 			led_toggle(LED_1S_RATE);
-			RunStateMachine();
 			ResetTimer(&led_timer);
 		}
+
+		RunStateMachine();
 
     	if(SensorLoggerStatus() == LOGGING){
     		while((SensorLoggerRun()) && (j++ < 4)); /*log 5 most recent values or up to date*/

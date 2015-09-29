@@ -77,14 +77,14 @@ void pid_yaw_control(int dt_ms) {
 		)
 	);*/
 
-	fp_mul_f(&new_yaw, &Py, &error);
+	fp_mul(&new_yaw, &Py, &error);
 
 	//prev_error = error;
 
-	fp_print(&error, buf);
-	debug_printf("y %d ny %d err %s", yaw, fp_int(&new_yaw), buf);
+	fp_print(&new_yaw, buf);
+	debug_printf("y %d ny %d", yaw, buf);
 
-	calculateEngineValues(roll, pitch, fp_int(&new_yaw), lift);
+	//calculateEngineValues(roll, pitch, fp_int(&new_yaw), lift);
 }
 
 void pid_pitch_control() {

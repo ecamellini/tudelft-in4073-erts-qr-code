@@ -42,9 +42,6 @@ void RunStateMachine(void) {
 		case SAFE_MODE:
 			/*no specific tasks need to be done.*/
 			SetEngineValues (0,0,0,0);
-			if(protocol_log_requested()){
-				setState(SEND_LOG_MODE);
-			}
 			break;
 
 		case PANIC_MODE:
@@ -81,7 +78,6 @@ void RunStateMachine(void) {
 
 		case SEND_LOG_MODE:
 			if(SensorLoggerSendLog() != SENDING){
-				protocol_log_send();
 				setState(SAFE_MODE);
 			}
 			break;
@@ -93,7 +89,7 @@ void RunStateMachine(void) {
 }
 
 void PANIC(void){
-	MainState = PANIC_MODE;
+	setState(PANIC_MODE);
 }
 
 /**
@@ -125,12 +121,14 @@ void changeState() {
 			break;
 
 		case PANIC_MODE:
-			// panic mode can alway be entered
-			MainState = PANIC_MODE;
-			debug_printf("Entering PANIC_MODE");
-			/*start panic*/
-			EnginePANIC();
-			ResetTimer(&StateMachineTimer);
+			// panic mode can always be entered, except when we're in safe mode (then we are already safe)
+			if(MainState != SAFE_MODE) {
+				MainState = PANIC_MODE;
+				debug_printf("Entering PANIC_MODE");
+				/*start panic*/
+				EnginePANIC();
+				ResetTimer(&StateMachineTimer);
+			}
 			break;
 
 		case MANUAL_MODE:
@@ -172,10 +170,13 @@ void changeState() {
 			break;
 	}
 
-//	if(MainState != currentState) {
-//		//reset first time flag
-//		FirstTime = 1;
-//		//debug that mode has changed
-//		debug_printf("Mode changed: %d->%d \n\r", currentState, MainState);
-//	}
+	if(MainState != currentState) {
+		//reset first time flag
+		//FirstTime = 1;
+		//debug that mode has changed
+		debug_printf("Mode changed: %d->%d", currentState, MainState);
+	}
+
+	//reset next state, choice for new state should not be remembered if requirements were not reached
+	nextState = MainState;
 }

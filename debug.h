@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "main.h"
 #include "uart.h"
 
@@ -11,9 +12,10 @@
 
 	#if DEBUG_MODE == DEBUG_MODE_PROTOCOL
 		#define debug_printf(...)	message_printf(__VA_ARGS__)
-		void message_printf(const char*, ...);
 	#else
 		#define debug_printf(...)	printf(__VA_ARGS__)
 	#endif
+
+	void message_printf(const char*, ...);
 
 #endif

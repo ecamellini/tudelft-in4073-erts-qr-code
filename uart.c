@@ -8,7 +8,7 @@
  * uart_init -- init the uart for communication with the pc
  *------------------------------------------------------------------
  */
-void uart_init() {
+void uart_init(void) {
 	//initialise variables
 	char c;
 	iptr = 0;
@@ -44,8 +44,12 @@ void isr_rs232_rx(void) {
 
 	// may have received > 1 char before IRQ is serviced so loop
 	while (X32_rs232_char) {
-		//fifo[iptr++] = X32_rs232_data; // - '0'
-		fifo[iptr++] = getchar();
+		#if DEBUG_MODE == DEBUG_MODE_DIRECT
+			fifo[iptr++] = getchar() - '0';
+			printf("%x", fifo[iptr-1]);
+		#else
+			fifo[iptr++] = getchar();
+		#endif
 		if (iptr >= BUFFERSIZE)
 			iptr = 0;
 	}
@@ -62,7 +66,7 @@ void isr_rs232_tx(void) {
 /**
  * calculates the amount of bytes in the buffer
  */
-int uart_buffer_size() {
+int uart_buffer_size(void) {
 	if(iptr >= optr) {
 		return iptr-optr;
 	} else {
@@ -73,7 +77,7 @@ int uart_buffer_size() {
 /**
  * Calculates the amount of space in the send buffer
  */
-int uart_buffer_space() {
+int uart_buffer_space(void) {
 	return BUFFERSIZE - uart_buffer_size();
 }
 
