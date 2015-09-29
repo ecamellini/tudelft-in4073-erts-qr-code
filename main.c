@@ -38,7 +38,7 @@ typedef struct telemetryData{
  *
  */
 int main() {
-	LazyTimer com_timeout_timer, performance_timer, telemetry_timer;
+	LazyTimer com_timeout_timer, performance_timer, telemetry_timer, led_timer;
 	telemetryData telMsg;
 
 	int i = 0;
@@ -56,6 +56,7 @@ int main() {
 	initTimer(&performance_timer);
 	initTimer(&com_timeout_timer);
 	initTimer(&telemetry_timer);
+	initTimer(&led_timer);
 
 	j = 1;
 	initStatemachine();
@@ -69,19 +70,25 @@ int main() {
 	while(1){
 		ResetTimer(&performance_timer);
 		if(runTimer_us(&performance_timer,1000)){
-			/*this should never happen or we have some very unexpected behaviour*/
+			/*this should never happen or we have some very unexpected behavior*/
 		}
 
 		if(protocol_parse_message()){
 			ResetTimer(&com_timeout_timer);
+			led_toggle(LED_PC_COMM);
 		}
 		else{
 			if(runTimer(&com_timeout_timer, 500)) {
+				led_off(LED_PC_COMM);
 				PANIC();
 			}
 		}
 
-		RunStateMachine();
+		if(runTimer(&led_timer, 1000)) {
+			led_toggle(LED_1S_RATE);
+			RunStateMachine();
+			ResetTimer(&led_timer);
+		}
 
     	if(SensorLoggerStatus() == LOGGING){
     		while((SensorLoggerRun()) && (j++ < 4)); /*log 5 most recent values or up to date*/
@@ -128,7 +135,7 @@ int main() {
 		if((uart_buffer_space() > 30) && (sendTelemetry)){
 			protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
 			sendTelemetry = false;
-			X32_leds ^= 0xFFFFFFFF;
+			led_toggle(LED_DEBUG);
 		}
 	}
 

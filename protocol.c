@@ -3,6 +3,7 @@
 #include "protocol.h"
 #include "debug.h"
 #include "statemachine.h"
+#include "pidcontroller.h"
 #include "EngineControl/EngineControl.h"
 #include "Logger/SensorLogger.h"
 #include <stdlib.h>
@@ -151,6 +152,7 @@ bool protocol_parse_message() {
 				//call other modules function
 				protocol_ack(TYPE_ALGO_PARAMS);
 				debug_printf("algo p: %d %d %d", message_params->P0, message_params->P1, message_params->P2);
+				pid_set_params(message_params->P0, message_params->P1, message_params->P2);
 				checksum_right = true;
 			} else {
 				//message is discarded
@@ -163,7 +165,8 @@ bool protocol_parse_message() {
 			if(uart_checksum(MESSAGE_TYPE_BYTE, 1)) {
 				//checksum is right, so call log module function to start logging
 				checksum_right = true;
-				protocol_ack(TYPE_LOG_START);			free(message);
+				protocol_ack(TYPE_LOG_START);
+				//free(message);
 
 				SensorLoggerStart();
 			}

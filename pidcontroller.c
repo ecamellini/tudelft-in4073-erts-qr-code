@@ -27,20 +27,23 @@ FixedPoint Py, Dy, Ppr, Dpr;
 /**
  * Sensor values, updated by the filter/calibration module
  */
-int acc_1, acc_2, acc_3, gyro_1, gyro_2, gyro_3;
+int acc_1 = 0, acc_2 = 0, acc_3 = 0, gyro_1 = 0, gyro_2 = 0, gyro_3 = 0;
 
 /**
  * Sets the pid controller parameters, actually, only the pd parameters
  */
-void pid_set_params(int Py_n, int Dy_n, int Ppr_n, int Dpr_n) {
-	Py.n = Py_n;
-	Py.p = PID_DEFAULT_PRECISION;
-	Dy.n = Dy_n;
-	Dy.p = PID_DEFAULT_PRECISION;
-	Ppr.n = Ppr_n;
-	Ppr.p = PID_DEFAULT_PRECISION;
-	Dpr.n = Dpr_n;
-	Dpr.p = PID_DEFAULT_PRECISION;
+void pid_set_params(int Py_n, int Dy_n, int Ppr_n) { //, int Dpr_n
+	Py = fp(Py_n, PID_DEFAULT_PRECISION);
+	fp_div_fc(&Py, &Py, 100);
+
+	Dy = fp(Dy_n, PID_DEFAULT_PRECISION);
+	fp_div_fc(&Dy, &Dy, 100);
+
+	Ppr = fp(Ppr_n, PID_DEFAULT_PRECISION);
+	fp_div_fc(&Ppr, &Ppr, 100);
+
+	/*Dpr = fp(Dpr_n, PID_DEFAULT_PRECISION);
+	fp_div_fc(&Dpr, &Dpr, 100);*/
 }
 
 /**
@@ -55,15 +58,16 @@ void pid_set_sensors() {
  */
 void pid_yaw_control(int dt_ms) {
 	static FixedPoint prev_error;
-	FixedPoint error, derror, new_yaw, div, dt;
+	FixedPoint error = {0,0}, derror = {0,0}, new_yaw = {0,0}, div = {0,0}, dt = {0,0};
+	char buf[15];
 
-	prev_error = fp_cons(0,14);
+	//prev_error = fp_cons(0,14);
 	error = fp((yaw - gyro_3), PID_DEFAULT_PRECISION);
-	dt = fp(dt_ms, PID_DEFAULT_PRECISION);
-	fp_div_fc(&dt, &dt, 1000);
+	//dt = fp(dt_ms, PID_DEFAULT_PRECISION);
+	//fp_div_fc(&dt, &dt, 1000);
 
 	// ret = Py*error + (error - prev_error)/dt
-	fp_plus_f(
+	/*fp_plus_f(
 		&new_yaw,
 		fp_mul(&new_yaw, &Py, &error),
 		fp_div(
@@ -71,9 +75,14 @@ void pid_yaw_control(int dt_ms) {
 			fp_min(&div, &error, &prev_error),
 			&dt
 		)
-	);
+	);*/
 
-	prev_error = error;
+	fp_mul_f(&new_yaw, &Py, &error);
+
+	//prev_error = error;
+
+	fp_print(&error, buf);
+	debug_printf("y %d ny %d err %s", yaw, fp_int(&new_yaw), buf);
 
 	calculateEngineValues(roll, pitch, fp_int(&new_yaw), lift);
 }
