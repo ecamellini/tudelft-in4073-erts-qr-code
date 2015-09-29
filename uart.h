@@ -21,5 +21,7 @@
 	int uart_checksum(int, int);
 	void uart_send_byte(byte);
 	void uart_putchar();
+	int uart_buffer_space(void);
+	int uart_buffer_size(void);
 
 #endif

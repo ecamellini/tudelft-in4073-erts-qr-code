@@ -54,6 +54,7 @@ void printlogsendstatus(void){
 void SensorLoggerStart(void){
 	logStatus = LOGGING;
 	readIndex = SensorWriteIndex;
+	debug_printf("Started logging");
 }
 
 /*returns true if done sending full log*/

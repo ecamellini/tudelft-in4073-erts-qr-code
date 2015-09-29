@@ -43,6 +43,7 @@ int main() {
 
 	int i = 0;
 	int j = 0;
+	int size = 0;
 
 	unsigned int totalLoopTime = 0;
 	unsigned int loopTimeArray[64] = {0};
@@ -68,7 +69,7 @@ int main() {
 
 	while(1){
 		ResetTimer(&performance_timer);
-		if(runTimer_us(&performance_timer,1000)){
+		if(runTimer_us(&performance_timer,1000000)){
 			/*this should never happen or we have some very unexpected behaviour*/
 		}
 
@@ -106,7 +107,8 @@ int main() {
 		}
 
 		/*gather data to send via telemetry at 5 Hz*/
-		if(runTimer(&telemetry_timer,250)){
+		if(runTimer(		// this way it's also possible to keep engines at 0 (needed for enginesOff())
+&telemetry_timer,250)){
 			telMsg.avgLoopTime = totalLoopTime >> 8;
 			telMsg.maxLoopTime = maxLoopTime;
 			telMsg.currActualRoll = getCurrRoll();
@@ -125,10 +127,11 @@ int main() {
 		}
 
 		/*send telemetry if place in buffer*/
-		if((uart_buffer_space() > 30) && (sendTelemetry)){
-			protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
-			sendTelemetry = false;
-			X32_leds ^= 0xFFFFFFFF;
+		if(sendTelemetry){
+			if(SensorLoggerStatus() != SENDING){/*no telemetry while sending log, nessesary due to broken sizecheck*/
+				protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
+				sendTelemetry = false;
+			}
 		}
 	}
 

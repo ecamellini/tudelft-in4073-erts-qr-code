@@ -62,7 +62,7 @@ void isr_rs232_tx(void) {
 /**
  * calculates the amount of bytes in the buffer
  */
-int uart_buffer_size() {
+int uart_buffer_size(void) {
 	if(iptr >= optr) {
 		return iptr-optr;
 	} else {
@@ -73,7 +73,7 @@ int uart_buffer_size() {
 /**
  * Calculates the amount of space in the send buffer
  */
-int uart_buffer_space() {
+int uart_buffer_space(void) {
 	return BUFFERSIZE - uart_buffer_size();
 }
 

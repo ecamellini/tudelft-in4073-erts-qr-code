@@ -26,7 +26,6 @@ void initStatemachine(void){
 }
 
 void RunStateMachine(void) {
-	//init variables
 	int filter1Cntr;
 
 	//check if state changes before running state machine
