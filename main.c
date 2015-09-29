@@ -13,10 +13,24 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <x32.h>
+#include "filter.h"
 
 //static allocation of memmory for malloc calls
 char malloc_memory[1024];
 int malloc_memory_size = 1024;
+
+typedef struct telemetryData{
+	unsigned int avgLoopTime;
+	unsigned int maxLoopTime;
+	unsigned int MainState;
+	unsigned short currActualRoll;
+	unsigned short currActualPich;
+	unsigned short currActualYaw;
+	unsigned short engine1;
+	unsigned short engine2;
+	unsigned short engine3;
+	unsigned short engine4;
+}telemetryData;
 
 
 /**
@@ -24,18 +38,29 @@ int malloc_memory_size = 1024;
  *
  */
 int main() {
-	char c;
-	int i, j;
-	LazyTimer debug_timer, com_timeout_timer;
-	FixedPoint* test;
+	LazyTimer com_timeout_timer, performance_timer, telemetry_timer;
+	telemetryData telMsg;
 
+	int i = 0;
+	int j = 0;
+	int size = 0;
+
+	unsigned int totalLoopTime = 0;
+	unsigned int loopTimeArray[64] = {0};
+	unsigned short maxLoopTime = 0;
+	unsigned short minLoopTime = 0x7FFF; /*dont want to take the risk the processor does not understand unsigned values*/
+	bool sendTelemetry = false;
+
+	filter_init();
 	uart_init();
 	Engines_init();
-	initTimer(&debug_timer);
+	initTimer(&performance_timer);
 	initTimer(&com_timeout_timer);
+	initTimer(&telemetry_timer);
+
+	j = 1;
 	initStatemachine();
 
-	j = 500;
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
@@ -43,6 +68,11 @@ int main() {
 	debug_printf("Communication established!\r\n");
 
 	while(1){
+		ResetTimer(&performance_timer);
+		if(runTimer_us(&performance_timer,1000000)){
+			/*this should never happen or we have some very unexpected behaviour*/
+		}
+
 		if(protocol_parse_message()){
 			ResetTimer(&com_timeout_timer);
 		}
@@ -54,13 +84,56 @@ int main() {
 
 		RunStateMachine();
 
-		if(runTimer(&debug_timer, 500)) {
-			printControlValues();
-			printEngineValues();
+    	if(SensorLoggerStatus() == LOGGING){
+    		while((SensorLoggerRun()) && (j++ < 4)); /*log 5 most recent values or up to date*/
+    		j = 0;
+    	}
 
-			ResetTimer(&debug_timer);
+    	/*this part calculates the average, min and max loop times*/
+		totalLoopTime -= loopTimeArray[i];
+		loopTimeArray[i] = TimePassed_us(&performance_timer);
+		totalLoopTime += loopTimeArray[i];
+
+		if(loopTimeArray[i] < minLoopTime){
+			minLoopTime = loopTimeArray[i];
 		}
 
+		if(loopTimeArray[i] > maxLoopTime){
+			maxLoopTime = loopTimeArray[i];
+		}
+
+		if(i++ == 64){
+			i = 0;
+		}
+
+		/*gather data to send via telemetry at 5 Hz*/
+		if(runTimer(		// this way it's also possible to keep engines at 0 (needed for enginesOff())
+&telemetry_timer,250)){
+			telMsg.avgLoopTime = totalLoopTime >> 8;
+			telMsg.maxLoopTime = maxLoopTime;
+			telMsg.currActualRoll = getCurrRoll();
+			telMsg.currActualPich = getCurrPitch();
+			telMsg.currActualYaw = getCurrYaw();
+			telMsg.engine1 = getEngine1();
+			telMsg.engine2 = getEngine2();
+			telMsg.engine3 = getEngine3();
+			telMsg.engine4 = getEngine4();
+			telMsg.MainState = getMainState();
+			maxLoopTime = 0;
+			minLoopTime = 0x7FFF;
+
+			ResetTimer(&telemetry_timer);
+			sendTelemetry = true;
+		}
+
+		/*send telemetry if place in buffer*/
+		if(sendTelemetry){
+			if(SensorLoggerStatus() != SENDING){/*no telemetry while sending log, nessesary due to broken sizecheck*/
+				protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
+				sendTelemetry = false;
+			}
+		}
+	}
 
 	DISABLE_INTERRUPT(INTERRUPT_GLOBAL);
 	return 0;

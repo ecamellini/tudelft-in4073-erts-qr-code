@@ -17,6 +17,6 @@
 	} PIDParams;*/
 
 	void pid_set_params(int Py_n, int Dy_n, int Ppr_n, int Dpr_n);
-	void pid_yaw_control(int setpoint, int curr_value, FixedPoint dt, FixedPoint* nvalue);
+	void pid_yaw_control(int dt_ms);
 
 #endif

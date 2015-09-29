@@ -23,7 +23,8 @@ FixedPoint* fp_mul(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	if(R->p != B->p) {
 		fp_conv(B, R->p);
 	}
-	R->n = (int)(((int64_t)A->n * B->n) >> A->p);
+
+	R->n = (A->n >> (A->p/2)) * (B->n >> (A->p/2));
 	return R;
 }
 
@@ -31,13 +32,22 @@ FixedPoint* fp_mul(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
  * Divides two FixedPoint numbers, returns a pointer (for nesting) to R in which result is also placed.
  */
 FixedPoint* fp_div(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
+	static int half_ap;
 	R->p = A->p;
 
 	if(A->p != B->p) {
 		fp_conv(B, A->p);
 	}
 
-	R->n = ((A->n << A->p) / B->n);
+	half_ap = A->p/2;
+	if(A->n >> (half_ap*3)) {
+		// shift out fraction, and half precision of the integer. if there are still bits 1, use less precise method
+		R->n = ((A->n) / B->n) << A->p;
+	} else {
+		// else, use more precise method
+		R->n = ((A->n << A->p/2) / B->n) << (A->p/2);
+	}
+
 
 	return R;
 }
@@ -74,6 +84,7 @@ FixedPoint* fp_plus(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	if(A->p != B->p) {
 		fp_conv(B, A->p);
 	}
+	R->p = A->p;
 	R->n = A->n + B->n;
 	return R;
 }
@@ -86,6 +97,7 @@ FixedPoint* fp_min(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	if(A->p != B->p) {
 		fp_conv(B, A->p);
 	}
+	R->p = A->p;
 	R->n = A->n - B->n;
 	return R;
 }
@@ -106,7 +118,7 @@ void fp_print(FixedPoint* A, char *str) {
 	uint32_t pos, i, mask, frac, frac_space;
 
 	// print integer part, easy...
-	pos = sprintf(str, "%d", fp_int(A->n, A->p));
+	pos = sprintf(str, "%d", fp_int(A));
 
 	// due to the way the fraction part is saved, this is a bit harder
 
