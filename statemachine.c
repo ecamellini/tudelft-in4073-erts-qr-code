@@ -7,6 +7,8 @@
 #include "protocol.h"
 #include "filter.h"
 #include "pidcontroller.h"
+#include "calibration.h"
+
 
 /**
  * Init global variables
@@ -63,7 +65,11 @@ void RunStateMachine(void) {
 			RunManualControl();
 			break;
 
-		case CALIBRATION_MODE: break;
+		case CALIBRATION_MODE:
+			calibrate();
+			debug_printf("Calibration performed.\n");
+			print_offsets();
+			break;
 
 		case YAW_CONTROL_MODE:
 			// run 5 times or until no new samples are available
@@ -146,7 +152,7 @@ void changeState() {
 			break;
 
 		case YAW_CONTROL_MODE:
-			if(MainState != YAW_CONTROL_MODE) {
+			if((MainState != YAW_CONTROL_MODE) && (is_calibrated())) {
 				debug_printf("Entering YAW_CONTROL_MODE");
 				prevPidTime = X32_ms_clock;
 				MainState = YAW_CONTROL_MODE;
@@ -154,6 +160,7 @@ void changeState() {
 			break;
 
 		case FULL_CONTROL_MODE:
+			//Remember to check for calibration
 			break;
 
 		case SEND_LOG_MODE:
