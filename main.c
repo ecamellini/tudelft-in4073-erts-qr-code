@@ -67,10 +67,7 @@ int main() {
 	debug_printf("Communication established!\r\n");
 
 	while(1){
-		ResetTimer(&performance_timer);
-		if(runTimer_us(&performance_timer,1000000)){
-			/*this should never happen or we have some very unexpected behaviour*/
-		}
+		runTimer_us(&performance_timer,1000000);
 
 		if(protocol_parse_message()){
 			ResetTimer(&com_timeout_timer);
@@ -87,17 +84,6 @@ int main() {
     		while((SensorLoggerRun()) && (j++ < 4)); /*log 5 most recent values or up to date*/
     		j = 0;
     	}
-
-    	/*this part calculates the average, min and max loop times*/
-		totalLoopTime -= loopTimeArray[i];
-		loopTimeArray[i] = TimePassed_us(&performance_timer);
-		totalLoopTime += loopTimeArray[i];
-
-		if(loopTimeArray[i] > maxLoopTime){
-			maxLoopTime = loopTimeArray[i];
-		}
-
-		(i == 127) ? (i = 0) : (i++) ;
 
 		/*gather data to send via telemetry at 4 Hz*/
 		if(runTimer(&telemetry_timer,250)){
@@ -124,7 +110,21 @@ int main() {
 				sendTelemetry = false;
 			}
 		}
+
+		/*this part calculates the average and max loop times*/
+		totalLoopTime -= loopTimeArray[i];
+		loopTimeArray[i] = TimePassed_us(&performance_timer);
+		totalLoopTime += loopTimeArray[i];
+
+		if(loopTimeArray[i] > maxLoopTime){
+			maxLoopTime = loopTimeArray[i];
+		}
+
+		(i == 127) ? (i = 0) : (i++);
+		ResetTimer(&performance_timer);
 	}
+
+
 
 	DISABLE_INTERRUPT(INTERRUPT_GLOBAL);
 	return 0;
