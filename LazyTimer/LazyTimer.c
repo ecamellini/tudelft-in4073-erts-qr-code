@@ -44,11 +44,9 @@ int runTimer_us(LazyTimer * timer, int waitTime){
 	return 0;
 }
 
+/*this functions assumes the timer is running, if you are not sure, don't use this function!*/
 int TimePassed_us(LazyTimer * timer){
-	if(timer->timerRunning){
-		return X32_us_clock - timer->startTime;
-	}
-	return 0;
+	return X32_us_clock - timer->startTime;
 }
 
 #ifdef __linux_DEBUG__
