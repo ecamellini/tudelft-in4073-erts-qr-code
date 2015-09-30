@@ -12,7 +12,6 @@
 #include "debug.h"
 #include <stdlib.h>
 #include <stdio.h>
-#include <x32.h>
 #include "filter.h"
 
 //static allocation of memmory for malloc calls
@@ -38,7 +37,7 @@ typedef struct telemetryData{
  *
  */
 int main() {
-	LazyTimer com_timeout_timer, performance_timer, telemetry_timer;
+	LazyTimer com_timeout_timer, performance_timer, telemetry_timer, led_timer;
 	telemetryData telMsg;
 
 	int i = 0;
@@ -57,29 +56,36 @@ int main() {
 	initTimer(&performance_timer);
 	initTimer(&com_timeout_timer);
 	initTimer(&telemetry_timer);
+	initTimer(&led_timer);
 
 	j = 1;
 	initStatemachine();
 
-
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
 
-	debug_printf("Communication established!\r\n");
+	debug_printf("Communication established!");
 
 	while(1){
 		ResetTimer(&performance_timer);
 		if(runTimer_us(&performance_timer,1000000)){
-			/*this should never happen or we have some very unexpected behaviour*/
+			/*this should never happen or we have some very unexpected behavior*/
 		}
 
 		if(protocol_parse_message()){
 			ResetTimer(&com_timeout_timer);
+			led_toggle(LED_PC_COMM);
 		}
 		else{
 			if(runTimer(&com_timeout_timer, 500)) {
+				led_off(LED_PC_COMM);
 				PANIC();
 			}
+		}
+
+		if(runTimer(&led_timer, 1000)) {
+			led_toggle(LED_1S_RATE);
+			ResetTimer(&led_timer);
 		}
 
 		RunStateMachine();
@@ -107,8 +113,7 @@ int main() {
 		}
 
 		/*gather data to send via telemetry at 5 Hz*/
-		if(runTimer(		// this way it's also possible to keep engines at 0 (needed for enginesOff())
-&telemetry_timer,250)){
+		if(runTimer(&telemetry_timer,250)){
 			telMsg.avgLoopTime = totalLoopTime >> 8;
 			telMsg.maxLoopTime = maxLoopTime;
 			telMsg.currActualRoll = getCurrRoll();
@@ -127,11 +132,10 @@ int main() {
 		}
 
 		/*send telemetry if place in buffer*/
-		if(sendTelemetry){
-			if(SensorLoggerStatus() != SENDING){/*no telemetry while sending log, nessesary due to broken sizecheck*/
-				protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
-				sendTelemetry = false;
-			}
+		if((uart_buffer_space() > 30) && (sendTelemetry)){
+			protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
+			sendTelemetry = false;
+			led_toggle(LED_DEBUG);
 		}
 	}
 

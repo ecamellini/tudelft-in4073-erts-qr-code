@@ -8,14 +8,14 @@
 
 Log500Hz Log[10*500];
 Log500Hz * LogPtr = &Log[0];
-static LoggerStatus logStatus = IDLE;
-static unsigned char readIndex;
+LoggerStatus logStatus = IDLE;
+uint16_t readIndex;
 
 LoggerStatus SensorLoggerStatus(void){
 	return logStatus;
 }
 
-/*returns false if no new sample was availdable*/
+/*returns false if no new sample was available*/
 bool SensorLoggerRun(void){
 	if(readIndex != SensorWriteIndex){
 		if(LogPtr < &Log[5000]){
@@ -52,6 +52,7 @@ void printlogsendstatus(void){
 }
 
 void SensorLoggerStart(void){
+	debug_printf("Start logging");
 	logStatus = LOGGING;
 	readIndex = SensorWriteIndex;
 	debug_printf("Started logging");
@@ -59,7 +60,7 @@ void SensorLoggerStart(void){
 
 /*returns true if done sending full log*/
 LoggerStatus SensorLoggerSendLog(void){
-	int msgSize = 3 + sizeof(Log500Hz);
+	int msgSize = sizeof(Log500Hz);
 
 	if(logStatus == READY_TO_SEND){
 		logStatus = SENDING;

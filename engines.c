@@ -57,7 +57,7 @@ void isr_timer(void)
     	sensors[3][SensorWriteIndex] = X32_QR_s3;
     	sensors[4][SensorWriteIndex] = X32_QR_s4;
     	sensors[5][SensorWriteIndex] = X32_QR_s5;
-			timestamps[SensorWriteIndex] = X32_us_clock;
+		timestamps[SensorWriteIndex] = X32_us_clock;
 
     	SensorWriteIndex++;
     	if(SensorWriteIndex == 100){
@@ -125,7 +125,7 @@ bool EnginesOff(void){
 }
 
 void printEngineValues() {
-	debug_printf("Engines: %d %d %d %d (%d) \n\r", e1.real, e2.real, e3.real, e4.real, EnginesOff());
+	debug_printf("Engines: %d %d %d %d (%d)", e1.real, e2.real, e3.real, e4.real, EnginesOff());
 }
 
 unsigned short getEngine1(void){

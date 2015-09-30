@@ -65,7 +65,7 @@ short controlsZero() {
 }
 
 void printControlValues() {
-	debug_printf("controls: %d %d %d %d \n\r", roll, pitch, yaw, lift);
+	debug_printf("controls: %d %d %d %d", roll, pitch, yaw, lift);
 }
 
 short getCurrRoll(void){

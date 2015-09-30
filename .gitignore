@@ -15,6 +15,7 @@
 /Logger/logger.o
 /Logger/SensorLogger.d
 /Logger/SensorLogger.o
+/log.txt
 /engines.d
 /engines.o
 /fixedpoint.d
