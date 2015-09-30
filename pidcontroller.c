@@ -61,13 +61,12 @@ void pid_yaw_control(int dt_ms) {
 	FixedPoint error = {0,0}, derror = {0,0}, new_yaw = {0,0}, div = {0,0}, dt = {0,0};
 	char buf[15];
 
-	//prev_error = fp_cons(0,14);
 	error = fp((yaw - gyro_3), PID_DEFAULT_PRECISION);
-	//dt = fp(dt_ms, PID_DEFAULT_PRECISION);
-	//fp_div_fc(&dt, &dt, 1000);
+	dt = fp(dt_ms, PID_DEFAULT_PRECISION);
+	fp_div_fc(&dt, &dt, 1000);
 
-	// ret = Py*error + (error - prev_error)/dt
-	/*fp_plus_f(
+	// PD controller: ret = Py*error + (error - prev_error)/dt
+	fp_plus_f(
 		&new_yaw,
 		fp_mul(&new_yaw, &Py, &error),
 		fp_div(
@@ -75,16 +74,17 @@ void pid_yaw_control(int dt_ms) {
 			fp_min(&div, &error, &prev_error),
 			&dt
 		)
-	);*/
+	);
 
-	fp_mul(&new_yaw, &Py, &error);
+	//simple P controller: ret = Py*error
+	//fp_mul(&new_yaw, &Py, &error);
 
-	//prev_error = error;
+	prev_error = error;
 
-	fp_print(&new_yaw, buf);
-	debug_printf("y %d ny %d", yaw, buf);
+	//fp_print(&new_yaw, buf);
+	//debug_printf("y %d ny %d", yaw, fp_int(&new_yaw));
 
-	//calculateEngineValues(roll, pitch, fp_int(&new_yaw), lift);
+	calculateEngineValues(roll, pitch, fp_int(&new_yaw), lift);
 }
 
 void pid_pitch_control() {
