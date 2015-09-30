@@ -1,3 +1,5 @@
+#include <x32.h>
+
 #ifndef MAIN_H
 #define MAIN_H
 
@@ -33,9 +35,9 @@
 	#define X32_button			peripherals[PERIPHERAL_BUTTONS]
 	#define X32_switches		peripherals[PERIPHERAL_SWITCHES]
 
-	#define word(A, B) (uint16_t)((uint16_t)A<<8|(byte)B)
-	#define fb(A) (byte)((uint16_t)A>>8)
-	#define sb(A) (byte) A&0xFF
+	#define word(A, B) 			(uint16_t)((uint16_t)A<<8|(byte)B)
+	#define fb(A) 				(byte)((uint16_t)A>>8)
+	#define sb(A) 				(byte) A&0xFF
 
 	typedef unsigned char		byte;
 
@@ -51,6 +53,19 @@
 	typedef int 				bool;
 	#define true				1;
 	#define false				0;
+
+	// led macro's
+	#define led_on(N)			X32_leds |= 1<<N
+	#define led_off(N)			X32_leds &= ~(1<<N)
+	#define led_toggle(N)		X32_leds ^= 1<<N
+	#define led_all_on()		X32_leds = 0xFFFF
+	#define led_all_off()		X32_leds = 0x0000
+	#define led_all_toggle()	X32_leds ^= 0xFFFF
+
+	#define	LED_1S_RATE			0
+	#define	LED_PC_COMM			1
+	#define	LED_QR_COMM			2
+	#define	LED_DEBUG			3 // etc...
 
 #endif
 

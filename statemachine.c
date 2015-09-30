@@ -13,9 +13,7 @@
  */
 static ProgramState MainState = SAFE_MODE;
 ProgramState nextState = 0;
-bool FirstTime = 1;
 LazyTimer StateMachineTimer, debug_timer;
-uint32_t prevPidTime = 0;
 
 ProgramState getMainState(void){
 	return MainState;
@@ -41,13 +39,10 @@ void RunStateMachine(void) {
 		case SAFE_MODE:
 			/*no specific tasks need to be done.*/
 			SetEngineValues (0,0,0,0);
-			if(protocol_log_requested()){
-				setState(SEND_LOG_MODE);
-			}
 			break;
 
 		case PANIC_MODE:
-			SetEngineValues (0,0,0,0);
+			SetEngineValues(0,0,0,0);
 			if(EnginesOff()){
 				if(runTimer(&StateMachineTimer, 2000)){
 					setState(SAFE_MODE);
@@ -62,7 +57,8 @@ void RunStateMachine(void) {
 			RunManualControl();
 			break;
 
-		case CALIBRATION_MODE: break;
+		case CALIBRATION_MODE:
+			break;
 
 		case YAW_CONTROL_MODE:
 			// run 5 times or until no new samples are available
@@ -70,15 +66,14 @@ void RunStateMachine(void) {
 			while((runButterworth1()) && (filter1Cntr++ < 4));
 
 			//call yaw controller
-			pid_yaw_control(X32_ms_clock - prevPidTime);
-			prevPidTime = X32_ms_clock;
+			pid_yaw_control();
 			break;
 
-		case FULL_CONTROL_MODE: break;
+		case FULL_CONTROL_MODE:
+			break;
 
 		case SEND_LOG_MODE:
 			if(SensorLoggerSendLog() != SENDING){
-				protocol_log_send();
 				setState(SAFE_MODE);
 			}
 			break;
@@ -90,7 +85,7 @@ void RunStateMachine(void) {
 }
 
 void PANIC(void){
-	MainState = PANIC_MODE;
+	setState(PANIC_MODE);
 }
 
 /**
@@ -122,18 +117,22 @@ void changeState() {
 			break;
 
 		case PANIC_MODE:
-			// panic mode can alway be entered
-			MainState = PANIC_MODE;
-			debug_printf("Entering PANIC_MODE");
-			/*start panic*/
-			EnginePANIC();
-			ResetTimer(&StateMachineTimer);
+			// panic mode can always be entered, except when we're in safe mode (then we are already safe)
+			if(MainState != SAFE_MODE) {
+				MainState = PANIC_MODE;
+				debug_printf("Entering PANIC_MODE");
+				/*start panic*/
+				EnginePANIC();
+				ResetTimer(&StateMachineTimer);
+			}
 			break;
 
 		case MANUAL_MODE:
 			if(controlsZero()) {
 				debug_printf("Entering MANUAL_MODE");
 				MainState = MANUAL_MODE;
+			} else {
+				debug_printf("MANUAL_MODE controls error");
 			}
 			break;
 
@@ -145,10 +144,11 @@ void changeState() {
 			break;
 
 		case YAW_CONTROL_MODE:
-			if(MainState != YAW_CONTROL_MODE) {
+			if(controlsZero() || MainState == MANUAL_MODE) {
 				debug_printf("Entering YAW_CONTROL_MODE");
-				prevPidTime = X32_ms_clock;
 				MainState = YAW_CONTROL_MODE;
+			} else {
+				debug_printf("YAW_CONTROL_MODE error");
 			}
 			break;
 
@@ -169,10 +169,11 @@ void changeState() {
 			break;
 	}
 
-//	if(MainState != currentState) {
-//		//reset first time flag
-//		FirstTime = 1;
-//		//debug that mode has changed
-//		debug_printf("Mode changed: %d->%d \n\r", currentState, MainState);
-//	}
+	if(MainState != currentState) {
+		//debug that mode has changed
+		debug_printf("Mode changed: %d->%d", currentState, MainState);
+	}
+
+	//reset next state, choice for new state should not be remembered if requirements were not reached
+	nextState = MainState;
 }

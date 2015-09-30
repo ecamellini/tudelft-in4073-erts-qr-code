@@ -1,10 +1,8 @@
-close all
-
 % Constants
 vect_l = 1000;   % number of steps
 noise = 40;     % noise in dB
-Kp = 0.1;      % proportion parameter
-Ki = 0.09;
+Kp = 0.55;      % proportion parameter
+Ki = 0.5;
 Kd = 0.02;      % derivative parameter
 delay = 1;      % in s
 dt = 0.1;     % in s
@@ -35,7 +33,9 @@ for i = 2: 1: length(s_yawrate)
 end;
 
 % create plot
-hold on
+clf;
+hold on;
+
 h = plot(x, s_yawrate(1:vect_l));
 h = plot(x, N_s);
 h = plot(x, yaw_setp);

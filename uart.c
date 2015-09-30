@@ -8,7 +8,7 @@
  * uart_init -- init the uart for communication with the pc
  *------------------------------------------------------------------
  */
-void uart_init() {
+void uart_init(void) {
 	//initialise variables
 	char c;
 	iptr = 0;
@@ -24,15 +24,20 @@ void uart_init() {
 	ENABLE_INTERRUPT(INTERRUPT_PRIMARY_RX);
 
 	// prepare wireless rx interrupt and getchar handler
-	/*SET_INTERRUPT_VECTOR(INTERRUPT_WIRELESS_RX, &isr_wireless_rx);
+	SET_INTERRUPT_VECTOR(INTERRUPT_WIRELESS_RX, &isr_wireless_rx);
 	SET_INTERRUPT_PRIORITY(INTERRUPT_WIRELESS_RX, 19);
 	while (X32_wireless_char) c = X32_wireless_data; // empty buffer
-	ENABLE_INTERRUPT(INTERRUPT_WIRELESS_RX);*/
+	ENABLE_INTERRUPT(INTERRUPT_WIRELESS_RX);
 
 	// prepare rs232 tx interrupt
 	SET_INTERRUPT_VECTOR(INTERRUPT_PRIMARY_TX, &isr_rs232_tx);
 	SET_INTERRUPT_PRIORITY(INTERRUPT_PRIMARY_TX, 15);
 	ENABLE_INTERRUPT(INTERRUPT_PRIMARY_TX);
+
+	// prepare xufo interrupt for led blinking
+	SET_INTERRUPT_VECTOR(INTERRUPT_XUFO, &isr_xufo);
+	SET_INTERRUPT_PRIORITY(INTERRUPT_XUFO, 21);
+	ENABLE_INTERRUPT(INTERRUPT_XUFO);
 }
 
 /**
@@ -44,8 +49,32 @@ void isr_rs232_rx(void) {
 
 	// may have received > 1 char before IRQ is serviced so loop
 	while (X32_rs232_char) {
-		//fifo[iptr++] = X32_rs232_data; // - '0'
-		fifo[iptr++] = getchar();
+		#if DEBUG_MODE == DEBUG_MODE_DIRECT
+			fifo[iptr++] = getchar() - '0';
+			printf("%x", fifo[iptr-1]);
+		#else
+			fifo[iptr++] = getchar();
+		#endif
+		if (iptr >= BUFFERSIZE)
+			iptr = 0;
+	}
+}
+
+/**
+ * isr_wireless_rx -- wireless rx interrupt handler, fires when byte is received
+ *
+ */
+void isr_wireless_rx(void) {
+	int	c;
+
+	// may have received > 1 char before IRQ is serviced so loop
+	while (X32_wireless_char) {
+		#if DEBUG_MODE == DEBUG_MODE_DIRECT
+			fifo[iptr++] = X32_wireless_data - '0';
+			printf("%x", fifo[iptr-1]);
+		#else
+			fifo[iptr++] = X32_wireless_data; //maybe getchar() works also
+		#endif
 		if (iptr >= BUFFERSIZE)
 			iptr = 0;
 	}
@@ -57,6 +86,14 @@ void isr_rs232_rx(void) {
  */
 void isr_rs232_tx(void) {
 	uart_putchar();
+}
+
+/**
+ * isr_xufo -- isr_xufo interrupt handler, fires when peripherals are communicating
+ *
+ */
+void isr_xufo(void) {
+	led_toggle(LED_QR_COMM);
 }
 
 /**

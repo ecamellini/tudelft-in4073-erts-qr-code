@@ -16,12 +16,15 @@
 	void uart_init(void);
 	void isr_rs232_rx(void);
 	void isr_rs232_tx(void);
+	void isr_wireless_rx(void);
+	void isr_xufo(void);
+
+	int uart_buffer_space(void);
+	int uart_buffer_size(void);
 	bool uart_delete_byte(int);
 	void uart_print(void);
 	int uart_checksum(int, int);
 	void uart_send_byte(byte);
-	void uart_putchar();
-	int uart_buffer_space(void);
-	int uart_buffer_size(void);
+	void uart_putchar(void);
 
 #endif

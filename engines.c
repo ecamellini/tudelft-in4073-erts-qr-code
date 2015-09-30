@@ -107,7 +107,7 @@ bool EnginesOff(void){
 }
 
 void printEngineValues() {
-	debug_printf("Engines: %d %d %d %d (%d) \n\r", X32_QR_a0, X32_QR_a1, X32_QR_a2, X32_QR_a3, EnginesOff());
+	debug_printf("Engines: %d %d %d %d (%d)", X32_QR_a0, X32_QR_a1, X32_QR_a2, X32_QR_a3, EnginesOff());
 }
 
 unsigned short getEngine1(void){
