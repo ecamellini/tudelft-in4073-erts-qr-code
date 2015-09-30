@@ -269,7 +269,35 @@ void protocol_send_message(Message *message, int plength) {
  * Shorthand for protocol_send_message(protocol_create_message(...), ...);
  */
 void protocol_send_new_message(byte message_type, int plength, void *payload) {
-	protocol_send_message(protocol_create_message(message_type, plength, payload), plength);
+	int i, mlength;
+	byte checksum, *payl_ptr = payload;
+
+	//check type and message/payload length
+	mlength = protocol_message_size(message_type);
+
+	//if payload size is larger than max message size, cut of the message
+	if(plength > mlength) {
+		plength = mlength;
+	}
+
+	//send the message and add to checksum
+	uart_send_byte(START_BYTE_VALUE);
+	uart_send_byte(message_type);
+	checksum += message_type;
+
+	//send the payload and calculate checksum
+	for(i = 0; i < plength; i++) {
+		uart_send_byte(payl_ptr[i]);
+		checksum += payl_ptr[i];
+	}
+
+	//send 0-bytes if the payload is shorter than message size
+	for(; i < mlength; i++) {
+		uart_send_byte(0);
+	}
+
+	//send the checksum
+	uart_send_byte(checksum);
 }
 
 void protocol_ack(char type) {
