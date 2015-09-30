@@ -145,9 +145,11 @@ void changeState() {
 			break;
 
 		case YAW_CONTROL_MODE:
-			if(MainState != YAW_CONTROL_MODE) {
+			if(controlsZero() || MainState == MANUAL_MODE) {
 				debug_printf("Entering YAW_CONTROL_MODE");
 				MainState = YAW_CONTROL_MODE;
+			} else {
+				debug_printf("YAW_CONTROL_MODE error");
 			}
 			break;
 

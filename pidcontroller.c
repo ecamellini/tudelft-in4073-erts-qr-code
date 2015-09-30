@@ -87,8 +87,8 @@ void pid_yaw_control() {
 
 	prev_error = error;
 
-	fp_print(&new_yaw, buf);
-	debug_printf("y %d ny %d", yaw, fp_int(&new_yaw));
+	//fp_print(&new_yaw, buf);
+	//debug_printf("y %d ny %d", yaw, fp_int(&new_yaw));
 
 	//calculate and set engine values
 	calculateEngineValues(roll, pitch, fp_int(&new_yaw), lift);
