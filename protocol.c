@@ -92,6 +92,15 @@ bool protocol_parse_message() {
 					word(uart_get_byte(PAYLOAD_BYTE+6),uart_get_byte(PAYLOAD_BYTE+7)),
 					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1))
 				);
+
+				//todo change payload size of control by uncommenting following SetControls, removing previous SetControls and changing payload size at protocol.h:22
+				/*SetControls(
+					uart_get_byte(PAYLOAD_BYTE+1),
+					uart_get_byte(PAYLOAD_BYTE+2),
+					uart_get_byte(PAYLOAD_BYTE+3),
+					uart_get_byte(PAYLOAD_BYTE)
+				);*/
+
 			} else {
 				//message is discarded
 				//debug_printf("checksum rec: %d calc: %d", checksum_mes, checksum_calc);
