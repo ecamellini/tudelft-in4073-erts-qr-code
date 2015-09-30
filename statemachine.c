@@ -13,9 +13,7 @@
  */
 static ProgramState MainState = SAFE_MODE;
 ProgramState nextState = 0;
-bool FirstTime = 1;
 LazyTimer StateMachineTimer, debug_timer;
-uint32_t prevPidTime = 0;
 
 ProgramState getMainState(void){
 	return MainState;
@@ -69,8 +67,7 @@ void RunStateMachine(void) {
 			while((runButterworth1()) && (filter1Cntr++ < 4));
 
 			//call yaw controller
-			pid_yaw_control(X32_ms_clock - prevPidTime);
-			prevPidTime = X32_ms_clock;
+			pid_yaw_control();
 			break;
 
 		case FULL_CONTROL_MODE:
@@ -135,6 +132,8 @@ void changeState() {
 			if(controlsZero()) {
 				debug_printf("Entering MANUAL_MODE");
 				MainState = MANUAL_MODE;
+			} else {
+				debug_printf("MANUAL_MODE controls error");
 			}
 			break;
 
@@ -148,7 +147,6 @@ void changeState() {
 		case YAW_CONTROL_MODE:
 			if(MainState != YAW_CONTROL_MODE) {
 				debug_printf("Entering YAW_CONTROL_MODE");
-				prevPidTime = X32_ms_clock;
 				MainState = YAW_CONTROL_MODE;
 			}
 			break;
@@ -171,8 +169,6 @@ void changeState() {
 	}
 
 	if(MainState != currentState) {
-		//reset first time flag
-		//FirstTime = 1;
 		//debug that mode has changed
 		debug_printf("Mode changed: %d->%d", currentState, MainState);
 	}

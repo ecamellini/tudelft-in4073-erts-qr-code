@@ -27,7 +27,13 @@ FixedPoint Py, Dy, Ppr, Dpr;
 /**
  * Sensor values, updated by the filter/calibration module
  */
+//todo replace in code with extern variable from filter
 int acc_1 = 0, acc_2 = 0, acc_3 = 0, gyro_1 = 0, gyro_2 = 0, gyro_3 = 0;
+
+// timing variables which keep track of the delta t for the controllers
+uint32_t pid_yaw_lasttime = 0;
+uint32_t pid_pitch_lasttime = 0;
+uint32_t pid_roll_lasttime = 0;
 
 /**
  * Sets the pid controller parameters, actually, only the pd parameters
@@ -56,13 +62,13 @@ void pid_set_sensors() {
 /*
  * Not usable yet
  */
-void pid_yaw_control(int dt_ms) {
+void pid_yaw_control() {
 	static FixedPoint prev_error;
 	FixedPoint error = {0,0}, derror = {0,0}, new_yaw = {0,0}, div = {0,0}, dt = {0,0};
 	char buf[15];
 
 	error = fp((yaw - gyro_3), PID_DEFAULT_PRECISION);
-	dt = fp(dt_ms, PID_DEFAULT_PRECISION);
+	dt = fp((X32_ms_clock - pid_yaw_lasttime), PID_DEFAULT_PRECISION);
 	fp_div_fc(&dt, &dt, 1000);
 
 	// PD controller: ret = Py*error + (error - prev_error)/dt
@@ -81,10 +87,14 @@ void pid_yaw_control(int dt_ms) {
 
 	prev_error = error;
 
-	//fp_print(&new_yaw, buf);
-	//debug_printf("y %d ny %d", yaw, fp_int(&new_yaw));
+	fp_print(&new_yaw, buf);
+	debug_printf("y %d ny %d", yaw, fp_int(&new_yaw));
 
+	//calculate and set engine values
 	calculateEngineValues(roll, pitch, fp_int(&new_yaw), lift);
+
+	//save ms time for next run
+	pid_yaw_lasttime = X32_ms_clock;
 }
 
 void pid_pitch_control() {

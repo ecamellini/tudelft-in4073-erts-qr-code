@@ -1,3 +1,5 @@
+#include <x32.h>
+
 #ifndef MAIN_H
 #define MAIN_H
 
