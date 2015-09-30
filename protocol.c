@@ -9,12 +9,10 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-bool log_requested = 0; //global var is initialized by compiler to 0 EDIT: nope its not.
-
 /**
  * Check the fifo buffer if it contains a valid message. Bytes before the start byte are discarded.
  */
-bool _protocol_check_message() {
+static bool _protocol_check_message() {
 	char c, type;
 	int message_size;
 
@@ -60,130 +58,97 @@ bool _protocol_check_message() {
 
 bool protocol_parse_message() {
 	// init the variables,
-	// create a pointer for each message type to which with malloc a pointer to memory can be initialised
-	Message *message = malloc(sizeof(Message));
-	MessageControl *message_control;
-	MessageMode *message_mode;
-	MessageParameters *message_params;
-	byte *payloadptr, checksum;
+	byte message_type, checksum_calc, checksum_mes;
 	char c;
 	int i, plength;
 	bool checksum_right = false;
 
-	//printf("before fetch:\r\n");
-	//uart_print();
-
 	//check if there could be a message
 	if(!_protocol_check_message()) {
-		free(message);
 		return false;
 	}
 
-	//process the message further
-	message->startbyte = uart_get_byte(START_BYTE);
-	message->type = uart_get_byte(MESSAGE_TYPE_BYTE);
+	//get the message type, start byte is ignored and already check by _protocol_check_message()
+	message_type = uart_get_byte(MESSAGE_TYPE_BYTE);
 
 	//debug_printf("type: %d", message->type);
+	plength = protocol_message_size(message_type);
 
-	plength = protocol_message_size(message->type);
+	//Start with message type, and check payload length + 1 (1 for the message type byte)
+	checksum_calc = uart_checksum(MESSAGE_TYPE_BYTE, plength+1);
+	checksum_mes = uart_get_byte(PAYLOAD_BYTE+plength);
+	if(checksum_calc == checksum_mes) {
+		checksum_right = true;
+	}
 
 	//create a new pointer to the message in a different variable with the desired type and fill the content
-	switch(message->type) {
+	switch(message_type) {
 		case TYPE_CONTROL:
-			payloadptr = malloc(sizeof(MessageControl));
-			message_control = (MessageControl *)payloadptr;
-
-			for(i = 0; i < sizeof(MessageControl); i++) {
-				payloadptr[i] = uart_get_byte(PAYLOAD_BYTE+i);
-			}
-
-			//debug_printf("control: %d %d %d %d", message_control->lift, message_control->pitch, message_control->roll, message_control->yaw);
-
-			message->payload = payloadptr;
-			message->checksum = uart_get_byte(PAYLOAD_BYTE+8);
-
-			checksum = protocol_calc_checksum(TYPE_CONTROL, message->payload, plength);
-			if(message->checksum == checksum) {
-				//call other modules function
-				SetControls(message_control->roll, message_control->pitch, message_control->yaw, message_control->lift);
-				checksum_right = true;
+			if(checksum_right) {
+				//call other modules function, control bytes are send in order: lift, roll, pitch, yaw
+				SetControls(
+					word(uart_get_byte(PAYLOAD_BYTE+2),uart_get_byte(PAYLOAD_BYTE+3)),
+					word(uart_get_byte(PAYLOAD_BYTE+4),uart_get_byte(PAYLOAD_BYTE+5)),
+					word(uart_get_byte(PAYLOAD_BYTE+6),uart_get_byte(PAYLOAD_BYTE+7)),
+					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1))
+				);
 			} else {
 				//message is discarded
-				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
+				//debug_printf("checksum rec: %d calc: %d", checksum_mes, checksum_calc);
 			}
-			free(payloadptr);
 
 			break;
 		case TYPE_MODE:
-			payloadptr = malloc(sizeof(MessageMode));
-			message_mode = (MessageMode *)payloadptr;
-			message_mode->mode = uart_get_byte(PAYLOAD_BYTE);
-
-			message->payload = payloadptr;
-			message->checksum = uart_get_byte(PAYLOAD_BYTE+1);
-
 			//debug_printf("Mode msg received: %d", message_mode->mode);
 
-			checksum = protocol_calc_checksum(TYPE_MODE, message->payload, plength);
-			if(message->checksum == checksum) {
-				//call other modules function
-				setState(message_mode->mode);
+			if(checksum_right) {
+				//call other modules function, only one byte in payload which is mode
+				setState(uart_get_byte(PAYLOAD_BYTE));
 				protocol_ack(TYPE_MODE);
-				checksum_right = true;
 			} else {
 				//message is discarded
 				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
 			}
-			free(payloadptr);
 
 			break;
 
 		case TYPE_ALGO_PARAMS:
-			payloadptr = malloc(sizeof(MessageParameters));
-			message_params = (MessageParameters *)payloadptr;
-
-			for(i = 0; i < sizeof(MessageParameters); i++) {
-				payloadptr[i] = uart_get_byte(PAYLOAD_BYTE+i);
-			}
-
-			message->payload = payloadptr;
-			message->checksum = uart_get_byte(PAYLOAD_BYTE+6);
-
-			checksum = protocol_calc_checksum(TYPE_ALGO_PARAMS, message->payload, plength);
-			if(message->checksum == checksum) {
-				//call other modules function
+			if(checksum_right) {
+				//ack message
 				protocol_ack(TYPE_ALGO_PARAMS);
 
-				//debug_printf("algo p: %d %d %d", message_params->P0, message_params->P1, message_params->P2);
-				pid_set_params(message_params->P0, message_params->P1, message_params->P2);
+				//call other modules function, order of bytes P0, P1, P2
+				pid_set_params(
+					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1)),
+					word(uart_get_byte(PAYLOAD_BYTE+2),uart_get_byte(PAYLOAD_BYTE+3)),
+					word(uart_get_byte(PAYLOAD_BYTE+4),uart_get_byte(PAYLOAD_BYTE+5))
+				);
 
-				checksum_right = true;
 			} else {
 				//message is discarded
 				//debug_printf("checksum rec: %d calc: %d", message->checksum, checksum);
 			}
-			free(payloadptr);
 
 			break;
 
 		case TYPE_LOG_START:
-			if(uart_checksum(MESSAGE_TYPE_BYTE, 1)) {
-				//checksum is right, so call log module function to start logging
-				checksum_right = true;
+			if(checksum_right) {
+				//ack message
 				protocol_ack(TYPE_LOG_START);
 
+				//checksum is right, so call log module function to start logging
 				SensorLoggerStart();
 			}
 			break;
 
 		case TYPE_LOG_REQUEST:
-			if(uart_checksum(MESSAGE_TYPE_BYTE, 1)) {
-				//checksum is right, so call log module function to start sending log
-				debug_printf("a log is now requested");
-				checksum_right = true;
-				//log_requested = true;
-				setState(SEND_LOG_MODE);
+			if(checksum_right) {
+				//ack message
 				protocol_ack(TYPE_LOG_REQUEST);
+
+				//checksum is right, so call log module function to start sending log
+				debug_printf("Log requested");
+				setState(SEND_LOG_MODE);
 			}
 			break;
 
@@ -194,19 +159,14 @@ bool protocol_parse_message() {
 		case TYPE_ACK:
 		default:
 			//only send by fpga and receiving implemented on PC
-			free(message);
-			return false;
 			break;
 	}
 
 	//remove this message from the buffer: start byte (1), message type (1), payload (~) and checksum (1)
+	uart_delete_byte(PAYLOAD_BYTE + plength + 1);
 
-	uart_delete_byte(PAYLOAD_BYTE + protocol_message_size(message->type) + 1);
 	//printf("after fetch:\n\r");
 	//uart_print();
-
-	free(message);
-	//free(payloadptr);
 
 	return checksum_right;
 }
