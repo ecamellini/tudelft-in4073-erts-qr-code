@@ -16,7 +16,7 @@
 	void uart_init(void);
 	void isr_rs232_rx(void);
 	void isr_rs232_tx(void);
-	void isr_wireless_rx(void);
+	//void isr_wireless_rx(void);
 	void isr_xufo(void);
 
 	int uart_buffer_space(void);

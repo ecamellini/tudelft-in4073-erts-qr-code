@@ -14,10 +14,10 @@ short lift = 0;
 
 
 void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
-	roll = Roll >> 8;	/*max +128, min -128*/
-	pitch = Pitch >> 8;	/*max +128, min -128*/
-	yaw = Yaw >> 8;		/*max +128, min -128*/
-	lift = Lift >> 5; 	/*max +1023, min 0*/
+	roll = Roll;		/*max +128, min -128*/
+	pitch = Pitch;		/*max +128, min -128*/
+	yaw = Yaw;			/*max +128, min -128*/
+	lift = Lift; 		/*max +1023, min 0*/
 
 	CLAMP(lift,0,0x3ff);
 }

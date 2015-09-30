@@ -24,10 +24,10 @@ void uart_init(void) {
 	ENABLE_INTERRUPT(INTERRUPT_PRIMARY_RX);
 
 	// prepare wireless rx interrupt and getchar handler
-	SET_INTERRUPT_VECTOR(INTERRUPT_WIRELESS_RX, &isr_wireless_rx);
+	/*SET_INTERRUPT_VECTOR(INTERRUPT_WIRELESS_RX, &isr_wireless_rx);
 	SET_INTERRUPT_PRIORITY(INTERRUPT_WIRELESS_RX, 19);
 	while (X32_wireless_char) c = X32_wireless_data; // empty buffer
-	ENABLE_INTERRUPT(INTERRUPT_WIRELESS_RX);
+	ENABLE_INTERRUPT(INTERRUPT_WIRELESS_RX);*/
 
 	// prepare rs232 tx interrupt
 	SET_INTERRUPT_VECTOR(INTERRUPT_PRIMARY_TX, &isr_rs232_tx);
@@ -64,7 +64,7 @@ void isr_rs232_rx(void) {
  * isr_wireless_rx -- wireless rx interrupt handler, fires when byte is received
  *
  */
-void isr_wireless_rx(void) {
+/*void isr_wireless_rx(void) {
 	int	c;
 
 	// may have received > 1 char before IRQ is serviced so loop
@@ -78,7 +78,7 @@ void isr_wireless_rx(void) {
 		if (iptr >= BUFFERSIZE)
 			iptr = 0;
 	}
-}
+}*/
 
 /**
  * isr_rs232_tx -- rs232 tx interrupt handler, fires when transmit is done

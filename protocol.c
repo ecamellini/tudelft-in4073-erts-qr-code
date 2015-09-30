@@ -86,20 +86,20 @@ bool protocol_parse_message() {
 		case TYPE_CONTROL:
 			if(checksum_right) {
 				//call other modules function, control bytes are send in order: lift, roll, pitch, yaw
-				SetControls(
+				/*SetControls(
 					word(uart_get_byte(PAYLOAD_BYTE+2),uart_get_byte(PAYLOAD_BYTE+3)),
 					word(uart_get_byte(PAYLOAD_BYTE+4),uart_get_byte(PAYLOAD_BYTE+5)),
 					word(uart_get_byte(PAYLOAD_BYTE+6),uart_get_byte(PAYLOAD_BYTE+7)),
 					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1))
-				);
+				);*/
 
 				//todo change payload size of control by uncommenting following SetControls, removing previous SetControls and changing payload size at protocol.h:22
-				/*SetControls(
-					uart_get_byte(PAYLOAD_BYTE+1),
+				SetControls(
 					uart_get_byte(PAYLOAD_BYTE+2),
 					uart_get_byte(PAYLOAD_BYTE+3),
-					uart_get_byte(PAYLOAD_BYTE)
-				);*/
+					uart_get_byte(PAYLOAD_BYTE+4),
+					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1))
+				);
 
 			} else {
 				//message is discarded
