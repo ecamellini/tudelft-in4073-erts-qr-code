@@ -15,7 +15,6 @@ void printEngineValues(void);
 
 typedef struct Engine{
 	unsigned short EngineSetpoint;
-	unsigned short real;
 }Engine;
 
 unsigned short getEngine1(void);

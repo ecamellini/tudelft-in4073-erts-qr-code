@@ -15,41 +15,31 @@ void SetEngineAdjustement (int newVal){
 void isr_timer(void)
 {
 		static unsigned int i = 0;
-		//commented part is faster, but uncomented one is garanteed to work.*/
-		//(e1.real > e1.EngineSetpoint) ? (e1.real -= EngineAdjustment) : (e1.real += EngineAdjustment);
-		//(e2.real > e2.EngineSetpoint) ? (e2.real -= EngineAdjustment) : (e2.real += EngineAdjustment);
-		//(e3.real > e3.EngineSetpoint) ? (e3.real -= EngineAdjustment) : (e3.real += EngineAdjustment);
-		//(e4.real > e4.EngineSetpoint) ? (e4.real -= EngineAdjustment) : (e4.real += EngineAdjustment);
 
 		// this way it's also possible to keep engines at 0 (needed for enginesOff())
-        if(e1.real > e1.EngineSetpoint) {
-        	e1.real -= EngineAdjustment;
-        } else if(e1.real < e1.EngineSetpoint) {
-        	e1.real += EngineAdjustment;
+        if(X32_QR_a0 > e1.EngineSetpoint) {
+        	X32_QR_a0 -= EngineAdjustment;
+        } else if(X32_QR_a0 < e1.EngineSetpoint) {
+        	X32_QR_a0 += EngineAdjustment;
         }
 
-        if(e2.real > e2.EngineSetpoint) {
-			e2.real -= EngineAdjustment;
-		} else if(e2.real < e2.EngineSetpoint) {
-			e2.real += EngineAdjustment;
+        if(X32_QR_a1 > e2.EngineSetpoint) {
+        	X32_QR_a1 -= EngineAdjustment;
+		} else if(X32_QR_a1 < e2.EngineSetpoint) {
+			X32_QR_a1 += EngineAdjustment;
 		}
 
-        if(e3.real > e3.EngineSetpoint) {
-			e3.real -= EngineAdjustment;
-		} else if(e3.real < e3.EngineSetpoint) {
-			e3.real += EngineAdjustment;
+        if(X32_QR_a2 > e3.EngineSetpoint) {
+        	X32_QR_a2 -= EngineAdjustment;
+		} else if(X32_QR_a2 < e3.EngineSetpoint) {
+			X32_QR_a2 += EngineAdjustment;
 		}
 
-        if(e4.real > e4.EngineSetpoint) {
-			e4.real -= EngineAdjustment;
-		} else if(e4.real < e4.EngineSetpoint) {
-			e4.real += EngineAdjustment;
+        if(X32_QR_a2 > e4.EngineSetpoint) {
+        	X32_QR_a2 -= EngineAdjustment;
+		} else if(X32_QR_a2 < e4.EngineSetpoint) {
+			X32_QR_a2 += EngineAdjustment;
 		}
-
-    	X32_QR_a0 = e1.real;
-    	X32_QR_a1 = e2.real;
-    	X32_QR_a2 = e3.real;
-    	X32_QR_a3 = e4.real;
 
     	sensors[0][SensorWriteIndex] = X32_QR_s0;
     	sensors[1][SensorWriteIndex] = X32_QR_s1;
@@ -57,25 +47,17 @@ void isr_timer(void)
     	sensors[3][SensorWriteIndex] = X32_QR_s3;
     	sensors[4][SensorWriteIndex] = X32_QR_s4;
     	sensors[5][SensorWriteIndex] = X32_QR_s5;
-			timestamps[SensorWriteIndex] = X32_us_clock;
+		timestamps[SensorWriteIndex] = X32_us_clock;
 
-    	SensorWriteIndex++;
-    	if(SensorWriteIndex == 100){
-    		SensorWriteIndex = 0;
-    	}
+		(SensorWriteIndex == 99) ? (SensorWriteIndex = 0) : (SensorWriteIndex++);
 }
 
 void isr_panic_timer(void)
 {
-	(e1.real != 0) ? (e1.real--) : (e1.real = 0);
-	(e2.real != 0) ? (e2.real--) : (e2.real = 0);
-	(e3.real != 0) ? (e3.real--) : (e3.real = 0);
-	(e4.real != 0) ? (e4.real--) : (e4.real = 0);
-
-	X32_QR_a0 = e1.real;
-	X32_QR_a1 = e2.real;
-	X32_QR_a2 = e3.real;
-	X32_QR_a3 = e4.real;
+	(X32_QR_a0 != 0) ? (X32_QR_a0--) : (X32_QR_a0 = 0);
+	(X32_QR_a1 != 0) ? (X32_QR_a1--) : (X32_QR_a1 = 0);
+	(X32_QR_a2 != 0) ? (X32_QR_a2--) : (X32_QR_a2 = 0);
+	(X32_QR_a3 != 0) ? (X32_QR_a3--) : (X32_QR_a3 = 0);
 }
 
 void Engines_init(void){
@@ -84,10 +66,10 @@ void Engines_init(void){
 	e3.EngineSetpoint = 0;
 	e4.EngineSetpoint = 0;
 
-	e1.real = 0;
-	e2.real = 0;
-	e3.real = 0;
-	e4.real = 0;
+	X32_QR_a0 = 0;
+	X32_QR_a1 = 0;
+	X32_QR_a2 = 0;
+	X32_QR_a3 = 0;
 
 	/*Copy pasted from example*/
     X32_timer_per = 2 * CLOCKS_PER_MS;
@@ -118,28 +100,28 @@ void SetEngineValues(unsigned short p1, unsigned short p2, unsigned short p3, un
 
 
 bool EnginesOff(void){
-	if(e1.real || e2.real || e3.real || e4.real){
+	if(X32_QR_a0 || X32_QR_a1 || X32_QR_a2 || X32_QR_a3){
 		return false;
 	}
 	return true;
 }
 
 void printEngineValues() {
-	debug_printf("Engines: %d %d %d %d (%d) \n\r", e1.real, e2.real, e3.real, e4.real, EnginesOff());
+	debug_printf("Engines: %d %d %d %d (%d) \n\r", X32_QR_a0, X32_QR_a1, X32_QR_a2, X32_QR_a3, EnginesOff());
 }
 
 unsigned short getEngine1(void){
-	return e1.real;
+	return X32_QR_a0;
 }
 
 unsigned short getEngine2(void){
-	return e2.real;
+	return X32_QR_a1;
 }
 
 unsigned short getEngine3(void){
-	return e3.real;
+	return X32_QR_a2;
 }
 
 unsigned short getEngine4(void){
-	return e4.real;
+	return X32_QR_a3;
 }
