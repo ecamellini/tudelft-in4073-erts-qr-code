@@ -12,8 +12,10 @@
 
 /**
  * The yaw, pitch, roll and lift set points from EngineControl.c
+ * and the corrected versions calculated by the controllers
  */
 extern short yaw, pitch, roll, lift;
+short cyaw, cpitch, croll, clift;
 
 /**
  * Controller parameters: (other names than in assignment)
@@ -22,7 +24,12 @@ extern short yaw, pitch, roll, lift;
  *   - Ppr: Proportion (P) for pitch/roll control
  *   - Dpr: Derivative (D) for pitch/roll control
  */
-FixedPoint Py, Dy, Ppr, Dpr;
+FixedPoint Py = {fp_from_int(0.5, PID_DEFAULT_PRECISION), PID_DEFAULT_PRECISION},
+		Dy = {fp_from_int(0.5, PID_DEFAULT_PRECISION), PID_DEFAULT_PRECISION},
+		P1pr = {fp_from_int(0.5, PID_DEFAULT_PRECISION), PID_DEFAULT_PRECISION},
+		P2pr = {fp_from_int(0.5, PID_DEFAULT_PRECISION), PID_DEFAULT_PRECISION};
+int C1pr = 100;
+int C2pr = 1000000;
 
 /**
  * Sensor values, updated by the filter/calibration module
@@ -38,15 +45,15 @@ uint32_t pid_roll_lasttime = 0;
 /**
  * Sets the pid controller parameters, actually, only the pd parameters
  */
-void pid_set_params(int Py_n, int Dy_n, int Ppr_n) { //, int Dpr_n
+void pid_set_params(int Py_n, int Dy_n, int P1pr_n) { //, int P2pr_n, int C1pr_, int C2pr_
 	Py = fp(Py_n, PID_DEFAULT_PRECISION);
 	fp_div_fc(&Py, &Py, 100);
 
 	Dy = fp(Dy_n, PID_DEFAULT_PRECISION);
 	fp_div_fc(&Dy, &Dy, 100);
 
-	Ppr = fp(Ppr_n, PID_DEFAULT_PRECISION);
-	fp_div_fc(&Ppr, &Ppr, 100);
+	P1pr = fp(P1pr_n, PID_DEFAULT_PRECISION);
+	fp_div_fc(&P1pr, &P1pr, 100);
 
 	/*Dpr = fp(Dpr_n, PID_DEFAULT_PRECISION);
 	fp_div_fc(&Dpr, &Dpr, 100);*/
@@ -59,12 +66,42 @@ void pid_set_sensors() {
 	//todo implement when is know in which format they are delivered
 }
 
-/*
- * Not usable yet
+/**
+ * Passes the calculated values to the engine controller
+ */
+void pid_update_engines() {
+	calculateEngineValues(croll, cpitch, cyaw, lift);
+}
+
+/**
+ * Calculates corrected yaw value and updates engine values
  */
 void pid_yaw_control() {
+	_pid_yaw_controller();
+	calculateEngineValues(roll, pitch, cyaw, lift);
+}
+
+
+/**
+ * Calculates corrected values for yaw, pitch and roll. Depends on pid_yaw_control().
+ */
+void pid_full_control() {
+	//calculate yaw, pitch and roll
+	_pid_yaw_controller();
+	_pid_pitch_controller();
+	_pid_roll_controller();
+
+	//and update engine values
+	calculateEngineValues(croll, cpitch, cyaw, lift);
+
+}
+
+/*
+ * Calculates the corrected yaw by using a PD controller and one of the gyroscope sensors.
+ */
+static void _pid_yaw_controller() {
 	static FixedPoint prev_error;
-	FixedPoint error = {0,0}, derror = {0,0}, new_yaw = {0,0}, div = {0,0}, dt = {0,0};
+	FixedPoint error = {0}, derror = {0}, new_yaw = {0}, div = {0}, dt = {0};
 	char buf[15];
 
 	error = fp((yaw - gyro_3), PID_DEFAULT_PRECISION);
@@ -90,17 +127,37 @@ void pid_yaw_control() {
 	//fp_print(&new_yaw, buf);
 	//debug_printf("y %d ny %d", yaw, fp_int(&new_yaw));
 
-	//calculate and set engine values
-	calculateEngineValues(roll, pitch, fp_int(&new_yaw), lift);
+	//calculate and save corrected engine value
+	cyaw = fp_int(&new_yaw);
 
 	//save ms time for next run
 	pid_yaw_lasttime = X32_ms_clock;
 }
 
-void pid_pitch_control() {
+static void _pid_pitch_controller() {
+	/*
+	 * init variables
+	 * 	pitch_r: pitch angular rate,
+	 * 	p_pias: pitch error,
+	 * 	phi: integration of pitch_r to predict acceleration value (sphi)
+	 */
+	static pitch_r = 0, p_bias = 0, phi = 0;
+	FixedPoint new_pitch;
 
+	// Kalman for p, phi
+	//calculate actual expected pitch rate
+	pitch_r = gyro_1 - p_bias;
+	//kalman filter prediction
+	phi = phi + pitch_r * P2PHI;
+	//corrections based on constants C1 and C2
+	phi = phi - (phi - acc_1) / C1pr;
+	p_bias = p_bias + (phi - acc_1) / C2pr;
+	// Use p, phi in cascaded P controller
+	new_pitch = P1pr * (pitch - phi) - P2pr * pitch_r;
+
+	cpitch = fp_int(&new_pitch);
 }
 
-void pid_roll_control() {
+static void _pid_roll_controller() {
 
 }

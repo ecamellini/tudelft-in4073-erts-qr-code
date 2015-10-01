@@ -65,8 +65,9 @@ void RunStateMachine(void) {
 			filter1Cntr = 0;
 			while((runButterworth1()) && (filter1Cntr++ < 4));
 
-			//call yaw controller
+			//call yaw controller and pass the calculated corrected yaw to the engine controller
 			pid_yaw_control();
+			pid_update_engines();
 			break;
 
 		case FULL_CONTROL_MODE:
