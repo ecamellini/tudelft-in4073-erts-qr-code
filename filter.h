@@ -1,5 +1,7 @@
 #ifndef _FILTER_H_GUARD_
 #define _FILTER_H_GUARD_
+#include "main.h"
+
 
 #ifdef FILTER_GLOBAL_DEFENITIONS
 #define EXTERN
@@ -17,6 +19,6 @@ EXTERN short filterOutput[6];
 
 
 void filter_init(void);
-int runButterworth1(void);
+bool runButterworth_2_10(int SensorNr);
 
 #endif
