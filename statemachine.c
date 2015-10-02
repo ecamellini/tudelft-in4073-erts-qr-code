@@ -26,7 +26,6 @@ void initStatemachine(void){
 }
 
 void RunStateMachine(void) {
-	int filter1Cntr;
 
 	//check if state changes before running state machine
 	changeState();
@@ -63,13 +62,10 @@ void RunStateMachine(void) {
 			calibrate();
 			debug_printf("Calibration performed.\n");
 			print_offsets();
+			setState(SAFE_MODE);
 			break;
 
 		case YAW_CONTROL_MODE:
-			// run 5 times or until no new samples are available
-			filter1Cntr = 0;
-			while((runButterworth_2_10(1)) && (filter1Cntr++ < 4));
-
 			//call yaw controller
 			pid_yaw_control();
 			break;
