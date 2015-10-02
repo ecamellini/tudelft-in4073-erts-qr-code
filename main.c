@@ -68,9 +68,7 @@ int main() {
 
 	while(1){
 		ResetTimer(&performance_timer);
-		if(runTimer_us(&performance_timer,1000000)){
-			/*this should never happen or we have some very unexpected behavior*/
-		}
+		runTimer_us(&performance_timer,1000000);
 
 		if(protocol_parse_message()){
 			ResetTimer(&com_timeout_timer);
@@ -95,26 +93,9 @@ int main() {
     		j = 0;
     	}
 
-    	/*this part calculates the average, min and max loop times*/
-		totalLoopTime -= loopTimeArray[i];
-		loopTimeArray[i] = TimePassed_us(&performance_timer);
-		totalLoopTime += loopTimeArray[i];
-
-		if(loopTimeArray[i] < minLoopTime){
-			minLoopTime = loopTimeArray[i];
-		}
-
-		if(loopTimeArray[i] > maxLoopTime){
-			maxLoopTime = loopTimeArray[i];
-		}
-
-		if(i++ == 64){
-			i = 0;
-		}
-
 		/*gather data to send via telemetry at 5 Hz*/
 		if(runTimer(&telemetry_timer,250)){
-			telMsg.avgLoopTime = totalLoopTime >> 8;
+			telMsg.avgLoopTime = totalLoopTime >> 6;
 			telMsg.maxLoopTime = maxLoopTime;
 			telMsg.currActualRoll = getCurrRoll();
 			telMsg.currActualPich = getCurrPitch();
@@ -136,6 +117,23 @@ int main() {
 			protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
 			sendTelemetry = false;
 			led_toggle(LED_DEBUG);
+		}
+
+    	/*this part calculates the average, min and max loop times*/
+		totalLoopTime -= loopTimeArray[i];
+		loopTimeArray[i] = TimePassed_us(&performance_timer);
+		totalLoopTime += loopTimeArray[i];
+
+		if(loopTimeArray[i] < minLoopTime){
+			minLoopTime = loopTimeArray[i];
+		}
+
+		if(loopTimeArray[i] > maxLoopTime){
+			maxLoopTime = loopTimeArray[i];
+		}
+
+		if(i++ == 64){
+			i = 0;
 		}
 	}
 

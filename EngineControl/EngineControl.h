@@ -7,6 +7,8 @@ void calculateEngineValues(short, short, short, short);
 short getLift();
 void printControlValues(void);
 
+#define MIN_ENGINE_VALUE 250
+
 /*telemetry functions*/
 short getCurrRoll(void);
 short getCurrPitch(void);

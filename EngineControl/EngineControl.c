@@ -11,7 +11,7 @@ short roll = 0; 	/*side angle - min = -45 degrees, max = 45 degrees*/
 short pitch = 0; 	/*forward/backward angle - min = -45 degrees, max = 45 degrees*/
 short yaw = 0; 	/*twist - min = turn left, max is turn right*/
 short lift = 0;
-
+short Liftoff = 0;
 
 void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
 	roll = Roll;		/*max +128, min -128*/
@@ -28,6 +28,14 @@ void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
  */
 void RunManualControl(void){
 	calculateEngineValues(roll, pitch, yaw, lift);
+
+	if(lift > MIN_ENGINE_VALUE){
+		Liftoff = 1;
+	}
+	else
+		if (lift < MIN_ENGINE_VALUE){
+			Liftoff = 0;
+		}
 }
 
 /**
@@ -52,10 +60,18 @@ void calculateEngineValues(short roll, short pitch, short yaw, short lift) {
 	ae2 += yaw;
 	ae4 += yaw;
 
-	CLAMP(ae1,0,0x3ff);
-	CLAMP(ae2,0,0x3ff);
-	CLAMP(ae3,0,0x3ff);
-	CLAMP(ae4,0,0x3ff);
+	if(Liftoff){
+		CLAMP(ae1,MIN_ENGINE_VALUE,0x3ff);
+		CLAMP(ae2,MIN_ENGINE_VALUE,0x3ff);
+		CLAMP(ae3,MIN_ENGINE_VALUE,0x3ff);
+		CLAMP(ae4,MIN_ENGINE_VALUE,0x3ff);
+	}
+	else{
+		CLAMP(ae1,0,0x3ff);
+		CLAMP(ae2,0,0x3ff);
+		CLAMP(ae3,0,0x3ff);
+		CLAMP(ae4,0,0x3ff);
+	}
 
 	SetEngineValues(ae1, ae2, ae3, ae4);
 }
