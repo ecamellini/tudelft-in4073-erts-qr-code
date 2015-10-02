@@ -8,12 +8,16 @@
 #include "debug.h"
 #include "main.h"
 #include "fixedpoint.h"
+#include "filter.h"
 #include "EngineControl/EngineControl.h"
 
 /**
- * The yaw, pitch, roll and lift set points from EngineControl.c
+ * Extern variables:
+ * 	The yaw, pitch, roll and lift set points from EngineControl.c
+ * 	The filterOutput from filter.c
  */
 extern short yaw, pitch, roll, lift;
+extern short filterOutput[6];
 
 /**
  * Controller parameters: (other names than in assignment)
@@ -23,12 +27,6 @@ extern short yaw, pitch, roll, lift;
  *   - Dpr: Derivative (D) for pitch/roll control
  */
 FixedPoint Py, Dy, Ppr, Dpr;
-
-/**
- * Sensor values, updated by the filter/calibration module
- */
-//todo replace in code with extern variable from filter
-int acc_1 = 0, acc_2 = 0, acc_3 = 0, gyro_1 = 0, gyro_2 = 0, gyro_3 = 0;
 
 // timing variables which keep track of the delta t for the controllers
 uint32_t pid_yaw_lasttime = 0;
@@ -52,22 +50,15 @@ void pid_set_params(int Py_n, int Dy_n, int Ppr_n) { //, int Dpr_n
 	fp_div_fc(&Dpr, &Dpr, 100);*/
 }
 
-/**
- * Sets the new sensor values
- */
-void pid_set_sensors() {
-	//todo implement when is know in which format they are delivered
-}
-
 /*
- * Not usable yet
+ * Has to be tested
  */
 void pid_yaw_control() {
 	static FixedPoint prev_error;
 	FixedPoint error = {0,0}, derror = {0,0}, new_yaw = {0,0}, div = {0,0}, dt = {0,0};
 	char buf[15];
 
-	error = fp((yaw - gyro_3), PID_DEFAULT_PRECISION);
+	error = fp((yaw - filterOutput[SENS_GYRO_YAW]), PID_DEFAULT_PRECISION);
 	dt = fp((X32_ms_clock - pid_yaw_lasttime), PID_DEFAULT_PRECISION);
 	fp_div_fc(&dt, &dt, 1000);
 
