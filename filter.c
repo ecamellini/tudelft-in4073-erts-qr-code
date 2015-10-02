@@ -17,6 +17,7 @@
 void filter_init(void){
 	memset(&sensors[0][0],0,sizeof(sensors));
 	SensorWriteIndex = 0;
+	FilterWriteIndex = 0;
 }
 
 /*returns false if no new sample was availdable*/
@@ -31,15 +32,17 @@ bool runButterworth_2_10(int SensorNr){
 
 	if(readIndex != SensorWriteIndex){
 		x0 = sensors[SensorNr][readIndex] /*also minus calibration, but not implemented yet*/;
-		filterOutput[SensorNr] = fp_mul(A0, x0, 14)
+		filterOutput[SensorNr][readIndex] = fp_mul(A0, x0, 14)
 								+fp_mul(A1, x1[SensorNr], 14) + fp_mul(A2 ,x2[SensorNr], 14)
 					 			-fp_mul(B1 ,y1[SensorNr], 14) + fp_mul(B2, y2[SensorNr], 14);
+
 		x2[SensorNr] = x1[SensorNr];
 		x1[SensorNr] = x0;
 		y2[SensorNr] = y1[SensorNr];
-		y1[SensorNr] = filterOutput[SensorNr];
+		y1[SensorNr] = filterOutput[SensorNr][readIndex];
 
 		(readIndex == SENSOR_BUFFER_SIZE-1)?(readIndex = 0):(readIndex++);
+		FilterWriteIndex = readIndex;
 		return true;
 	}
 	else{

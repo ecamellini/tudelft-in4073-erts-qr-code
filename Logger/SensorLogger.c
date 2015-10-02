@@ -17,15 +17,15 @@ LoggerStatus SensorLoggerStatus(void){
 
 /*returns false if no new sample was available*/
 bool SensorLoggerRun(void){
-	if(readIndex != SensorWriteIndex){
+	if(readIndex != FilterWriteIndex){
 		if(LogPtr < &Log[5000]){
 			LogPtr->time = timestamps[readIndex];
-			LogPtr->sensor[0] = sensors[0][readIndex];
-			LogPtr->sensor[1] = sensors[1][readIndex];
-			LogPtr->sensor[2] = sensors[2][readIndex];
-			LogPtr->sensor[3] = sensors[3][readIndex];
-			LogPtr->sensor[4] = sensors[4][readIndex];
-			LogPtr->sensor[5] = sensors[5][readIndex];
+			LogPtr->sensor[0] = filterOutput[0][readIndex];
+			LogPtr->sensor[1] = filterOutput[1][readIndex];
+			LogPtr->sensor[2] = filterOutput[2][readIndex];
+			LogPtr->sensor[3] = filterOutput[3][readIndex];
+			LogPtr->sensor[4] = filterOutput[4][readIndex];
+			LogPtr->sensor[5] = filterOutput[5][readIndex];
 
 			LogPtr++;
 			readIndex++;

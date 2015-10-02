@@ -35,6 +35,9 @@ void RunStateMachine(void) {
 		printlogsendstatus();
 	}
 
+	filter1Cntr = 0;
+	while((runButterworth_2_10(1)) && (filter1Cntr++ < 4));
+
 	switch(MainState){
 		case SAFE_MODE:
 			/*no specific tasks need to be done.*/
@@ -62,8 +65,6 @@ void RunStateMachine(void) {
 
 		case YAW_CONTROL_MODE:
 			// run 5 times or until no new samples are available
-			filter1Cntr = 0;
-			while((runButterworth_2_10(1)) && (filter1Cntr++ < 4));
 
 			//call yaw controller
 			pid_yaw_control();
