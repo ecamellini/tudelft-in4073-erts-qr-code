@@ -16,6 +16,7 @@ EXTERN short sensors[6][SENSOR_BUFFER_SIZE];
 EXTERN unsigned int timestamps[SENSOR_BUFFER_SIZE];
 
 EXTERN int filterOutput[6];
+EXTERN int cntr;
 
 
 void filter_init(void);

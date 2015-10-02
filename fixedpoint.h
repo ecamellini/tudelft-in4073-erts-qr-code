@@ -26,7 +26,7 @@
 	#define fp_div_fc(R,A,C)	(R)->n = (((A)->n) / C)
 	#define fp_plus_f(R,A,B)	(R)->n = (A)->n + (B)->n
 	#define fp_min_f(R,A,B)		(R)->n = (A)->n - (B)->n
-
+	#define fp_mul_fp(A,B,P) ((A >> (P/2)) * (B >> (P/2)))
 
 	typedef struct fixed_point {
 		int n; //number

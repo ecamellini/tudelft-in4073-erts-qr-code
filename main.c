@@ -129,14 +129,14 @@ int main() {
 		if(runTimer(&telemetry_timer,250)){
 			telMsg.avgLoopTime = totalLoopTime >> 8;
 			telMsg.maxLoopTime = maxLoopTime;
-			telMsg.currActualRoll = sensors[0][readIndex];
-			telMsg.currActualPich = fp_int_n(filterOutput[0],14);
-			telMsg.currActualYaw = fp_int_n(sensor_offsets[0],14);
-			telMsg.engine1 = getEngine1();
-			telMsg.engine2 = getEngine2();
+			telMsg.currActualRoll = sensors[0][0];
+			telMsg.currActualPich = (short) fp_int_n(filterOutput[0],14);
+			telMsg.currActualYaw = (short) fp_int_n(sensor_offsets[0],14);
+			telMsg.engine1 = (short) fp_int_n(0xffff8b60,14);
+			telMsg.engine2 = (short) fp_int_n(fp_mul_fp(0xffff8b60,telMsg.currActualRoll,14),14);
 			telMsg.engine3 = getEngine3();
 			telMsg.engine4 = getEngine4();
-			telMsg.MainState = getMainState();
+			telMsg.MainState = cntr;
 			maxLoopTime = 0;
 			minLoopTime = 0x7FFF;
 
