@@ -1,9 +1,19 @@
 #ifndef CALIBRATION_H
 #define CALIBRATION_H
+#include "main.h"
 
-extern short sensor_offsets[6];
+#undef EXTERN /*nessesary if more .h files with global declarations are in the code*/
+#ifdef CALIBRATION_DEFENITION
+#define EXTERN
+#else
+#define EXTERN extern
+#endif
 
-void calibrate();
-void print_offsets();
-bool is_calibrated();
+/*this value should be fixed point*/
+EXTERN int sensor_offsets[6];
+
+void calibration_init(void);
+void calibrate(void);
+void print_offsets(void);
+bool is_calibrated(void);
 #endif

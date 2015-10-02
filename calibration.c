@@ -2,19 +2,24 @@
 * AUTHOR: Eric Camellini
 *------------------------------------------------------------
 */
+#define CALIBRATION_DEFENITION
+#include "calibration.h"
 #include "filter.h"
 #include "debug.h"
 #include "main.h"
+#include "string.h"
 
-short sensor_offsets[6] = { 0, 0, 0, 0, 0, 0 };
 
-
+void calibration_init(void){
+	memset(&sensor_offsets[0],0,sizeof(sensor_offsets));
+	return;
+}
 
 /*__Author: Eric Camellini__
 Takes the most recent filtered sensor values and puts them in the sensor_offsets
 array that contains the offsets to take into account the calibration when using
 sensor values. */
-void calibrate(){
+void calibrate(void){
   int i;
   for(i = 0; i < 6; i++){
       sensor_offsets[i] = filterOutput[i];
@@ -24,7 +29,7 @@ void calibrate(){
 
 /*__Author: Eric Camellini__
 Prints the current sensor offsets. */
-void print_offsets(){
+void print_offsets(void){
   int i;
   debug_printf("Current offsets: ");
   for(i = 0; i < 6; i++){
@@ -36,7 +41,7 @@ void print_offsets(){
 
 /*__Author: Eric Camellini__
 Returns false if all the offsets are 0. */
-bool is_calibrated(){
+bool is_calibrated(void){
   int i;
   for(i = 0; i < 6; i++){
       if(sensor_offsets[i] != 0){

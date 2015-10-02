@@ -2,7 +2,7 @@
 #define _FILTER_H_GUARD_
 #include "main.h"
 
-
+#undef EXTERN /*nessesary if more .h files with global declarations are in the code*/
 #ifdef FILTER_GLOBAL_DEFENITIONS
 #define EXTERN
 #else
@@ -15,7 +15,7 @@ EXTERN unsigned char SensorWriteIndex;
 EXTERN short sensors[6][SENSOR_BUFFER_SIZE];
 EXTERN unsigned int timestamps[SENSOR_BUFFER_SIZE];
 
-EXTERN short filterOutput[6];
+EXTERN int filterOutput[6];
 
 
 void filter_init(void);

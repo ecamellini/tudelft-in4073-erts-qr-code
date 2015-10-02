@@ -3,6 +3,7 @@
 #include "main.h"
 #include "string.h"
 #include "fixedpoint.h"
+#include "calibration.h"
 
 /*sample rate = 500Hz, 14 bit persions, 4 lowesest bit thrown away for speed*/
 #define A0 0x00000040
@@ -30,7 +31,7 @@ bool runButterworth_2_10(int SensorNr){
 	int x0;
 
 	if(readIndex != SensorWriteIndex){
-		x0 = sensors[SensorNr][readIndex] /*also minus calibration, but not implemented yet*/;
+		x0 = sensors[SensorNr][readIndex] - sensor_offsets[SensorNr];
 		filterOutput[SensorNr] = fp_mul(A0, x0, 14)
 								+fp_mul(A1, x1[SensorNr], 14) + fp_mul(A2 ,x2[SensorNr], 14)
 					 			-fp_mul(B1 ,y1[SensorNr], 14) + fp_mul(B2, y2[SensorNr], 14);
