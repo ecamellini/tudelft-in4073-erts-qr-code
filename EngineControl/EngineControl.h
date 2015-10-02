@@ -14,5 +14,6 @@ short getCurrRoll(void);
 short getCurrPitch(void);
 short getCurrYaw(void);
 
+extern short yaw, pitch, roll, lift;
 
 #endif

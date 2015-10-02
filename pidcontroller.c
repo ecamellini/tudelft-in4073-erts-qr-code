@@ -13,14 +13,6 @@
 #include "EngineControl/EngineControl.h"
 
 /**
- * Extern variables:
- * 	The yaw, pitch, roll and lift set points from EngineControl.c
- * 	The filterOutput from filter.c
- */
-extern short yaw, pitch, roll, lift;
-extern short filterOutput[6];
-
-/**
  * Controller parameters: (other names than in assignment)
  *   - Py: Proportion (P) for yaw control
  *   - Dy: Derivative (D) for yaw control
@@ -59,7 +51,7 @@ void pid_yaw_control() {
 	FixedPoint error = {0,0}, derror = {0,0}, new_yaw = {0,0}, div = {0,0}, dt = {0,0};
 	char buf[15];
 
-	error = fp((yaw - sensors[SENS_GYRO_YAW][SensorWriteIndex] - sensor_offsets[SENS_GYRO_YAW]), PID_DEFAULT_PRECISION);
+	error = fp((yaw - sensors[SENS_GYRO_YAW][SensorWriteIndex] + sensor_offsets[SENS_GYRO_YAW]), PID_DEFAULT_PRECISION);
 	dt = fp((X32_ms_clock - pid_yaw_lasttime), PID_DEFAULT_PRECISION);
 	fp_div_fc(&dt, &dt, 1000);
 

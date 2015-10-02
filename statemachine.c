@@ -9,6 +9,7 @@
 #include "pidcontroller.h"
 #include "calibration.h"
 
+LazyTimer yaw_control_timer;
 
 /**
  * Init global variables
@@ -71,7 +72,10 @@ void RunStateMachine(void) {
 			while((runButterworth_2_10(1)) && (filter1Cntr++ < 4));
 
 			//call yaw controller
-			pid_yaw_control();
+			if(runTimer(&yaw_control_timer, 2)) {
+				pid_yaw_control();
+				ResetTimer(&yaw_control_timer);
+			}
 			break;
 
 		case FULL_CONTROL_MODE:
