@@ -64,6 +64,7 @@ void RunStateMachine(void) {
 			calibrate();
 			debug_printf("Calibration performed.\n");
 			print_offsets();
+			setState(SAFE_MODE);
 			break;
 
 		case YAW_CONTROL_MODE:

@@ -12,7 +12,7 @@
 #define B2 0x00003590
 
 
-#define fp_mul(A,B,P) ((A >> (P/2)) * (B >> (P/2)))
+//#define fp_mul(A,B,P) ((A >> (P/2)) * (B >> (P/2)))
 
 void filter_init(void){
 	memset(&sensors[0][0],0,sizeof(sensors));
@@ -21,6 +21,7 @@ void filter_init(void){
 
 /*returns false if no new sample was availdable*/
 bool runButterworth_2_10(int SensorNr){
+
 	static unsigned char readIndex = 0;
 	static int x1[6];
 	static int x2[6];
