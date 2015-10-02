@@ -52,14 +52,15 @@ int main() {
 	unsigned short minLoopTime = 0x7FFF; /*dont want to take the risk the processor does not understand unsigned values*/
 	bool sendTelemetry = false;
 
-	calibration_init();
-	filter_init();
-	uart_init();
-	Engines_init();
 	initTimer(&performance_timer);
 	initTimer(&com_timeout_timer);
 	initTimer(&telemetry_timer);
 	initTimer(&led_timer);
+
+	calibration_init();
+	filter_init();
+	uart_init();
+	Engines_init();
 
 	j = 1;
 	initStatemachine();
@@ -93,12 +94,12 @@ int main() {
 
 		// run all filters 5 times or until no new samples are available
 		filter1Cntr = 0;
-		while((runButterworth_2_10(1)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(2)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(3)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(4)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(5)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(6)) && (filter1Cntr++ < 4));
+		while((runButterworth_2_10(0)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+//		while((runButterworth_2_10(2)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+//		while((runButterworth_2_10(3)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+//		while((runButterworth_2_10(4)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+//		while((runButterworth_2_10(5)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+//		while((runButterworth_2_10(6)) && (filter1Cntr++ < 4));
 
 		RunStateMachine();
 
@@ -128,9 +129,9 @@ int main() {
 		if(runTimer(&telemetry_timer,250)){
 			telMsg.avgLoopTime = totalLoopTime >> 8;
 			telMsg.maxLoopTime = maxLoopTime;
-			telMsg.currActualRoll = getCurrRoll();
-			telMsg.currActualPich = getCurrPitch();
-			telMsg.currActualYaw = getCurrYaw();
+			telMsg.currActualRoll = sensors[0][readIndex];
+			telMsg.currActualPich = fp_int_n(filterOutput[0],14);
+			telMsg.currActualYaw = fp_int_n(sensor_offsets[0],14);
 			telMsg.engine1 = getEngine1();
 			telMsg.engine2 = getEngine2();
 			telMsg.engine3 = getEngine3();

@@ -14,6 +14,7 @@
 	#define fp_mask(P) 			((1 << P) - 1)
 	#define fp_int(F) 			((F)->n >> (F)->p)
 	#define fp_frac(N,P) 		( N & fp_mask(P) )
+	#define fp_int_n(N,P) 		(N >> P)
 
 	/**
 	 * Faster (*_f) versions but no checks, make sure precision is the same.
