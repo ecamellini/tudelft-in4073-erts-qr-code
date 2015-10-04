@@ -22,7 +22,7 @@ sensor values. */
 void calibrate(void){
   int i;
   for(i = 0; i < 6; i++){
-      sensor_offsets[i] = filterOutput[i];
+      sensor_offsets[i] = filterOutput[i][0];
   }
 }
 

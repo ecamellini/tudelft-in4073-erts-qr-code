@@ -17,31 +17,36 @@
 
 void filter_init(void){
 	memset(&sensors[0][0],0,sizeof(sensors));
+	memset(&filterOutput[0][0],0,sizeof(filterOutput));
+	memset(&filterReadIndex[0],0,sizeof(filterReadIndex));
+
+	memset(&x0[0],0,sizeof(x0));
+	memset(&x1[0],0,sizeof(x1));
+	memset(&x2[0],0,sizeof(x2));
+	memset(&y1[0],0,sizeof(y1));
+	memset(&y2[0],0,sizeof(y2));
+
 	SensorWriteIndex = 0;
+
 	cntr = 0;
 }
 
 /*returns false if no new sample was availdable*/
 bool runButterworth_2_10(int SensorNr){
-	static unsigned char readIndex = 0;
-	static int x1[6];
-	static int x2[6];
-	static int y1[6];
-	static int y2[6];
-
-	int x0;
+	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
 
 	if(readIndex != SensorWriteIndex){
-		x0 = fp_from_int(sensors[SensorNr][readIndex],14) - sensor_offsets[SensorNr];
-		filterOutput[SensorNr] = fp_mul_fp(A0, x0, 14)
-								+fp_mul_fp(A1, x1[SensorNr], 14) + fp_mul_fp(A2 ,x2[SensorNr], 14)
-					 			-fp_mul_fp(B1 ,y1[SensorNr], 14) + fp_mul_fp(B2, y2[SensorNr], 14);
+		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex],14) - sensor_offsets[SensorNr];
+		filterOutput[SensorNr][readIndex] = fp_mul_fp(A0, x0[SensorNr], 14)
+								           +fp_mul_fp(A1, x1[SensorNr], 14) + fp_mul_fp(A2 ,x2[SensorNr], 14)
+					 			           -fp_mul_fp(B1 ,y1[SensorNr], 14) + fp_mul_fp(B2, y2[SensorNr], 14);
 		x2[SensorNr] = x1[SensorNr];
-		x1[SensorNr] = x0;
+		x1[SensorNr] = x0[SensorNr];
 		y2[SensorNr] = y1[SensorNr];
-		y1[SensorNr] = filterOutput[SensorNr];
+		y1[SensorNr] = filterOutput[SensorNr][readIndex];
 
-		(readIndex == SENSOR_BUFFER_SIZE-1)?(readIndex = 0):(readIndex++);
+		(readIndex == SENSOR_BUFFER_SIZE-1)?(filterReadIndex[SensorNr] = 0):(filterReadIndex[SensorNr]++); /*writeback loaded readindex*/
+
 		cntr++;
 		return true;
 	}
