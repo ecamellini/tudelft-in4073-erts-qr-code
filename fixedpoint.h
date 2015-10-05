@@ -4,6 +4,9 @@
 	#define INT_BSIZE 		32 //the type bit size
 	//#define INIT_PRECISION 	32 //the precision of newly initiated FixedPoint
 
+	/*arithmatic shift right, for possible negative numbers*/
+	#define ASR(N,P)			((N >> P) | ((N < 0) ? (0xffffffff << (32-P)) : 0))
+
 	#define FIXEDPT_ONE			((int)((int)1 << FIXEDPT_FBITS))
 	#define FIXEDPT_ONE_HALF 	(FIXEDPT_ONE >> 1)
 	#define FIXEDPT_TWO			(FIXEDPT_ONE + FIXEDPT_ONE)
@@ -14,7 +17,7 @@
 	#define fp_mask(P) 			((1 << P) - 1)
 	#define fp_int(F) 			((F)->n >> (F)->p)
 	#define fp_frac(N,P) 		( N & fp_mask(P) )
-	#define fp_int_n(N,P) 		(N >> P)
+	#define fp_int_n(N,P) 		ASR((int)N,P)
 
 	/**
 	 * Faster (*_f) versions but no checks, make sure precision is the same.
@@ -26,7 +29,9 @@
 	#define fp_div_fc(R,A,C)	(R)->n = (((A)->n) / C)
 	#define fp_plus_f(R,A,B)	(R)->n = (A)->n + (B)->n
 	#define fp_min_f(R,A,B)		(R)->n = (A)->n - (B)->n
-	#define fp_mul_fp(A,B,P) ((A >> (P/2)) * (B >> (P/2)))
+	#define fp_mul_fp(A,B,P) 	(ASR((int)A,P/2) * ASR((int)B,P/2))
+	#define fp_mul_fp2(A,B,P) 	 ASR( ( (int)A*(int)B),P)
+
 
 	typedef struct fixed_point {
 		int n; //number
