@@ -12,7 +12,7 @@ Log500Hz * LogPtr = &Log[0];
 LoggerStatus logStatus = IDLE;
 unsigned char loggerReadIndex;
 unsigned char dataIndex;
-LogSelect logSelect = FILTERS;
+LogSelect logSelect = SENSORS;
 
 LoggerStatus SensorLoggerStatus(void){
 	return logStatus;
@@ -32,6 +32,10 @@ bool SensorLoggerRun(void){
 	if(loggerReadIndex != dataIndex){
 		if(LogPtr < &Log[5000]){
 			LogPtr->time = timestamps[loggerReadIndex];
+			if(LogPtr->time == 1310740){
+				debug_printf("%d, %d", loggerReadIndex,dataIndex);
+			}
+
 			if(logSelect == SENSORS){
 				LogPtr->sensor[0] = sensors[0][loggerReadIndex];
 				LogPtr->sensor[1] = sensors[1][loggerReadIndex];
@@ -50,7 +54,7 @@ bool SensorLoggerRun(void){
 			}
 			LogPtr++;
 
-			(loggerReadIndex == 100) ? (loggerReadIndex = 0) : (loggerReadIndex++);
+			(loggerReadIndex == SENSOR_BUFFER_SIZE -1) ? (loggerReadIndex = 0) : (loggerReadIndex++);
 			return true;
 		}
 		else{
