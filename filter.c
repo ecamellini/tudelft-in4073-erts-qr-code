@@ -32,9 +32,9 @@ bool runButterworth_2_10(int SensorNr){
 
 	if(readIndex != SensorWriteIndex){
 		x0 = sensors[SensorNr][readIndex] /*also minus calibration, but not implemented yet*/;
-		filterOutput[SensorNr] = fp_mul(A0, x0, 14)
-								+fp_mul(A1, x1[SensorNr], 14) + fp_mul(A2 ,x2[SensorNr], 14)
-					 			-fp_mul(B1 ,y1[SensorNr], 14) + fp_mul(B2, y2[SensorNr], 14);
+		filterOutput[SensorNr] = fp_mul_fi(A0, x0, 14)
+								+fp_mul_fi(A1, x1[SensorNr], 14) + fp_mul_fi(A2 ,x2[SensorNr], 14)
+					 			-fp_mul_fi(B1 ,y1[SensorNr], 14) + fp_mul_fi(B2, y2[SensorNr], 14);
 		x2[SensorNr] = x1[SensorNr];
 		x1[SensorNr] = x0;
 		y2[SensorNr] = y1[SensorNr];
