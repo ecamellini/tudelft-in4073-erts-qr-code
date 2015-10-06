@@ -95,11 +95,11 @@ int main() {
 		// run all filters 5 times or until no new samples are available
 		filter1Cntr = 0;
 		while((runButterworth_2_10(0)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-//		while((runButterworth_2_10(2)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-//		while((runButterworth_2_10(3)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-//		while((runButterworth_2_10(4)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-//		while((runButterworth_2_10(5)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-//		while((runButterworth_2_10(6)) && (filter1Cntr++ < 4));
+		while((runButterworth_2_10(2)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+		while((runButterworth_2_10(3)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+		while((runButterworth_2_10(4)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+		while((runButterworth_2_10(5)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+		while((runButterworth_2_10(6)) && (filter1Cntr++ < 4));
 
 		RunStateMachine();
 
@@ -127,16 +127,16 @@ int main() {
 
 		/*gather data to send via telemetry at 5 Hz*/
 		if(runTimer(&telemetry_timer,250)){
-			telMsg.avgLoopTime = totalLoopTime >> 8;
+			telMsg.avgLoopTime = totalLoopTime >> 6;
 			telMsg.maxLoopTime = maxLoopTime;
-			telMsg.currActualRoll = sensors[0][0];
-			telMsg.currActualPich = (short) fp_int_n(filterOutput[0],14);
-			telMsg.currActualYaw = (short) fp_int_n(sensor_offsets[0],14);
-			telMsg.engine1 = (short) fp_int_n(0xffff8b60,14);
-			telMsg.engine2 = (short) fp_int_n(fp_mul_fp(0xffff8b60,telMsg.currActualRoll,14),14);
+			telMsg.currActualRoll = getCurrRoll();
+			telMsg.currActualPich = getCurrPitch();
+			telMsg.currActualYaw = getCurrYaw();
+			telMsg.engine1 = getEngine1();
+			telMsg.engine2 = getEngine2();
 			telMsg.engine3 = getEngine3();
 			telMsg.engine4 = getEngine4();
-			telMsg.MainState = cntr;
+			telMsg.MainState = getMainState();
 			maxLoopTime = 0;
 			minLoopTime = 0x7FFF;
 
