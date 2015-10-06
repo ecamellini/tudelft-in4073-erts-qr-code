@@ -23,9 +23,6 @@ EXTERN int y1[6];
 EXTERN int y2[6];
 EXTERN unsigned char filterReadIndex[6];
 
-EXTERN int cntr;
-
-
 void filter_init(void);
 bool runButterworth_2_10(int SensorNr);
 

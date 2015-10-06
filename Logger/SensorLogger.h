@@ -2,6 +2,8 @@
 #define _500HzLOGGER_H_GUARD_
 #include "../main.h"
 
+#define LOG_SIZE 5000
+
 typedef struct Log500Hz{
 	unsigned int time;
 	short sensor[6];

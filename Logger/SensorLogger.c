@@ -7,12 +7,12 @@
 #include "../filter.h"
 #include "../fixedpoint.h"
 
-Log500Hz Log[10*500];
+Log500Hz Log[LOG_SIZE];
 Log500Hz * LogPtr = &Log[0];
 LoggerStatus logStatus = IDLE;
 unsigned char loggerReadIndex;
 unsigned char dataIndex;
-LogSelect logSelect = SENSORS;
+LogSelect logSelect = FILTERS;
 
 LoggerStatus SensorLoggerStatus(void){
 	return logStatus;
@@ -30,7 +30,7 @@ bool SensorLoggerRun(void){
 	}
 
 	if(loggerReadIndex != dataIndex){
-		if(LogPtr < &Log[5000]){
+		if(LogPtr < &Log[LOG_SIZE]){
 			LogPtr->time = timestamps[loggerReadIndex];
 			if(LogPtr->time == 1310740){
 				debug_printf("%d, %d", loggerReadIndex,dataIndex);
@@ -45,12 +45,12 @@ bool SensorLoggerRun(void){
 				LogPtr->sensor[5] = sensors[5][loggerReadIndex];
 			}
 			else if (logSelect == FILTERS){
-				LogPtr->sensor[0] = (short) fp_int_n(filterOutput[0][loggerReadIndex],14);
-				LogPtr->sensor[1] = (short) fp_int_n(filterOutput[1][loggerReadIndex],14);
-				LogPtr->sensor[2] = (short) fp_int_n(filterOutput[2][loggerReadIndex],14);
-				LogPtr->sensor[3] = (short) fp_int_n(filterOutput[3][loggerReadIndex],14);
-				LogPtr->sensor[4] = (short) fp_int_n(filterOutput[4][loggerReadIndex],14);
-				LogPtr->sensor[5] = (short) fp_int_n(filterOutput[5][loggerReadIndex],14);
+				LogPtr->sensor[0] = (short) fp_int_n(fp_mul_fp2(filterOutput[0][loggerReadIndex],100,10),10);
+				LogPtr->sensor[1] = (short) fp_int_n(filterOutput[1][loggerReadIndex],10);
+				LogPtr->sensor[2] = (short) fp_int_n(filterOutput[2][loggerReadIndex],10);
+				LogPtr->sensor[3] = (short) fp_int_n(filterOutput[3][loggerReadIndex],10);
+				LogPtr->sensor[4] = (short) fp_int_n(filterOutput[4][loggerReadIndex],10);
+				LogPtr->sensor[5] = (short) fp_int_n(filterOutput[5][loggerReadIndex],10);
 			}
 			LogPtr++;
 
@@ -70,7 +70,7 @@ bool SensorLoggerRun(void){
 
 void printlogsendstatus(void){
 	if(logStatus == SENDING)
-		debug_printf("Sending log, %d lines to go...",&Log[5000] - LogPtr);
+		debug_printf("Sending log, %d lines to go...",&Log[LOG_SIZE] - LogPtr);
 }
 
 void SensorLoggerStart(void){
@@ -98,7 +98,7 @@ LoggerStatus SensorLoggerSendLog(void){
 		debug_printf("Start sending log");
 	}
 
-	if((LogPtr < &Log[5000]) && (logStatus == SENDING)){
+	if((LogPtr < &Log[LOG_SIZE]) && (logStatus == SENDING)){
 		if(uart_buffer_space() > BUFFERSIZE/2)
 		{
 			/*send log line*/
@@ -110,7 +110,7 @@ LoggerStatus SensorLoggerSendLog(void){
 	}
 
 	/*done sending log*/
-	if(LogPtr == &Log[5000]){
+	if(LogPtr == &Log[LOG_SIZE]){
 		logStatus = IDLE;
 		debug_printf("done sending log");
 	}
