@@ -6,7 +6,7 @@
 #include "../debug.h"
 #include "../filter.h"
 
-Log500Hz Log[10*500];
+Log500Hz Log[SENSOR_LOGSIZE];
 Log500Hz * LogPtr = &Log[0];
 LoggerStatus logStatus = IDLE;
 uint16_t readIndex;
@@ -18,7 +18,7 @@ LoggerStatus SensorLoggerStatus(void){
 /*returns false if no new sample was available*/
 bool SensorLoggerRun(void){
 	if(readIndex != SensorWriteIndex){
-		if(LogPtr < &Log[5000]){
+		if(LogPtr < &Log[SENSOR_LOGSIZE]){
 			LogPtr->time = timestamps[readIndex];
 			LogPtr->sensor[0] = sensors[0][readIndex];
 			LogPtr->sensor[1] = sensors[1][readIndex];
@@ -48,7 +48,7 @@ bool SensorLoggerRun(void){
 
 void printlogsendstatus(void){
 	if(logStatus == SENDING)
-		debug_printf("Sending log, %d lines to go...",&Log[5000] - LogPtr);
+		debug_printf("Sending log, %d lines to go...",&Log[SENSOR_LOGSIZE] - LogPtr);
 }
 
 void SensorLoggerStart(void){
@@ -65,21 +65,22 @@ LoggerStatus SensorLoggerSendLog(void){
 	if(logStatus == READY_TO_SEND){
 		logStatus = SENDING;
 		debug_printf("Start sending log");
+		debug_printf("size Log500Hz: %d", sizeof(Log500Hz));
 	}
 
-	if((LogPtr < &Log[5000]) && (logStatus == SENDING)){
+	if((LogPtr < &Log[SENSOR_LOGSIZE]) && (logStatus == SENDING)){
 		if(uart_buffer_space() > BUFFERSIZE/2)
 		{
 			/*send log line*/
 			protocol_send_new_message(TYPE_LOG_SENSORS, msgSize, (void *)LogPtr);
-			//use debug_printf to send debug info using the protocol to the pc program
 
+			//use debug_printf to send debug info using the protocol to the pc program
 			LogPtr++;
 		}
 	}
 
 	/*done sending log*/
-	if(LogPtr == &Log[5000]){
+	if(LogPtr == &Log[SENSOR_LOGSIZE]){
 		logStatus = IDLE;
 		debug_printf("done sending log");
 	}

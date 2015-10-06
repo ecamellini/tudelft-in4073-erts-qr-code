@@ -108,10 +108,21 @@ int uart_buffer_size(void) {
 }
 
 /**
+ * calculates the amount of bytes in the send buffer
+ */
+int uart_outbuffer_size(void) {
+	if(isndptr >= osndptr) {
+		return isndptr-osndptr;
+	} else {
+		return BUFFERSIZE - osndptr + isndptr;
+	}
+}
+
+/**
  * Calculates the amount of space in the send buffer
  */
 int uart_buffer_space(void) {
-	return BUFFERSIZE - uart_buffer_size();
+	return BUFFERSIZE - uart_outbuffer_size();
 }
 
 /**
@@ -146,7 +157,17 @@ void uart_print() {
 	for(; i<j; i++) {
 		debug_printf("%2x ", fifo[(optr+i)%BUFFERSIZE]);
 	}
-	debug_printf("\n\r");
+	//debug_printf("\n\r");
+}
+
+void uart_print_outbuffer() {
+	int i,j = uart_outbuffer_size();
+
+	debug_printf("Buffer (%d:%d):", osndptr, isndptr);
+
+	for(i = 0; i < j; i++) {
+		debug_printf("%02x ", sndbuf[(osndptr+i)%BUFFERSIZE]);
+	}
 }
 
 int uart_checksum(int start, int nbytes) {
