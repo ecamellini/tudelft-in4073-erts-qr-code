@@ -121,7 +121,7 @@ int uart_outbuffer_size(void) {
 /**
  * Calculates the amount of space in the send buffer
  */
-int uart_buffer_space(void) {
+int uart_outbuffer_space(void) {
 	return BUFFERSIZE - uart_outbuffer_size();
 }
 

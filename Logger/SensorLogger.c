@@ -69,7 +69,7 @@ LoggerStatus SensorLoggerSendLog(void){
 	}
 
 	if((LogPtr < &Log[SENSOR_LOGSIZE]) && (logStatus == SENDING)){
-		if(uart_buffer_space() > BUFFERSIZE/2)
+		if(uart_outbuffer_space() > BUFFERSIZE/2)
 		{
 			/*send log line*/
 			protocol_send_new_message(TYPE_LOG_SENSORS, msgSize, (void *)LogPtr);

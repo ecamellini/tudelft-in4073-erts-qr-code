@@ -113,7 +113,7 @@ int main() {
 		}
 
 		/*send telemetry if place in buffer*/
-		if((uart_buffer_space() > 30) && (sendTelemetry)){
+		if((uart_outbuffer_space() > 30) && (sendTelemetry)){
 			protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
 			sendTelemetry = false;
 			led_toggle(LED_DEBUG);
