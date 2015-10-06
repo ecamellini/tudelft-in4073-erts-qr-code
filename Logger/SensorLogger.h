@@ -9,7 +9,7 @@ typedef struct Log500Hz{
 
 typedef enum {LOGGING = 0, READY_TO_SEND = 1, SENDING = 2, IDLE = 3} LoggerStatus;
 
-#define SENSOR_LOGSIZE 100
+#define SENSOR_LOGSIZE 5000
 
 bool SensorLoggerRun(void);
 LoggerStatus SensorLoggerStatus(void);
