@@ -20,10 +20,17 @@ Takes the most recent filtered sensor values and puts them in the sensor_offsets
 array that contains the offsets to take into account the calibration when using
 sensor values. */
 void calibrate(void){
-  int i;
-  for(i = 0; i < 6; i++){
-      sensor_offsets[i] = filterOutput[i][0];
-  }
+    int i,j;
+    int sumOfOutputs;
+    int oldCalibrationVal; /*nessesary for possible recalibration*/
+
+    for(i = 0; i < 6; i++){
+    	oldCalibrationVal = sensor_offsets[i];
+    	for(j = 0; j < 100; j++){
+    		sumOfOutputs += filterOutput[i][j] + oldCalibrationVal;
+	    }
+	    sensor_offsets[i] = sumOfOutputs / 100;
+    }
 }
 
 
