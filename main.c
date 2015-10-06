@@ -110,9 +110,9 @@ int main() {
 		if(runTimer(&telemetry_timer,250)){
 			telMsg.avgLoopTime = totalLoopTime >> 6;
 			telMsg.maxLoopTime = maxLoopTime;
-			telMsg.currActualRoll = 150; //getCurrRoll();
-			telMsg.currActualPich = 0; //getCurrPitch();
-			telMsg.currActualYaw = -150; //getCurrYaw();
+			telMsg.currActualRoll = getCurrRoll();
+			telMsg.currActualPich = getCurrPitch();
+			telMsg.currActualYaw = getCurrYaw();
 			telMsg.engine1 = getEngine1();
 			telMsg.engine2 = getEngine2();
 			telMsg.engine3 = getEngine3();
