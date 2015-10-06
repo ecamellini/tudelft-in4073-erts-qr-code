@@ -163,7 +163,7 @@ void SendLog(void){
 		msgSize = sendBuffer.numOfVars * TypeToSize(sendBuffer.varType) + 16;
 
 		/* check if send buffer has space for the message */
-		while(uart_buffer_space() > BUFFERSIZE/2){
+		while(uart_outbuffer_space() > BUFFERSIZE/2){
 			//protocol_send_new_message(TYPE_LOG, msgSize, (void *)&sendBuffer);
 		}
 

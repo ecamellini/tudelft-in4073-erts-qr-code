@@ -22,9 +22,9 @@ typedef struct telemetryData{
 	unsigned int avgLoopTime;
 	unsigned int maxLoopTime;
 	unsigned int MainState;
-	unsigned short currActualRoll;
-	unsigned short currActualPich;
-	unsigned short currActualYaw;
+	short currActualRoll;
+	short currActualPich;
+	short currActualYaw;
 	unsigned short engine1;
 	unsigned short engine2;
 	unsigned short engine3;
@@ -97,9 +97,9 @@ int main() {
 		if(runTimer(&telemetry_timer,250)){
 			telMsg.avgLoopTime = totalLoopTime >> 6;
 			telMsg.maxLoopTime = maxLoopTime;
-			telMsg.currActualRoll = getCurrRoll();
-			telMsg.currActualPich = getCurrPitch();
-			telMsg.currActualYaw = getCurrYaw();
+			telMsg.currActualRoll = 150; //getCurrRoll();
+			telMsg.currActualPich = 0; //getCurrPitch();
+			telMsg.currActualYaw = -150; //getCurrYaw();
 			telMsg.engine1 = getEngine1();
 			telMsg.engine2 = getEngine2();
 			telMsg.engine3 = getEngine3();
@@ -113,7 +113,7 @@ int main() {
 		}
 
 		/*send telemetry if place in buffer*/
-		if((uart_buffer_space() > 30) && (sendTelemetry)){
+		if((uart_outbuffer_space() > 30) && (sendTelemetry)){
 			protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
 			sendTelemetry = false;
 			led_toggle(LED_DEBUG);

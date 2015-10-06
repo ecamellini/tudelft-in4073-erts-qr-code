@@ -19,10 +19,12 @@
 	//void isr_wireless_rx(void);
 	void isr_xufo(void);
 
-	int uart_buffer_space(void);
+	int uart_outbuffer_space(void);
 	int uart_buffer_size(void);
+	int uart_outbuffer_size(void);
 	bool uart_delete_byte(int);
 	void uart_print(void);
+	void uart_print_outbuffer(void);
 	int uart_checksum(int, int);
 	void uart_send_byte(byte);
 	void uart_putchar(void);
