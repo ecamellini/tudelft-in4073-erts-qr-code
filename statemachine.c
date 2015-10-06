@@ -8,6 +8,7 @@
 #include "protocol.h"
 #include "filter.h"
 #include "pidcontroller.h"
+#include "main.h"
 
 /**
  * Init global variables
@@ -28,6 +29,7 @@ void initStatemachine(void){
 Function to exit the program and returning to the fpga boot_loader. */
 void end_program(){
 	debug_printf("QR program terminated.");
+	led_all_off();
 	exit(0);
 }
 
@@ -179,7 +181,7 @@ void changeState() {
 
 		case EXIT_MODE:
 			if(MainState == SAFE_MODE){
-				setState(EXIT_MODE);
+				MainState = EXIT_MODE;
 			}
 			break;
 
