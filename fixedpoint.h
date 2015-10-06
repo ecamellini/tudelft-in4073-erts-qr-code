@@ -22,9 +22,10 @@
 	/**
 	 * Faster (*_f) versions but no checks, make sure precision is the same.
 	 * Always test before usage!
-	 * Also versions with constant parameter (*_fc) are implemented.
+	 * Also versions with constant parameter (*_fc) and using standard ints (*_fi) are implemented.
 	 */
 	#define fp_mul_f(R,A,B)		(R)->n = ((A)->n >> ((A)->p/2)) * ((B)->n >> ((A)->p/2))
+	#define fp_mul_fi(A,B,P)	(A >> P/2) * (B >> P/2)
 	#define fp_div_f(R,A,B)		(R)->n = (((A)->n) / (B)->n) << (A)->p
 	#define fp_div_fc(R,A,C)	(R)->n = (((A)->n) / C)
 	#define fp_plus_f(R,A,B)	(R)->n = (A)->n + (B)->n
