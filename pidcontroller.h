@@ -9,7 +9,7 @@
 	#define P2PHI					(1/500) * 5
 
 
-	void pid_set_params(int Py_n, int Dy_n, int Ppr_n);
+	void pid_set_params(int, int, int, int, int, int);
 	void pid_update_engines(void);
 	void pid_yaw_control(void);
 	void pid_full_control(void);

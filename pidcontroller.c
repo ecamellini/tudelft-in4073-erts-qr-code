@@ -39,7 +39,7 @@ uint32_t pid_roll_lasttime = 0;
 /**
  * Sets the pid controller parameters, actually, only the pd parameters
  */
-void pid_set_params(int Py_n, int Dy_n, int P1pr_n) { //, int P2pr_n, int C1pr_, int C2pr_
+void pid_set_params(int Py_n, int Dy_n, int P1pr_n, int P2pr_n, int C1pr_n, int C2pr_n) {
 	Py = fp(Py_n, PID_DEFAULT_PRECISION);
 	fp_div_fc(&Py, &Py, 100);
 
@@ -49,8 +49,11 @@ void pid_set_params(int Py_n, int Dy_n, int P1pr_n) { //, int P2pr_n, int C1pr_,
 	P1pr = fp(P1pr_n, PID_DEFAULT_PRECISION);
 	fp_div_fc(&P1pr, &P1pr, 100);
 
-	/*Dpr = fp(Dpr_n, PID_DEFAULT_PRECISION);
-	fp_div_fc(&Dpr, &Dpr, 100);*/
+	P2pr = fp(P2pr_n, PID_DEFAULT_PRECISION);
+	fp_div_fc(&P2pr, &P2pr, 100);
+
+	C1pr = C1pr_n;
+	C2pr = C2pr_n;
 }
 
 /**
@@ -84,7 +87,7 @@ static void _pid_yaw_controller() {
 	FixedPoint error = {0}, derror = {0}, new_yaw = {0}, div = {0}, dt = {0};
 	char buf[15];
 
-	error = fp((yaw - sensors[SENS_GYRO_YAW][SensorWriteIndex] + sensor_offsets[SENS_GYRO_YAW]), PID_DEFAULT_PRECISION);
+	error = fp((yaw - filterOutput[SENS_GYRO_YAW][filterReadIndex[SENS_GYRO_YAW]]), PID_DEFAULT_PRECISION);
 	dt = fp((X32_ms_clock - pid_yaw_lasttime), PID_DEFAULT_PRECISION);
 	fp_div_fc(&dt, &dt, 1000);
 
