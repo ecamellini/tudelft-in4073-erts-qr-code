@@ -2,34 +2,48 @@
 #include "filter.h"
 #include "main.h"
 #include "string.h"
+#include "fixedpoint.h"
+#include "calibration.h"
+#include "debug.h"
+
+/*sample rate = 500Hz, 10 bit persions*/
+#define A0 0x00000004
+#define A1 0x00000007
+#define A2 0x00000004
+#define B1 0xfffff8b6
+#define B2 0x00000359
 
 void filter_init(void){
 	memset(&sensors[0][0],0,sizeof(sensors));
+	memset(&filterOutput[0][0],0,sizeof(filterOutput));
+	memset(&filterReadIndex[0],0,sizeof(filterReadIndex));
+
+	memset(&x0[0],0,sizeof(x0));
+	memset(&x1[0],0,sizeof(x1));
+	memset(&x2[0],0,sizeof(x2));
+	memset(&y1[0],0,sizeof(y1));
+	memset(&y2[0],0,sizeof(y2));
+
 	SensorWriteIndex = 0;
 }
 
 /*returns false if no new sample was availdable*/
-bool runButterworth1(){
-	const int b1 = 1;
-	const int b2 = 1;
-	const int a0 = 1;
-	const int a1 = 1;
-	const int a2 = 1;
-
-	static unsigned char readIndex = 0;
-	static int x1,x2,y0,y1,y2;
-	int x0;
+bool runButterworth_2_10(int SensorNr){
+	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
 
 	if(readIndex != SensorWriteIndex){
-		x0 = sensors[0][readIndex];
-		filterOutput[0] = a0 * x0 + a1 * x1 + a2 * x2
-					 	          - b1 * y1 + b2 * y2;
-		x2 = x1;
-		x1 = x0;
-		y2 = y1;
-		y1 = y0;
+		x0[SensorNr] = fp_from_int(20,10);/*fp_from_int(sensors[SensorNr][readIndex],14) - sensor_offsets[SensorNr];*/
 
-		(readIndex == SENSOR_BUFFER_SIZE-1)?(readIndex = 0):(readIndex++);
+		filterOutput[SensorNr][readIndex] = fp_mul_fp2(A0, x0[SensorNr], 10)
+								           +fp_mul_fp2(A1, x1[SensorNr], 10) + fp_mul_fp2(A2 ,x2[SensorNr], 10)
+					 			           -fp_mul_fp2(B1 ,y1[SensorNr], 10) - fp_mul_fp2(B2, y2[SensorNr], 10);
+		x2[SensorNr] = x1[SensorNr];
+		x1[SensorNr] = x0[SensorNr];
+		y2[SensorNr] = y1[SensorNr];
+		y1[SensorNr] = filterOutput[SensorNr][readIndex];
+
+		(readIndex == SENSOR_BUFFER_SIZE-1)?(filterReadIndex[SensorNr] = 0):(filterReadIndex[SensorNr]++); /*writeback loaded readindex*/
+
 		return true;
 	}
 	else{

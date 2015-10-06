@@ -59,10 +59,7 @@ void isr_timer(void)
     	sensors[5][SensorWriteIndex] = X32_QR_s5;
 		timestamps[SensorWriteIndex] = X32_us_clock;
 
-    	SensorWriteIndex++;
-    	if(SensorWriteIndex == 100){
-    		SensorWriteIndex = 0;
-    	}
+    	(SensorWriteIndex == SENSOR_BUFFER_SIZE-1)?(SensorWriteIndex = 0):(SensorWriteIndex++);
 }
 
 void isr_panic_timer(void)
