@@ -59,10 +59,7 @@ void isr_timer(void)
     	sensors[5][SensorWriteIndex] = X32_QR_s5;
 		timestamps[SensorWriteIndex] = X32_us_clock;
 
-    	SensorWriteIndex++;
-    	if(SensorWriteIndex == 100){
-    		SensorWriteIndex = 0;
-    	}
+    	(SensorWriteIndex == SENSOR_BUFFER_SIZE-1)?(SensorWriteIndex = 0):(SensorWriteIndex++);
 }
 
 void isr_panic_timer(void)
@@ -110,10 +107,10 @@ void EnginePANIC(void){
  */
 void SetEngineValues(unsigned short p1, unsigned short p2, unsigned short p3, unsigned short p4){
 	/*clip values at maximum and assing*/
-	(p1 < MAX_ENGINE_POWER) ? (e1.EngineSetpoint = p1) : (e1.EngineSetpoint = MAX_ENGINE_POWER);
-	(p2 < MAX_ENGINE_POWER) ? (e2.EngineSetpoint = p2) : (e2.EngineSetpoint = MAX_ENGINE_POWER);
-	(p3 < MAX_ENGINE_POWER) ? (e3.EngineSetpoint = p3) : (e3.EngineSetpoint = MAX_ENGINE_POWER);
-	(p4 < MAX_ENGINE_POWER) ? (e4.EngineSetpoint = p4) : (e4.EngineSetpoint = MAX_ENGINE_POWER);
+	e1.EngineSetpoint = p1;
+	e2.EngineSetpoint = p2;
+	e3.EngineSetpoint = p3;
+	e4.EngineSetpoint = p4;
 }
 
 

@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "filter.h"
+#include "calibration.h"
 
 //static allocation of memmory for malloc calls
 char malloc_memory[1024];
@@ -22,9 +23,9 @@ typedef struct telemetryData{
 	unsigned int avgLoopTime;
 	unsigned int maxLoopTime;
 	unsigned int MainState;
-	unsigned short currActualRoll;
-	unsigned short currActualPich;
-	unsigned short currActualYaw;
+	short currActualRoll;
+	short currActualPich;
+	short currActualYaw;
 	unsigned short engine1;
 	unsigned short engine2;
 	unsigned short engine3;
@@ -43,6 +44,7 @@ int main() {
 	int i = 0;
 	int j = 0;
 	int size = 0;
+	int filter1Cntr;
 
 	unsigned int totalLoopTime = 0;
 	unsigned int loopTimeArray[64] = {0};
@@ -50,13 +52,15 @@ int main() {
 	unsigned short minLoopTime = 0x7FFF; /*dont want to take the risk the processor does not understand unsigned values*/
 	bool sendTelemetry = false;
 
-	filter_init();
-	uart_init();
-	Engines_init();
 	initTimer(&performance_timer);
 	initTimer(&com_timeout_timer);
 	initTimer(&telemetry_timer);
 	initTimer(&led_timer);
+
+	calibration_init();
+	filter_init();
+	uart_init();
+	Engines_init();
 
 	j = 1;
 	initStatemachine();
@@ -68,9 +72,7 @@ int main() {
 
 	while(1){
 		ResetTimer(&performance_timer);
-		if(runTimer_us(&performance_timer,1000000)){
-			/*this should never happen or we have some very unexpected behavior*/
-		}
+		runTimer_us(&performance_timer,1000000);
 
 		if(protocol_parse_message()){
 			ResetTimer(&com_timeout_timer);
@@ -88,6 +90,15 @@ int main() {
 			ResetTimer(&led_timer);
 		}
 
+		// run all filters 5 times or until no new samples are available
+		filter1Cntr = 0;
+		while((runButterworth_2_10(0)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+		while((runButterworth_2_10(2)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+		while((runButterworth_2_10(3)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+		while((runButterworth_2_10(4)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+		while((runButterworth_2_10(5)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+		while((runButterworth_2_10(6)) && (filter1Cntr++ < 4));
+
 		RunStateMachine();
 
     	if(SensorLoggerStatus() == LOGGING){
@@ -95,26 +106,9 @@ int main() {
     		j = 0;
     	}
 
-    	/*this part calculates the average, min and max loop times*/
-		totalLoopTime -= loopTimeArray[i];
-		loopTimeArray[i] = TimePassed_us(&performance_timer);
-		totalLoopTime += loopTimeArray[i];
-
-		if(loopTimeArray[i] < minLoopTime){
-			minLoopTime = loopTimeArray[i];
-		}
-
-		if(loopTimeArray[i] > maxLoopTime){
-			maxLoopTime = loopTimeArray[i];
-		}
-
-		if(i++ == 64){
-			i = 0;
-		}
-
 		/*gather data to send via telemetry at 5 Hz*/
 		if(runTimer(&telemetry_timer,250)){
-			telMsg.avgLoopTime = totalLoopTime >> 8;
+			telMsg.avgLoopTime = totalLoopTime >> 6;
 			telMsg.maxLoopTime = maxLoopTime;
 			telMsg.currActualRoll = getCurrRoll();
 			telMsg.currActualPich = getCurrPitch();
@@ -132,10 +126,27 @@ int main() {
 		}
 
 		/*send telemetry if place in buffer*/
-		if((uart_buffer_space() > 30) && (sendTelemetry)){
+		if((uart_outbuffer_space() > 30) && (sendTelemetry)){
 			protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
 			sendTelemetry = false;
 			led_toggle(LED_DEBUG);
+		}
+
+    	/*this part calculates the average, min and max loop times*/
+		totalLoopTime -= loopTimeArray[i];
+		loopTimeArray[i] = TimePassed_us(&performance_timer);
+		totalLoopTime += loopTimeArray[i];
+
+		if(loopTimeArray[i] < minLoopTime){
+			minLoopTime = loopTimeArray[i];
+		}
+
+		if(loopTimeArray[i] > maxLoopTime){
+			maxLoopTime = loopTimeArray[i];
+		}
+
+		if(i++ == 64){
+			i = 0;
 		}
 	}
 

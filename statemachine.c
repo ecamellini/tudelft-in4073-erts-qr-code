@@ -7,13 +7,14 @@
 #include "protocol.h"
 #include "filter.h"
 #include "pidcontroller.h"
+#include "calibration.h"
 
 /**
  * Init global variables
  */
 static ProgramState MainState = SAFE_MODE;
 ProgramState nextState = 0;
-LazyTimer StateMachineTimer, debug_timer;
+LazyTimer StateMachineTimer, debug_timer, yaw_control_timer;
 
 ProgramState getMainState(void){
 	return MainState;
@@ -24,7 +25,6 @@ void initStatemachine(void){
 }
 
 void RunStateMachine(void) {
-	int filter1Cntr;
 
 	//check if state changes before running state machine
 	changeState();
@@ -58,16 +58,18 @@ void RunStateMachine(void) {
 			break;
 
 		case CALIBRATION_MODE:
+			calibrate();
+			debug_printf("Calibration performed.\n");
+			print_offsets();
+			setState(SAFE_MODE);
 			break;
 
 		case YAW_CONTROL_MODE:
-			// run 5 times or until no new samples are available
-			filter1Cntr = 0;
-			while((runButterworth1()) && (filter1Cntr++ < 4));
-
-			//call yaw controller and pass the calculated corrected yaw to the engine controller
-			pid_yaw_control();
-			pid_update_engines();
+			//call yaw controller
+			if(runTimer(&yaw_control_timer, 2)) {
+				pid_yaw_control();
+				ResetTimer(&yaw_control_timer);
+			}
 			break;
 
 		case FULL_CONTROL_MODE:
@@ -145,7 +147,7 @@ void changeState() {
 			break;
 
 		case YAW_CONTROL_MODE:
-			if(controlsZero() || MainState == MANUAL_MODE) {
+			if((MainState == SAFE_MODE) && (is_calibrated())) {
 				debug_printf("Entering YAW_CONTROL_MODE");
 				MainState = YAW_CONTROL_MODE;
 			} else {
@@ -154,6 +156,7 @@ void changeState() {
 			break;
 
 		case FULL_CONTROL_MODE:
+			//Remember to check for calibration
 			break;
 
 		case SEND_LOG_MODE:

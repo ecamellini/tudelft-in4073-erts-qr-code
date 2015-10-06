@@ -8,13 +8,13 @@
 #include "debug.h"
 #include "main.h"
 #include "fixedpoint.h"
+#include "filter.h"
+#include "calibration.h"
 #include "EngineControl/EngineControl.h"
 
 /**
- * The yaw, pitch, roll and lift set points from EngineControl.c
- * and the corrected versions calculated by the controllers
+ * The corrected yaw, pitch, roll and lift calculated by the controllers
  */
-extern short yaw, pitch, roll, lift;
 short cyaw, cpitch, croll, clift;
 
 /**
@@ -30,12 +30,6 @@ FixedPoint Py = {fp_from_int(0.5, PID_DEFAULT_PRECISION), PID_DEFAULT_PRECISION}
 		P2pr = {fp_from_int(0.5, PID_DEFAULT_PRECISION), PID_DEFAULT_PRECISION};
 int C1pr = 100;
 int C2pr = 1000000;
-
-/**
- * Sensor values, updated by the filter/calibration module
- */
-//todo replace in code with extern variable from filter
-int acc_1 = 0, acc_2 = 0, acc_3 = 0, gyro_1 = 0, gyro_2 = 0, gyro_3 = 0;
 
 // timing variables which keep track of the delta t for the controllers
 uint32_t pid_yaw_lasttime = 0;
@@ -57,20 +51,6 @@ void pid_set_params(int Py_n, int Dy_n, int P1pr_n) { //, int P2pr_n, int C1pr_,
 
 	/*Dpr = fp(Dpr_n, PID_DEFAULT_PRECISION);
 	fp_div_fc(&Dpr, &Dpr, 100);*/
-}
-
-/**
- * Sets the new sensor values
- */
-void pid_set_sensors() {
-	//todo implement when is know in which format they are delivered
-}
-
-/**
- * Passes the calculated values to the engine controller
- */
-void pid_update_engines() {
-	calculateEngineValues(croll, cpitch, cyaw, lift);
 }
 
 /**
@@ -104,7 +84,7 @@ static void _pid_yaw_controller() {
 	FixedPoint error = {0}, derror = {0}, new_yaw = {0}, div = {0}, dt = {0};
 	char buf[15];
 
-	error = fp((yaw - gyro_3), PID_DEFAULT_PRECISION);
+	error = fp((yaw - sensors[SENS_GYRO_YAW][SensorWriteIndex] + sensor_offsets[SENS_GYRO_YAW]), PID_DEFAULT_PRECISION);
 	dt = fp((X32_ms_clock - pid_yaw_lasttime), PID_DEFAULT_PRECISION);
 	fp_div_fc(&dt, &dt, 1000);
 
