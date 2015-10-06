@@ -8,7 +8,6 @@
 #include "Logger/SensorLogger.h"
 #include "uart.h"
 #include "protocol.h"
-#include "timer.h"
 #include "debug.h"
 #include <stdlib.h>
 #include <stdio.h>
