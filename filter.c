@@ -50,3 +50,12 @@ bool runButterworth_2_10(int SensorNr){
 		return false;
 	}
 }
+
+void RunFilters(void){
+	while(runButterworth_2_10(0));
+	while(runButterworth_2_10(1));
+	while(runButterworth_2_10(2));
+	while(runButterworth_2_10(3));
+	while(runButterworth_2_10(4));
+	while(runButterworth_2_10(5));
+}
