@@ -1,4 +1,5 @@
 #include "fixedpoint.h"
+#include "pidtester.h"
 
 #ifndef PIDCONTROLLER_H
 #define PIDCONTROLLER_H
@@ -8,6 +9,11 @@
 	//todo make P2PHI FixedPoint
 	#define P2PHI					(1/500) * 5
 
+	#if TEST_MODE == 1
+		#define FILTER_VAL(X)		filterOutput[X][filterReadIndex[X]]
+	#else
+		#define FILTER_VAL(X)		test_filter_data[X][filterReadIndex[X]]
+	#endif
 
 	void pid_set_params(int, int, int, int, int, int);
 	void pid_update_engines(void);

@@ -8,13 +8,14 @@
 #include "filter.h"
 #include "pidcontroller.h"
 #include "calibration.h"
+#include "pidtester.h"
 
 /**
  * Init global variables
  */
 static ProgramState MainState = SAFE_MODE;
 ProgramState nextState = 0;
-LazyTimer StateMachineTimer, debug_timer, yaw_control_timer;
+LazyTimer StateMachineTimer, debug_timer, control_timer;
 
 ProgramState getMainState(void){
 	return MainState;
@@ -66,13 +67,20 @@ void RunStateMachine(void) {
 
 		case YAW_CONTROL_MODE:
 			//call yaw controller
-			if(runTimer(&yaw_control_timer, 2)) {
+			if(runTimer(&control_timer, 2)) {
 				pid_yaw_control();
-				ResetTimer(&yaw_control_timer);
+				ResetTimer(&control_timer);
 			}
 			break;
 
 		case FULL_CONTROL_MODE:
+			if(TEST_MODE) {
+				//test at slow rate so we can also send log messages
+				if(runTimer(&control_timer, 5)) {
+					set_next_setpoint();
+					pid_full_control();
+				}
+			}
 			break;
 
 		case SEND_LOG_MODE:

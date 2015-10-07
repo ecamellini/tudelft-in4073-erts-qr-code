@@ -1,0 +1,12 @@
+#ifndef PIDTESTER_H
+#define PIDTESTER_H
+
+	#define TEST_MODE		1
+	#define TEST_DATA_L 	250
+
+	extern short test_setpoint_data[TEST_DATA_L];
+	extern short test_filter_data[6][TEST_DATA_L];
+
+	void set_next_setpoint();
+
+#endif

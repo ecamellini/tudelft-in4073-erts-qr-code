@@ -18,8 +18,6 @@
 #define SENS_GYRO_PITCH		4
 #define SENS_GYRO_YAW		5
 
-#define FILTER_VAL(X)		filterOutput[X][filterReadIndex[X]]
-
 EXTERN unsigned char SensorWriteIndex;
 EXTERN short sensors[6][SENSOR_BUFFER_SIZE];
 EXTERN unsigned int timestamps[SENSOR_BUFFER_SIZE];
