@@ -43,7 +43,7 @@
 	#define fp_mul_fsi(A,B,P) 	(ASR((int)A,P/2) * ASR((int)B,P/2))
 	#define fp_mul_fsi2(A,B,P) 	 ASR( ((int)A*(int)B), P)
 	#define fp_mul_fi(A,B,P)	(A >> P/2) * (B >> P/2)
-
+	#define fp_div_fi(A,B,P)	((A) / (B)) << P
 
 	typedef struct fixed_point {
 		int n; //number

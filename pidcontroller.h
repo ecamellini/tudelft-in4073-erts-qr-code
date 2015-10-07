@@ -3,7 +3,7 @@
 #ifndef PIDCONTROLLER_H
 #define PIDCONTROLLER_H
 
-	#define PID_DEFAULT_PRECISION	14
+	#define PID_PREC	14		//default precision
 	//PITCH2PHI = 1/pid_freq * 5 -> acc sensor values * 2 and gyro sensor values * 10 -> tranfer from gyro to accel = * 5
 	//todo make P2PHI FixedPoint
 	#define P2PHI					(1/500) * 5
