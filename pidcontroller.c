@@ -87,7 +87,7 @@ static void _pid_yaw_controller() {
 	FixedPoint error = {0}, derror = {0}, new_yaw = {0}, div = {0}, dt = {0};
 	char buf[15];
 
-	error = fp((yaw - filterOutput[SENS_GYRO_YAW][filterReadIndex[SENS_GYRO_YAW]]), PID_DEFAULT_PRECISION);
+	error = fp((yaw - FILTER_VAL(SENS_GYRO_YAW)), PID_DEFAULT_PRECISION);
 	dt = fp((X32_ms_clock - pid_yaw_lasttime), PID_DEFAULT_PRECISION);
 	fp_div_fc(&dt, &dt, 1000);
 
@@ -119,26 +119,26 @@ static void _pid_yaw_controller() {
 
 static void _pid_pitch_controller() {
 	/*
-	 * init variables
+	 * init variables, they contain the int part of a fixed point number with precision PID_DEFAULT_PRECISION
 	 * 	pitch_r: pitch angular rate,
 	 * 	p_pias: pitch error,
 	 * 	phi: integration of pitch_r to predict acceleration value (sphi)
 	 */
-	static pitch_r = 0, p_bias = 0, phi = 0;
-	FixedPoint new_pitch;
+	static int pitch_r = 0, p_bias = 0, phi = 0;
+	int new_pitch;
 
 	// Kalman for p, phi
 	//calculate actual expected pitch rate
-	pitch_r = gyro_1 - p_bias;
-	//kalman filter prediction
-	phi = phi + pitch_r * P2PHI;
+	pitch_r = fp_from_int(FILTER_VAL(SENS_GYRO_PITCH) - p_bias, PID_DEFAULT_PRECISION);
+	//kalman filter prediction, phi
+	phi = phi + fp_mul_fsi(pitch_r, P2PHI, PID_DEFAULT_PRECISION);
 	//corrections based on constants C1 and C2
-	phi = phi - (phi - acc_1) / C1pr;
-	p_bias = p_bias + (phi - acc_1) / C2pr;
+	phi = phi - (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH) - p_bias, PID_DEFAULT_PRECISION)) / C1pr;
+	p_bias = p_bias + (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH) - p_bias, PID_DEFAULT_PRECISION)) / C2pr;
 	// Use p, phi in cascaded P controller
-	new_pitch = P1pr * (pitch - phi) - P2pr * pitch_r;
+	new_pitch = fp_mul_fsi(P1pr.n, (pitch_r - phi), PID_DEFAULT_PRECISION) - fp_mul_fsi(P2pr.n, pitch_r, PID_DEFAULT_PRECISION);
 
-	cpitch = fp_int(&new_pitch);
+	cpitch = fp_int_i(new_pitch, PID_DEFAULT_PRECISION);
 }
 
 static void _pid_roll_controller() {
