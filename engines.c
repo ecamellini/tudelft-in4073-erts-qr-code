@@ -95,7 +95,7 @@ void Engines_init(void){
 
 void EnginePANIC(void){
     DISABLE_INTERRUPT(INTERRUPT_TIMER1);
-    X32_timer_per = 20 * CLOCKS_PER_MS;
+    X32_timer_per = 2 * CLOCKS_PER_MS;
     SET_INTERRUPT_VECTOR(INTERRUPT_TIMER1, &isr_panic_timer);
     ENABLE_INTERRUPT(INTERRUPT_TIMER1);
 

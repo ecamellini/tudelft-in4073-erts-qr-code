@@ -5,7 +5,7 @@
 #include <stdio.h>
 
 
-byte debug_buffer[DEBUG_BUFFER_SIZE];
+byte debug_buffer[DEBUG_BUFFER_SIZE] = {0};
 
 
 static int _pc(int chr, void* param) {
@@ -15,7 +15,7 @@ static int _pc(int chr, void* param) {
 }
 
 void message_printf(const char* fmt, ...) {
-	Message *message;
+	//Message *message;
 	va_list ap;
 	int ret;
 	void *vbuffer = (void*)debug_buffer;
@@ -30,11 +30,11 @@ void message_printf(const char* fmt, ...) {
 	va_end(ap);
 
 	// send a message using the protocol
-	message = protocol_create_message(TYPE_DEBUG, ret, debug_buffer);
+	//message = protocol_create_message(TYPE_DEBUG, ret, debug_buffer);
 	#if DEBUG_MODE == DEBUG_MODE_DIRECT
 		printf("%s\n\r", debug_buffer);
 	#else
-		protocol_send_message(message, ret);
+		protocol_send_new_message(TYPE_DEBUG, ret, debug_buffer);
 	#endif
 }
 

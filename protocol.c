@@ -86,20 +86,14 @@ bool protocol_parse_message() {
 		case TYPE_CONTROL:
 			if(checksum_right) {
 				//call other modules function, control bytes are send in order: lift, roll, pitch, yaw
-				/*SetControls(
-					word(uart_get_byte(PAYLOAD_BYTE+2),uart_get_byte(PAYLOAD_BYTE+3)),
-					word(uart_get_byte(PAYLOAD_BYTE+4),uart_get_byte(PAYLOAD_BYTE+5)),
-					word(uart_get_byte(PAYLOAD_BYTE+6),uart_get_byte(PAYLOAD_BYTE+7)),
-					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1))
-				);*/
-
-				//todo change payload size of control by uncommenting following SetControls, removing previous SetControls and changing payload size at protocol.h:22
-				SetControls(
-					uart_get_byte(PAYLOAD_BYTE+2),
-					uart_get_byte(PAYLOAD_BYTE+3),
-					uart_get_byte(PAYLOAD_BYTE+4),
-					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1))
-				);
+				#if TEST_MODE == 0
+					SetControls(
+						uart_get_byte(PAYLOAD_BYTE+2),
+						uart_get_byte(PAYLOAD_BYTE+3),
+						uart_get_byte(PAYLOAD_BYTE+4),
+						word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1))
+					);
+				#endif
 
 			} else {
 				//message is discarded
@@ -296,7 +290,7 @@ void protocol_send_new_message(byte message_type, int plength, void *payload) {
 	//send the message and add to checksum
 	uart_send_byte(START_BYTE_VALUE);
 	uart_send_byte(message_type);
-	checksum += message_type;
+	checksum = message_type;
 
 	//send the payload and calculate checksum
 	for(i = 0; i < plength; i++) {

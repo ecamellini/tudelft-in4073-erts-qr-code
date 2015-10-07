@@ -1,7 +1,7 @@
 close all
 
 %choose file by changing index
-file_index = 6;
+file_index = 8;
 csv_files = dir('*.csv');
 csv_file = csv_files(file_index).name;
 csv = csvread(csv_file);

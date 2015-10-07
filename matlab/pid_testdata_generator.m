@@ -1,0 +1,51 @@
+%vars
+data_length = 250;
+SENS_ACC_PITCH = 0;
+SENS_ACC_ROLL = 1;
+SENS_ACC_YAW = 2;
+SENS_GYRO_ROLL = 3;
+SENS_GYRO_PITCH = 4;
+SENS_GYRO_YAW = 5;
+
+x = 1:data_length;
+zero_sig = zeros(1,data_length);
+setpoints = 50*sin(0.02*x);
+
+%convert to string and plot
+strdata = sprintf('%.0f,', setpoints);
+fprintf('short test_setpoint_data[TEST_DATA_L] = {%s};\n', strdata(1:end-1) );
+
+clf;hold on;
+plot(x,setpoints);
+
+noise_s = awgn(zero_sig, 15, 10);
+sensor_g = setpoints + 10*sin(0.4*x) + noise_s;
+sensor_a = diff(setpoints + 10*sin(0.4*x))*5;
+
+%convert to string and plot
+sensorsstr = {6};
+for i = 1: 1 : data_length
+    if i == SENS_ACC_YAW
+        sensorsstr{i} = sprintf('%.0f,', sensor_a);
+    elseif i == SENS_GYRO_YAW
+        sensorsstr{i} = sprintf('%.0f,', sensor_g);
+    else
+        % default: noise
+        sensorsstr{i} = sprintf('%.0f,', awgn(zero_sig, 5, 10));
+    end;
+end
+fprintf('short test_filter_data[6][TEST_DATA_L] = {\n\t{%s},\n\t{%s},\n\t{%s},\n\t{%s},\n\t{%s},\n\t{%s}\n};\n', sensorsstr{1}(1:end-1), sensorsstr{2}(1:end-1), sensorsstr{3}(1:end-1), sensorsstr{4}(1:end-1), sensorsstr{5}(1:end-1), sensorsstr{6}(1:end-1));
+plot(x,sensor_g,x,[sensor_a 1]);
+
+csv = csvread('log_yawtest_engines.csv');
+scrsz = get(groot,'ScreenSize'); % [left bottom width height]
+
+%plot results also in same figure
+plot(x(1:size(csv(:,2))), csv(:,2)-400);
+plot(x(1:size(csv(:,3))), csv(:,3)-400);
+plot(x(1:size(csv(:,4))), csv(:,4)-400);
+plot(x(1:size(csv(:,5))), csv(:,5)-400);
+plot(x(1:size(csv(:,6))), csv(:,6));
+legend();
+
+legend('Setpoints','Sensor gyro','Sensor acc', 'Engine 1', 'Engine 2', 'Engine 3', 'Engine 4', 'Yaw calculated');

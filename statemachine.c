@@ -23,6 +23,7 @@ ProgramState getMainState(void){
 
 void initStatemachine(void){
 	initTimer(&debug_timer);
+	initTimer(&control_timer);
 }
 
 void RunStateMachine(void) {
@@ -67,10 +68,20 @@ void RunStateMachine(void) {
 
 		case YAW_CONTROL_MODE:
 			//call yaw controller
-			if(runTimer(&control_timer, 2)) {
-				pid_yaw_control();
-				ResetTimer(&control_timer);
-			}
+			#if TEST_MODE == 1
+				//test at slow rate so we can also send log messages
+				if(runTimer(&control_timer, 20)) {
+					set_next_setpoint();
+					pid_yaw_control();
+					testpid_send_log();
+					ResetTimer(&control_timer);
+				}
+			#else
+				if(runTimer(&control_timer, 2)) {
+					pid_yaw_control();
+					ResetTimer(&control_timer);
+				}
+			#endif
 			break;
 
 		case FULL_CONTROL_MODE:
@@ -79,6 +90,7 @@ void RunStateMachine(void) {
 				if(runTimer(&control_timer, 5)) {
 					set_next_setpoint();
 					pid_full_control();
+					ResetTimer(&control_timer);
 				}
 			}
 			break;
@@ -158,6 +170,9 @@ void changeState() {
 			if((MainState == SAFE_MODE) && (is_calibrated())) {
 				debug_printf("Entering YAW_CONTROL_MODE");
 				MainState = YAW_CONTROL_MODE;
+				if(TEST_MODE) {
+					debug_printf("TEST_MODE enabled");
+				}
 			} else {
 				debug_printf("YAW_CONTROL_MODE error");
 			}

@@ -6,6 +6,7 @@
 
 #include "pidcontroller.h"
 #include "debug.h"
+#include "protocol.h"
 #include "main.h"
 #include "fixedpoint.h"
 #include "filter.h"
@@ -25,7 +26,7 @@ short cyaw, cpitch, croll, clift;
  *   - Dpr: Derivative (D) for pitch/roll control
  */
 FixedPoint Py = {fp_from_int(0.5, PID_PREC), PID_PREC},
-		Dy = {fp_from_int(0.5, PID_PREC), PID_PREC},
+		Dy = {fp_from_int(0.1, PID_PREC), PID_PREC},
 		P1pr = {fp_from_int(0.5, PID_PREC), PID_PREC},
 		P2pr = {fp_from_int(0.5, PID_PREC), PID_PREC};
 int C1pr = 100;
@@ -92,7 +93,7 @@ static void _pid_yaw_controller() {
 	fp_div_fc(&dt, &dt, 1000);
 
 	// PD controller: ret = Py*error + (error - prev_error)/dt
-	/*fp_plus_f(
+	fp_plus_f(
 		&new_yaw,
 		fp_mul(&new_yaw, &Py, &error),
 		fp_div(
@@ -100,13 +101,13 @@ static void _pid_yaw_controller() {
 			fp_min(&div, &error, &prev_error),
 			&dt
 		)
-	);*/
+	);
 
 	//simple P controller: ret = Py*error
 	//fp_mul(&new_yaw, &Py, &error);
 
 	//PD controller without FixedPoint vars, new_yaw = Py*error + (error - prev_error)/dt
-	new_yaw.n = fp_mul_fi(Py.n, error.n, PID_PREC) + fp_div_fi(error.n - prev_error.n, dt.n, PID_PREC);
+	//new_yaw.n = fp_mul_fi(Py.n, error.n, PID_PREC) + fp_div_fi(error.n - prev_error.n, dt.n, PID_PREC);
 
 	prev_error = error;
 

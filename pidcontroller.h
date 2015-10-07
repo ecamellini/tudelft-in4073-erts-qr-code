@@ -10,9 +10,9 @@
 	#define P2PHI					(1/500) * 5
 
 	#if TEST_MODE == 1
-		#define FILTER_VAL(X)		filterOutput[X][filterReadIndex[X]]
+		#define FILTER_VAL(X)		test_filter_data[X][test_read_index]
 	#else
-		#define FILTER_VAL(X)		test_filter_data[X][filterReadIndex[X]]
+		#define FILTER_VAL(X)		filterOutput[X][filterReadIndex[X]]
 	#endif
 
 	void pid_set_params(int, int, int, int, int, int);
@@ -23,5 +23,7 @@
 	static void _pid_yaw_controller(void);
 	static void _pid_pitch_controller(void);
 	static void _pid_roll_controller(void);
+
+	extern short cyaw, cpitch, croll, clift;
 
 #endif

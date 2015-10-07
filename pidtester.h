@@ -6,7 +6,9 @@
 
 	extern short test_setpoint_data[TEST_DATA_L];
 	extern short test_filter_data[6][TEST_DATA_L];
+	extern int test_read_index;
 
 	void set_next_setpoint();
+	void testpid_send_log();
 
 #endif
