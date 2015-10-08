@@ -14,7 +14,8 @@
 
 #define SetNextTask()	currentScedule++
 
-static Tasks * currentScedule = SafeMode;
+static Tasks * currentScheduleStart;
+static Tasks * currentScedule;
 
 unsigned int totalLoopTime = 0;
 unsigned int SlowTime = 0;
@@ -41,6 +42,7 @@ void sendTelemetry(void){
 
 void setSchedule(Tasks * newSchedule){
 	currentScedule = newSchedule;
+	currentScheduleStart = newSchedule;
 }
 
 void run(void){
@@ -54,6 +56,7 @@ void run(void){
 
 	LazyTimer oneSecondTimer, telemetry_timer;
 
+	setSchedule(&SafeMode[0]);
 
 	initTimer(&oneSecondTimer);
 	initTimer(&telemetry_timer);
@@ -129,6 +132,7 @@ void run(void){
 			break;
 		case SLEEP:
 		default:
+			setSchedule(currentScheduleStart);
 			RunStateMachine();
 
 			if(nextLoopStartTime < X32_us_clock){
@@ -146,7 +150,7 @@ void run(void){
 		if(runTimer(&oneSecondTimer, 1000)) {
 			printlogsendstatus();
 			led_toggle(LED_1S_RATE);
-			debug_printf("Communication established!");
+			debug_printf("0x%x, 0x%x, 0x%x", *currentScedule, currentScheduleStart, &SafeMode[0]);
 			ResetTimer(&oneSecondTimer);
 		}
 	}
@@ -154,6 +158,8 @@ void run(void){
 
 void startProgram(void){
 	/*run all filters until we are up to date*/
+	RunFilters();
+
 	run();
 }
 
