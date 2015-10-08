@@ -6,6 +6,16 @@
 #include "filter.h"
 #include "calibration.h"
 
+//static allocation of memmory for malloc calls
+char malloc_memory[1024];
+int malloc_memory_size = 1024;
+
+
+
+/**
+ * main: the main control loop calls all the sub modules
+ *
+ */
 int main() {
 	calibration_init();
 	filter_init();

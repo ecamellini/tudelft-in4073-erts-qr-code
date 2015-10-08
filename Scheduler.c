@@ -4,6 +4,7 @@
 #include "main.h"
 #include "LazyTimer/LazyTimer.h"
 
+#include "debug.h"
 #include "filter.h"
 #include "statemachine.h"
 #include "calibration.h"
@@ -15,13 +16,15 @@
 
 static Tasks * currentScedule = SafeMode;
 
+unsigned int totalLoopTime = 0;
+unsigned int SlowTime = 0;
 
 void sendTelemetry(void){
 	telemetryData telMsg;
 
 	if(uart_outbuffer_space() > 30){
 		telMsg.avgLoopTime = totalLoopTime >> 6;
-		telMsg.maxLoopTime = maxLoopTime;
+		telMsg.maxLoopTime = SlowTime;
 		telMsg.currActualRoll = getCurrRoll();
 		telMsg.currActualPich = getCurrPitch();
 		telMsg.currActualYaw = getCurrYaw();
@@ -41,10 +44,16 @@ void setSchedule(Tasks * newSchedule){
 }
 
 void run(void){
-	unsigned int thisLoopStartTime = 0;
-	unsigned int nextLoopStartTime = 0;
-	unsigned int maxAllowedLoopDuration = 10000;
+	int thisLoopStartTime = 0;
+	int nextLoopStartTime = 0;
+	int maxAllowedLoopDuration = 10000;
+
+	unsigned int newLoopTime;
+	unsigned int loopTime[64] = {0};
+	unsigned char loopIndex = 0;
+
 	LazyTimer oneSecondTimer, telemetry_timer;
+
 
 	initTimer(&oneSecondTimer);
 	initTimer(&telemetry_timer);
@@ -105,10 +114,16 @@ void run(void){
 			break;
 		case FINISHED:
 			if(nextLoopStartTime < X32_us_clock){
-				/*we where too slow, make adjustments to loop time if nessesary*/
+				/*we where too slow, make adjustments to loop time*/
+				SlowTime = X32_us_clock - nextLoopStartTime ;
 			}
 
 			/*do timing calculations*/
+			newLoopTime = (thisLoopStartTime - X32_us_clock);
+			totalLoopTime += newLoopTime;
+			totalLoopTime -= loopTime[loopIndex];
+			loopTime[loopIndex] = newLoopTime;
+
 
 			SetNextTask();
 			break;
@@ -131,6 +146,7 @@ void run(void){
 		if(runTimer(&oneSecondTimer, 1000)) {
 			printlogsendstatus();
 			led_toggle(LED_1S_RATE);
+			debug_printf("Communication established!");
 			ResetTimer(&oneSecondTimer);
 		}
 	}
