@@ -102,6 +102,9 @@ LoggerStatus SensorLoggerSendLog(void){
 		logStatus = SENDING;
 		debug_printf("Start sending log");
 	}
+	else{
+		debug_printf("-");
+	}
 
 	if((LogPtr < &Log[LOG_SIZE]) && (logStatus == SENDING)){
 		if(uart_outbuffer_space() > BUFFERSIZE/2)

@@ -150,7 +150,6 @@ void run(void){
 		if(runTimer(&oneSecondTimer, 1000)) {
 			printlogsendstatus();
 			led_toggle(LED_1S_RATE);
-			debug_printf("0x%x, 0x%x, 0x%x", *currentScedule, currentScheduleStart, &SafeMode[0]);
 			ResetTimer(&oneSecondTimer);
 		}
 	}
