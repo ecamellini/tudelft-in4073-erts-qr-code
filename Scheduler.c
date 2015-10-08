@@ -15,6 +15,27 @@
 
 static Tasks * currentScedule = SafeMode;
 
+
+void sendTelemetry(void){
+	telemetryData telMsg;
+
+	if(uart_outbuffer_space() > 30){
+		telMsg.avgLoopTime = totalLoopTime >> 6;
+		telMsg.maxLoopTime = maxLoopTime;
+		telMsg.currActualRoll = getCurrRoll();
+		telMsg.currActualPich = getCurrPitch();
+		telMsg.currActualYaw = getCurrYaw();
+		telMsg.engine1 = getEngine1();
+		telMsg.engine2 = getEngine2();
+		telMsg.engine3 = getEngine3();
+		telMsg.engine4 = getEngine4();
+		telMsg.MainState = getMainState();
+
+		protocol_send_new_message(TYPE_TELEMTERY, sizeof(telemetryData),&telMsg);
+	}
+}
+
+
 void setSchedule(Tasks * newSchedule){
 	currentScedule = newSchedule;
 }
@@ -23,9 +44,10 @@ void run(void){
 	unsigned int thisLoopStartTime = 0;
 	unsigned int nextLoopStartTime = 0;
 	unsigned int maxAllowedLoopDuration = 10000;
-	LazyTimer oneSecondTimer;
+	LazyTimer oneSecondTimer, telemetry_timer;
 
 	initTimer(&oneSecondTimer);
+	initTimer(&telemetry_timer);
 
 	while(1){
 		switch(*currentScedule){
@@ -67,8 +89,8 @@ void run(void){
 		case SEND_LOG:
 			if(SensorLoggerSendLog() != SENDING){
 				setState(SAFE_MODE);
-				SetNextTask();
 			}
+			SetNextTask();
 			break;
 		case CALIBRATION:
 			RunCalibration();
@@ -78,8 +100,8 @@ void run(void){
 		case PANIC_:
 			if(RunPanic()){
 				setState(SAFE_MODE);
-				SetNextTask();
 			}
+			SetNextTask();
 			break;
 		case FINISHED:
 			if(nextLoopStartTime < X32_us_clock){
@@ -88,17 +110,20 @@ void run(void){
 
 			/*do timing calculations*/
 
-			/*check if we need to send telemetry*/
-
 			SetNextTask();
 			break;
 		case SLEEP:
 		default:
 			RunStateMachine();
+
 			if(nextLoopStartTime < X32_us_clock){
 				SetNextTask();
 			}
 			break;
+		}
+
+		if(runTimer(&telemetry_timer,250)){
+			sendTelemetry();
 		}
 
 		/* The code below will always be executed after every task and

@@ -68,7 +68,9 @@ bool SensorLoggerRun(void){
 }
 
 void RunSensorLogger(void){
-	while(SensorLoggerRun());
+	if(logStatus == LOGGING){
+		while(SensorLoggerRun());
+	}
 }
 
 void printlogsendstatus(void){
