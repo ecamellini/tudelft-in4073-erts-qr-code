@@ -37,7 +37,6 @@ typedef struct telemetryData{
  *
  */
 int main() {
-	LazyTimer com_timeout_timer, performance_timer, telemetry_timer, led_timer;
 	telemetryData telMsg;
 
 	int i = 0;
@@ -51,18 +50,10 @@ int main() {
 	unsigned short minLoopTime = 0x7FFF; /*dont want to take the risk the processor does not understand unsigned values*/
 	bool sendTelemetry = false;
 
-	initTimer(&performance_timer);
-	initTimer(&com_timeout_timer);
-	initTimer(&telemetry_timer);
-	initTimer(&led_timer);
-
 	calibration_init();
 	filter_init();
 	uart_init();
 	Engines_init();
-
-	j = 1;
-	initStatemachine();
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);
@@ -70,41 +61,6 @@ int main() {
 	debug_printf("Communication established!");
 
 	while(1){
-		ResetTimer(&performance_timer);
-		runTimer_us(&performance_timer,1000000);
-
-		if(protocol_parse_message()){
-			ResetTimer(&com_timeout_timer);
-			led_toggle(LED_PC_COMM);
-		}
-		else{
-			if(runTimer(&com_timeout_timer, 500)) {
-				led_off(LED_PC_COMM);
-				PANIC();
-			}
-		}
-
-		if(runTimer(&led_timer, 1000)) {
-			led_toggle(LED_1S_RATE);
-			ResetTimer(&led_timer);
-		}
-
-		// run all filters 5 times or until no new samples are available
-		filter1Cntr = 0;
-		while((runButterworth_2_10(0)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(2)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(3)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(4)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(5)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(6)) && (filter1Cntr++ < 4));
-
-		RunStateMachine();
-
-    	if(SensorLoggerStatus() == LOGGING){
-    		while((SensorLoggerRun()) && (j++ < 4)); /*log 5 most recent values or up to date*/
-    		j = 0;
-    	}
-
 		/*gather data to send via telemetry at 5 Hz*/
 		if(runTimer(&telemetry_timer,250)){
 			telMsg.avgLoopTime = totalLoopTime >> 6;

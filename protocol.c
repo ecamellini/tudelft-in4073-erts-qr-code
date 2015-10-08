@@ -6,8 +6,25 @@
 #include "pidcontroller.h"
 #include "EngineControl/EngineControl.h"
 #include "Logger/SensorLogger.h"
+#include "LazyTimer/LazyTimer.h"
 #include <stdlib.h>
 #include <stdio.h>
+
+
+void RunProtocol(void){
+	static LazyTimer com_timeout_timer;
+
+	if(protocol_parse_message()){
+		ResetTimer(&com_timeout_timer);
+		led_toggle(LED_PC_COMM);
+	}
+	else{
+		if(runTimer(&com_timeout_timer, 500)) {
+			led_off(LED_PC_COMM);
+			PANIC();
+		}
+	}
+}
 
 /**
  * Check the fifo buffer if it contains a valid message. Bytes before the start byte are discarded.

@@ -10,20 +10,16 @@
 #include "pidcontroller.h"
 #include "calibration.h"
 #include "main.h"
+#include "Scheduler.h"
 
 /**
  * Init global variables
  */
 static ProgramState MainState = SAFE_MODE;
 ProgramState nextState = 0;
-LazyTimer StateMachineTimer, debug_timer;
 
 ProgramState getMainState(void){
 	return MainState;
-}
-
-void initStatemachine(void){
-	initTimer(&debug_timer);
 }
 
 /*__Author: Eric Camellini__
@@ -32,70 +28,6 @@ void end_program(){
 	debug_printf("QR program terminated.");
 	led_all_off();
 	exit(0);
-}
-
-void RunStateMachine(void) {
-
-	//check if state changes before running state machine
-	changeState();
-
-	if(runTimer(&debug_timer, 1000)){
-		ResetTimer(&debug_timer);
-		//debug_printf("Mainstate = %d, Nextstate = %d", MainState, nextState);
-		printlogsendstatus();
-	}
-
-	switch(MainState){
-		case SAFE_MODE:
-			/*no specific tasks need to be done.*/
-			SetEngineValues (0,0,0,0);
-			break;
-
-		case PANIC_MODE:
-			SetEngineValues(0,0,0,0);
-			if(EnginesOff()){
-				if(runTimer(&StateMachineTimer, 2000)){
-					setState(SAFE_MODE);
-					Engines_init();
-				}
-			}
-			break;
-
-		case MANUAL_MODE:
-			// instructions are set from the protocol module
-			// update engine values
-			RunManualControl();
-			break;
-
-		case CALIBRATION_MODE:
-			calibrate();
-			debug_printf("Calibration performed.\n");
-			print_offsets();
-			setState(SAFE_MODE);
-			break;
-
-		case YAW_CONTROL_MODE:
-			//call yaw controller
-			pid_yaw_control();
-			break;
-
-		case FULL_CONTROL_MODE:
-			break;
-
-		case SEND_LOG_MODE:
-			if(SensorLoggerSendLog() != SENDING){
-				setState(SAFE_MODE);
-			}
-			break;
-
-		case EXIT_MODE:
-			end_program();
-			break;
-
-		default:
-			setState(PANIC_MODE);
-			break;
-	}
 }
 
 void PANIC(void){
@@ -110,7 +42,7 @@ void setState(uint8_t state) {
 	nextState = state;
 }
 
-void changeState() {
+void RunStateMachine(void){
 	ProgramState currentState = MainState;
 
 	//save compute power if state does not have to be changed
@@ -124,6 +56,7 @@ void changeState() {
 			if(EnginesOff()) {
 				MainState = SAFE_MODE;
 				debug_printf("Entering SAFE_MODE");
+				setSchedule(SafeMode);
 			}
 			else if(MainState != PANIC_MODE) {
 				setState(PANIC_MODE);
@@ -137,7 +70,7 @@ void changeState() {
 				debug_printf("Entering PANIC_MODE");
 				/*start panic*/
 				EnginePANIC();
-				ResetTimer(&StateMachineTimer);
+				setSchedule(PanicMode);
 			}
 			break;
 
@@ -145,8 +78,9 @@ void changeState() {
 			if(controlsZero()) {
 				debug_printf("Entering MANUAL_MODE");
 				MainState = MANUAL_MODE;
+				setSchedule(ManualMode);
 			} else {
-				debug_printf("MANUAL_MODE controls error");
+				debug_printf("MANUAL_MODE - Controls not zero!");
 			}
 			break;
 
@@ -154,15 +88,17 @@ void changeState() {
 			if(MainState == SAFE_MODE) {
 				debug_printf("Entering CALIBRATION_MODE");
 				MainState = CALIBRATION_MODE;
+				setSchedule(CalibrationMode);
 			}
 			break;
 
 		case YAW_CONTROL_MODE:
 			if((MainState == SAFE_MODE) && (is_calibrated())) {
 				debug_printf("Entering YAW_CONTROL_MODE");
+				setSchedule(YawControlMode);
 				MainState = YAW_CONTROL_MODE;
 			} else {
-				debug_printf("YAW_CONTROL_MODE error");
+				debug_printf("Error! Sensors not calibrated!");
 			}
 			break;
 
@@ -176,6 +112,7 @@ void changeState() {
 				if(SensorLoggerStatus() == READY_TO_SEND){
 					debug_printf("Entering SEND_LOG_MODE");
 					MainState = SEND_LOG_MODE;
+					setSchedule(SendLogMode);
 				}
 			}
 			break;
@@ -183,6 +120,7 @@ void changeState() {
 		case EXIT_MODE:
 			if(MainState == SAFE_MODE){
 				MainState = EXIT_MODE;
+				end_program();
 			}
 			break;
 

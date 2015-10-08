@@ -19,7 +19,7 @@ void calibration_init(void){
 Takes the most recent filtered sensor values and puts them in the sensor_offsets
 array that contains the offsets to take into account the calibration when using
 sensor values. */
-void calibrate(void){
+void RunCalibration(void){
     int i,j;
     int sumOfOutputs;
     int oldCalibrationVal; /*nessesary for possible recalibration*/

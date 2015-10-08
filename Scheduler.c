@@ -1,38 +1,28 @@
+#define SCHEDULER_GLOBAL_DEFENITIONS
+#include "Scheduler.h"
 #include "x32.h"
 #include "main.h"
 #include "LazyTimer/LazyTimer.h"
 
 #include "filter.h"
 #include "statemachine.h"
+#include "calibration.h"
+#include "protocol.h"
 #include "EngineControl/EngineControl.h"
 #include "Logger/SensorLogger.h"
 
-
-#define MAX_LOOP_DURATION 10000 /*in micro seconds*/
 #define SetNextTask()	currentScedule++
 
-typedef enum {	START,					// Starts all timers for monitoring of the current schedule
-				FILTERING,				// Calculates ALL filters until there are no new values available
-				SENSOR_LOGGER,			// Logs all values until no more are available
-				SEND_LOG,           	// Send all data in the sensor logger
-				UPDATE_STATEMACHINE,	// Check for a state change in the system
-				YAW_CONTROL,        	// Run yaw control loop
-				PITCH_CONTROL,      	// Run pitch control loop
-				ROLL_CONTROLL,      	// Run Roll control loop
-				ENGINE_CONTROL,     	// Calculate actual engine values
-				PROTOCOL,           	// Check for incoming messages (sending is asynchronous)
-				FINISHED,           	// Finish current schedule, Do time analysis, change schedule/deadline if necessary
-				SLEEP                	// Do nothing and wait until next loop
-} Tasks;
+static Tasks * currentScedule = SafeMode;
 
-Tasks YawControlMode[] = {START, YAW_CONTROL, ENGINE_CONTROL, FILTERING, PROTOCOL, UPDATE_STATEMACHINE, SENSOR_LOGGER, IDLE};
-Tasks SendLogMode[] = {SENSOR_LOGGER, UPDATE_STATEMACHINE, IDLE};
-Tasks SafeMode[] = {FILTERING, PROTOCOL, UPDATE_STATEMACHINE, SENSOR_LOGGER, IDLE};
+void setSchedule(Tasks * newSchedule){
+	currentScedule = newSchedule;
+}
 
 void run(void){
 	unsigned int thisLoopStartTime = 0;
 	unsigned int nextLoopStartTime = 0;
-	Tasks * currentScedule = SafeMode;
+	unsigned int maxAllowedLoopDuration = 10000;
 	LazyTimer oneSecondTimer;
 
 	initTimer(&oneSecondTimer);
@@ -42,16 +32,12 @@ void run(void){
 		case START:
 			/*set timers for this loop*/
 			thisLoopStartTime = X32_us_clock;
-			nextLoopStartTime = X32_us_clock + MAX_LOOP_DURATION;
+			nextLoopStartTime = X32_us_clock + maxAllowedLoopDuration;
 
 			SetNextTask();
 			break;
 		case FILTERING:
 			RunFilters();
-			SetNextTask();
-			break;
-		case UPDATE_STATEMACHINE:
-			RunStateMachine();
 			SetNextTask();
 			break;
 		case YAW_CONTROL:
@@ -62,7 +48,7 @@ void run(void){
 
 			SetNextTask();
 			break;
-		case ROLL_CONTROLL:
+		case ROLL_CONTROL:
 
 			SetNextTask();
 			break;
@@ -71,7 +57,7 @@ void run(void){
 			SetNextTask();
 			break;
 		case PROTOCOL:
-
+			RunProtocol();
 			SetNextTask();
 			break;
 		case SENSOR_LOGGER:
@@ -80,6 +66,18 @@ void run(void){
 			break;
 		case SEND_LOG:
 			if(SensorLoggerSendLog() != SENDING){
+				setState(SAFE_MODE);
+				SetNextTask();
+			}
+			break;
+		case CALIBRATION:
+			RunCalibration();
+			setState(SAFE_MODE);
+			SetNextTask();
+			break;
+		case PANIC_:
+			if(RunPanic()){
+				setState(SAFE_MODE);
 				SetNextTask();
 			}
 			break;
@@ -90,10 +88,13 @@ void run(void){
 
 			/*do timing calculations*/
 
+			/*check if we need to send telemetry*/
+
 			SetNextTask();
 			break;
 		case SLEEP:
 		default:
+			RunStateMachine();
 			if(nextLoopStartTime < X32_us_clock){
 				SetNextTask();
 			}
