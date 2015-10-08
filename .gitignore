@@ -1,5 +1,6 @@
 /*.d
 /*.o
+/**.asv
 .settings/org.eclipse.ltk.core.refactoring.prefs
 /EngineControl/EngineControl.d
 /EngineControl/EngineControl.o

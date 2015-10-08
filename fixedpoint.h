@@ -30,7 +30,8 @@
 	 * Also following versions are implemented
 	 * 	- constant parameter (*_fc)
 	 * 	- using standard ints (*_fi)
-	 * 	- special for signed values (*_fs)
+	 * 	- especial for signed values (*_fs)
+	 * 	- more precise implementation (e.g. for small nr) (*_fp)
 	 */
 	#define fp_mul_f(R,A,B)		(R)->n = ((A)->n >> ((A)->p/2)) * ((B)->n >> ((A)->p/2))
 	#define fp_div_f(R,A,B)		(R)->n = (((A)->n) / (B)->n) << (A)->p
@@ -39,11 +40,12 @@
 
 	#define fp_div_fc(R,A,C)	(R)->n = (((A)->n) / C)
 
-	//todo make names consistent with usage, e.g. functions which work on ints shout end with _fi
 	#define fp_mul_fsi(A,B,P) 	(ASR((int)A,P/2) * ASR((int)B,P/2))
 	#define fp_mul_fsi2(A,B,P) 	 ASR( ((int)A*(int)B), P)
 	#define fp_mul_fi(A,B,P)	(A >> P/2) * (B >> P/2)
 	#define fp_div_fi(A,B,P)	((A) / (B)) << P
+
+	#define fp_div_fip(A,B,P)	(((A) << P/2) / (B)) << (P/2);
 
 	typedef struct fixed_point {
 		int n; //number

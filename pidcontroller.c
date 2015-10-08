@@ -85,15 +85,15 @@ void pid_full_control() {
  */
 static void _pid_yaw_controller() {
 	static FixedPoint prev_error;
-	FixedPoint error = {0}, derror = {0}, new_yaw = {0}, div = {0}, dt = {0};
+	FixedPoint error = {0}, derror = {0}, new_yaw = {0,PID_PREC}, div = {0,PID_PREC}, dt = {0};
 	char buf[15];
 
 	error = fp((yaw - FILTER_VAL(SENS_GYRO_YAW)), PID_PREC);
 	dt = fp((X32_ms_clock - pid_yaw_lasttime), PID_PREC);
-	fp_div_fc(&dt, &dt, 1000);
+	dt.n = fp_div_fip(dt.n, 1000, PID_PREC);
 
 	// PD controller: ret = Py*error + (error - prev_error)/dt
-	fp_plus_f(
+	/*fp_plus_f(
 		&new_yaw,
 		fp_mul(&new_yaw, &Py, &error),
 		fp_div(
@@ -101,13 +101,13 @@ static void _pid_yaw_controller() {
 			fp_min(&div, &error, &prev_error),
 			&dt
 		)
-	);
+	);*/
 
 	//simple P controller: ret = Py*error
-	//fp_mul(&new_yaw, &Py, &error);
+	//fp_mul_f(&new_yaw, &Py, &error);
 
-	//PD controller without FixedPoint vars, new_yaw = Py*error + (error - prev_error)/dt
-	//new_yaw.n = fp_mul_fi(Py.n, error.n, PID_PREC) + fp_div_fi(error.n - prev_error.n, dt.n, PID_PREC);
+	//PD controller without FixedPoint vars, new_yaw = Py*error //+ (error - prev_error)/dt
+	new_yaw.n = fp_mul_fi(Py.n, error.n, PID_PREC); //+ fp_div_fip(error.n - prev_error.n, dt.n, PID_PREC);
 
 	prev_error = error;
 
@@ -124,6 +124,7 @@ static void _pid_yaw_controller() {
 static void _pid_pitch_controller() {
 	/*
 	 * init variables, they contain the int part of a fixed point number with precision PID_DEFAULT_PRECISION
+	 *  pitch: the pitch attitude setpoint
 	 * 	pitch_r: pitch angular rate,
 	 * 	p_pias: pitch error,
 	 * 	phi: integration of pitch_r to predict acceleration value (sphi)
@@ -137,10 +138,10 @@ static void _pid_pitch_controller() {
 	//kalman filter prediction, phi
 	phi = phi + fp_mul_fsi(pitch_r, P2PHI, PID_PREC);
 	//corrections based on constants C1 and C2
-	phi = phi - (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH) - p_bias, PID_PREC)) / C1pr;
-	p_bias = p_bias + (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH) - p_bias, PID_PREC)) / C2pr;
+	phi = phi - (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH), PID_PREC)) / C1pr;
+	p_bias = p_bias + (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH), PID_PREC)) / C2pr;
 	// Use p, phi in cascaded P controller
-	new_pitch = fp_mul_fsi(P1pr.n, (pitch_r - phi), PID_PREC) - fp_mul_fsi(P2pr.n, pitch_r, PID_PREC);
+	new_pitch = fp_mul_fsi(P1pr.n, (pitch - phi), PID_PREC) - fp_mul_fsi(P2pr.n, pitch_r, PID_PREC);
 
 	cpitch = fp_int_i(new_pitch, PID_PREC);
 }
