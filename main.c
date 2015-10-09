@@ -8,7 +8,6 @@
 #include "Logger/SensorLogger.h"
 #include "uart.h"
 #include "protocol.h"
-#include "timer.h"
 #include "debug.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -93,11 +92,11 @@ int main() {
 		// run all filters 5 times or until no new samples are available
 		filter1Cntr = 0;
 		while((runButterworth_2_10(0)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
+		while((runButterworth_2_10(1)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
 		while((runButterworth_2_10(2)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
 		while((runButterworth_2_10(3)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
 		while((runButterworth_2_10(4)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(5)) && (filter1Cntr++ < 4)); filter1Cntr = 0;
-		while((runButterworth_2_10(6)) && (filter1Cntr++ < 4));
+		while((runButterworth_2_10(5)) && (filter1Cntr++ < 4));
 
 		RunStateMachine();
 

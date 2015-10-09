@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "statemachine.h"
 #include "EngineControl/EngineControl.h"
 #include "engines.h"
@@ -9,6 +10,7 @@
 #include "pidcontroller.h"
 #include "calibration.h"
 #include "pidtester.h"
+#include "main.h"
 
 /**
  * Init global variables
@@ -24,6 +26,14 @@ ProgramState getMainState(void){
 void initStatemachine(void){
 	initTimer(&debug_timer);
 	initTimer(&control_timer);
+}
+
+/*__Author: Eric Camellini__
+Function to exit the program and returning to the fpga boot_loader. */
+void end_program(){
+	debug_printf("QR program terminated.");
+	led_all_off();
+	exit(0);
 }
 
 void RunStateMachine(void) {
@@ -99,6 +109,10 @@ void RunStateMachine(void) {
 			if(SensorLoggerSendLog() != SENDING){
 				setState(SAFE_MODE);
 			}
+			break;
+
+		case EXIT_MODE:
+			end_program();
 			break;
 
 		default:
@@ -189,6 +203,12 @@ void changeState() {
 					debug_printf("Entering SEND_LOG_MODE");
 					MainState = SEND_LOG_MODE;
 				}
+			}
+			break;
+
+		case EXIT_MODE:
+			if(MainState == SAFE_MODE){
+				MainState = EXIT_MODE;
 			}
 			break;
 

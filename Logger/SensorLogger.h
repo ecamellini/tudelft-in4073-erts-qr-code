@@ -6,7 +6,7 @@
 
 typedef struct Log500Hz{
 	unsigned int time;
-	short sensor[6];
+	int sensor[6];
 } Log500Hz;
 
 typedef enum {LOGGING = 0, READY_TO_SEND = 1, SENDING = 2, IDLE = 3} LoggerStatus;

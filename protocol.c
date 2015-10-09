@@ -305,14 +305,6 @@ void protocol_send_new_message(byte message_type, int plength, void *payload) {
 
 	//send the checksum
 	uart_send_byte(checksum);
-
-	/*if(message_type == 9) {
-		debug_printf("00: %02x", message_type);
-		for(i = 0; i < plength; i++) {
-			debug_printf("%2d: %02x", i, payl_ptr[i]);
-		}
-		debug_printf(" c: %02x", checksum);
-	}*/
 }
 
 void protocol_ack(char type) {
