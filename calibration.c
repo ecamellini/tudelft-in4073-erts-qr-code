@@ -21,10 +21,11 @@ array that contains the offsets to take into account the calibration when using
 sensor values. */
 void calibrate(void){
     int i,j;
-    int sumOfOutputs;
+    int sumOfOutputs = 0;
     int oldCalibrationVal; /*nessesary for possible recalibration*/
 
     for(i = 0; i < 6; i++){
+    	sumOfOutputs = 0;
     	oldCalibrationVal = sensor_offsets[i];
     	for(j = 0; j < 100; j++){
     		sumOfOutputs += filterOutput[i][j] + oldCalibrationVal;
