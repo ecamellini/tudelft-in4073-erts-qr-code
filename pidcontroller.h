@@ -9,8 +9,10 @@
 	//todo make P2PHI FixedPoint
 	#define P2PHI					(1/500) * 5
 
-	#if TEST_MODE == 1
+	#if TEST_MODE == TEST_DATA
 		#define FILTER_VAL(X)		test_filter_data[X][test_read_index]
+	#else if TEST_MODE ==  SENSOR_DATA
+		#define FILTER_VAL(X)		sensors[X][SensorWriteIndex] - sensor_offsets[X]
 	#else
 		#define FILTER_VAL(X)		filterOutput[X][filterReadIndex[X]]
 	#endif
