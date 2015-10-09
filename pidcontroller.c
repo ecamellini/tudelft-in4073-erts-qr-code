@@ -88,7 +88,7 @@ static void _pid_yaw_controller() {
 	FixedPoint error = {0}, derror = {0}, new_yaw = {0,PID_PREC}, div = {0,PID_PREC}, dt = {0};
 	char buf[15];
 
-	error = fp((yaw - FILTER_VAL(SENS_GYRO_YAW)), PID_PREC);
+	error = fp((yaw + FILTER_VAL(SENS_GYRO_YAW)), PID_PREC);
 	dt = fp((X32_ms_clock - pid_yaw_lasttime), PID_PREC);
 	dt.n = fp_div_fip(dt.n, 1000, PID_PREC);
 
