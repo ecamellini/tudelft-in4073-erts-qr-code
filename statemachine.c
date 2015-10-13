@@ -5,6 +5,7 @@
 #include "debug.h"
 #include "LazyTimer/LazyTimer.h"
 #include "Logger/SensorLogger.h"
+#include "Logger/status_logger.h"
 #include "protocol.h"
 #include "filter.h"
 #include "pidcontroller.h"
@@ -17,6 +18,9 @@
 static ProgramState MainState = SAFE_MODE;
 ProgramState nextState = 0;
 LazyTimer StateMachineTimer, debug_timer;
+
+LoggerStatus s1;
+LoggerStatus s2;
 
 ProgramState getMainState(void){
 	return MainState;
@@ -42,7 +46,8 @@ void RunStateMachine(void) {
 	if(runTimer(&debug_timer, 1000)){
 		ResetTimer(&debug_timer);
 		//debug_printf("Mainstate = %d, Nextstate = %d", MainState, nextState);
-		printlogsendstatus();
+	  printlogsendstatus();
+		print_status_log_send_progress();
 	}
 
 	switch(MainState){
@@ -83,10 +88,10 @@ void RunStateMachine(void) {
 			break;
 
 		case SEND_LOG_MODE:
-			if(SensorLoggerSendLog() != SENDING){
-				if(status_logger_send_log() != SENDING){
+			s1 = SensorLoggerSendLog();
+			s2 = status_logger_send_log();
+			if( s1 != SENDING &&  s2 != SENDING){
 					setState(SAFE_MODE);
-				}
 			}
 			break;
 

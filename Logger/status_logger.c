@@ -5,7 +5,7 @@
 #include "../engines.h"
 #include "SensorLogger.h"
 #include "../protocol.h"
-
+#include "../statemachine.h"
 LogStatus log[LOG_STATUS_SIZE];
 int log_index = 0;
 LoggerStatus l_state = IDLE;
@@ -21,8 +21,9 @@ LoggerStatus status_logger_state(){
 
 void log_status_line(){
   if(log_index < LOG_STATUS_SIZE){
-    log[log_index].timestamp = X32_us_clock;
-    log[log_index].in_lift = pc_lift;
+    log[log_index].timestamp = (int) X32_us_clock;
+    log[log_index].mode = (int8_t) getMainState();
+    log[log_index].in_lift = (uint16_t) pc_lift;
     log[log_index].in_roll = pc_roll;
     log[log_index].in_pitch = pc_pitch;
     log[log_index].in_yaw = pc_yaw;
@@ -32,7 +33,7 @@ void log_status_line(){
     log[log_index].ae4 = getEngine4();
     log_index++;
   }else{
-    debug_printf("Done status logging");
+    debug_printf("Done status logging.");
     l_state = READY_TO_SEND;
     log_index = 0;
   }
@@ -54,7 +55,7 @@ void status_logger_start(){
 
 void print_status_log_send_progress(){
 	if(l_state == SENDING)
-		debug_printf("Sending status log, %d lines to go...",LOG_STATUS_SIZE - log_index);
+		debug_printf("Status log, %d lines to go...", LOG_STATUS_SIZE - log_index);
 }
 
 LoggerStatus status_logger_send_log(){

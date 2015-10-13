@@ -108,12 +108,12 @@ int main() {
     }
 
 		//FREQUENCY TO SET
-		if(runTimer(&log_timer,10)){
+		//if(runTimer(&log_timer,10)){
 			if(status_logger_state() == LOGGING){
 				log_status_line();
-				ResetTimer(&log_timer);
+				//ResetTimer(&log_timer);
 			}
-		}
+		//}
 
 		/*gather data to send via telemetry at 5 Hz*/
 		if(runTimer(&telemetry_timer,250)){
