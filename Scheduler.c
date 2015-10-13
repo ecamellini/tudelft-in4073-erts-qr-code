@@ -4,6 +4,7 @@
 #include "main.h"
 #include "LazyTimer/LazyTimer.h"
 
+#include "pidcontroller.h"
 #include "debug.h"
 #include "filter.h"
 #include "statemachine.h"
@@ -11,20 +12,44 @@
 #include "protocol.h"
 #include "EngineControl/EngineControl.h"
 #include "Logger/SensorLogger.h"
+#include "engines.h"
+
+
+typedef struct functionTime{
+	unsigned int nrOfExecutions;
+	unsigned int executionTime;
+	unsigned int totalExecutionTime;
+}functionTime;
+
+functionTime taskStatistics[30] = {0};
+LazyTimer oneSecondTimer, tenSecondTimer, telemetry_timer;
+
+static int s_time = 0;
+
+#define START_MEASURE s_time = X32_us_clock
+#define STOP_MEASURE 	taskStatistics[*currentScedule].executionTime = X32_us_clock - s_time;\
+						taskStatistics[*currentScedule].totalExecutionTime += taskStatistics[*currentScedule].executionTime;\
+						taskStatistics[*currentScedule].nrOfExecutions++;\
 
 #define SetNextTask()	currentScedule++
+
+unsigned int thisLoopStartTime = 0;
+unsigned int ttp = 0;
+unsigned int ttg = 0;
+
 
 static Tasks * currentScheduleStart;
 static Tasks * currentScedule;
 
-unsigned int totalLoopTime = 0;
+unsigned int avgLoopTime = 0;
 unsigned int SlowTime = 0;
+int jaaaa = 0;
 
 void sendTelemetry(void){
 	telemetryData telMsg;
 
 	if(uart_outbuffer_space() > 30){
-		telMsg.avgLoopTime = totalLoopTime >> 6;
+		telMsg.avgLoopTime = taskStatistics[FILTERING].executionTime;
 		telMsg.maxLoopTime = SlowTime;
 		telMsg.currActualRoll = getCurrRoll();
 		telMsg.currActualPich = getCurrPitch();
@@ -39,6 +64,32 @@ void sendTelemetry(void){
 	}
 }
 
+void debugging_stuff(void){
+
+	if(runTimer(&telemetry_timer,250)){
+		ResetTimer(&telemetry_timer);
+		sendTelemetry();
+	}
+
+	/* The code below will always be executed after every task and
+	 * has therefore super high priority */
+	if(runTimer(&oneSecondTimer, 1000)) {
+		printlogsendstatus();
+		led_toggle(LED_1S_RATE);
+		ResetTimer(&oneSecondTimer);
+	}
+
+	if(runTimer(&tenSecondTimer, 10000)){
+		ResetTimer(&tenSecondTimer);
+		debug_printf("filter: %d x %d", taskStatistics[FILTERING].nrOfExecutions, taskStatistics[FILTERING].totalExecutionTime/taskStatistics[FILTERING].nrOfExecutions);
+		debug_printf("protocol: %d x %d", taskStatistics[PROTOCOL].nrOfExecutions, taskStatistics[PROTOCOL].totalExecutionTime/taskStatistics[PROTOCOL].nrOfExecutions);
+		debug_printf("sleep: %d x %d", taskStatistics[SLEEP].nrOfExecutions, taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
+		debug_printf("sleep: %d x %d", taskStatistics[YAW_CONTROL].nrOfExecutions, taskStatistics[YAW_CONTROL].totalExecutionTime/taskStatistics[YAW_CONTROL].nrOfExecutions);
+		printEngineValues();
+		debug_printf(" ");
+	}
+}
+
 
 void setSchedule(Tasks * newSchedule){
 	currentScedule = newSchedule;
@@ -46,20 +97,16 @@ void setSchedule(Tasks * newSchedule){
 }
 
 void run(void){
-	int thisLoopStartTime = 0;
 	int nextLoopStartTime = 0;
-	int maxAllowedLoopDuration = 10000;
+	int maxAllowedLoopDuration = 2000;
 
-	unsigned int newLoopTime;
-	unsigned int loopTime[64] = {0};
-	unsigned char loopIndex = 0;
-
-	LazyTimer oneSecondTimer, telemetry_timer;
+	int i = 0;
 
 	setSchedule(&SafeMode[0]);
 
 	initTimer(&oneSecondTimer);
 	initTimer(&telemetry_timer);
+	initTimer(&tenSecondTimer);
 
 	while(1){
 		switch(*currentScedule){
@@ -71,11 +118,16 @@ void run(void){
 			SetNextTask();
 			break;
 		case FILTERING:
+			START_MEASURE;
 			RunFilters();
+			STOP_MEASURE;
+
 			SetNextTask();
 			break;
 		case YAW_CONTROL:
-
+			START_MEASURE;
+			pid_yaw_control();
+			STOP_MEASURE;
 			SetNextTask();
 			break;
 		case PITCH_CONTROL:
@@ -91,7 +143,10 @@ void run(void){
 			SetNextTask();
 			break;
 		case PROTOCOL:
+			START_MEASURE;
 			RunProtocol();
+			STOP_MEASURE;
+
 			SetNextTask();
 			break;
 		case SENSOR_LOGGER:
@@ -117,42 +172,28 @@ void run(void){
 			break;
 		case FINISHED:
 			if(nextLoopStartTime < X32_us_clock){
-				/*we where too slow, make adjustments to loop time*/
-				SlowTime = X32_us_clock - nextLoopStartTime ;
+				//debug_printf("%d, %d, %d, %d", taskStatistics[FILTERING].executionTime, taskStatistics[PROTOCOL].executionTime, taskStatistics[SLEEP].executionTime, X32_us_clock);
+				SlowTime++;
 			}
 
 			/*do timing calculations*/
-			newLoopTime = (thisLoopStartTime - X32_us_clock);
-			totalLoopTime += newLoopTime;
-			totalLoopTime -= loopTime[loopIndex];
-			loopTime[loopIndex] = newLoopTime;
-
 
 			SetNextTask();
+			START_MEASURE;/*Start timing the amount of time spent in sleep mode, hacky but intentional*/
 			break;
 		case SLEEP:
 		default:
-			setSchedule(currentScheduleStart);
 			RunStateMachine();
-
 			if(nextLoopStartTime < X32_us_clock){
-				SetNextTask();
+				STOP_MEASURE;
+				setSchedule(currentScheduleStart);
 			}
+
+			debugging_stuff();
 			break;
 		}
-
-		if(runTimer(&telemetry_timer,250)){
-			sendTelemetry();
-		}
-
-		/* The code below will always be executed after every task and
-		 * has therefore super high priority */
-		if(runTimer(&oneSecondTimer, 1000)) {
-			printlogsendstatus();
-			led_toggle(LED_1S_RATE);
-			ResetTimer(&oneSecondTimer);
-		}
 	}
+
 }
 
 void startProgram(void){

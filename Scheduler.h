@@ -38,11 +38,11 @@ typedef enum {	START,					// Starts all timers for monitoring of the current sch
 } Tasks;
 
 EXTERN Tasks YawControlMode[] 	= {START, YAW_CONTROL, ENGINE_CONTROL, FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
-EXTERN Tasks ManualMode[] 		= {START, ENGINE_CONTROL, FILTERING, PROTOCOL, SLEEP};
+EXTERN Tasks ManualMode[] 		= {START, ENGINE_CONTROL, FILTERING, PROTOCOL, FINISHED, SLEEP};
 EXTERN Tasks SafeMode[]			= {START, FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
 EXTERN Tasks PanicMode [] 		= {START, PANIC_, PROTOCOL, FINISHED, SLEEP};
 
-EXTERN Tasks SendLogMode[] 		= {START, SENSOR_LOGGER, FINISHED, SLEEP};
+EXTERN Tasks SendLogMode[] 		= {START, SEND_LOG, PROTOCOL, FINISHED, SLEEP};
 EXTERN Tasks CalibrationMode[]	= {START, FILTERING, CALIBRATION, FINISHED,SLEEP};
 
 void setSchedule(Tasks * newSchedule);
