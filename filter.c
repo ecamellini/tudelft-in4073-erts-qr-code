@@ -7,11 +7,11 @@
 #include "debug.h"
 
 /*sample rate = 500Hz, 10 bit persions*/
-#define A0 0x00000004
-#define A1 0x00000007
-#define A2 0x00000004
-#define B1 0xfffff8b6
-#define B2 0x00000359
+#define A0_2_10 0x00000004
+#define A1_2_10 0x00000007
+#define A2_2_10 0x00000004
+#define B1_2_10 0xfffff8b6
+#define B2_2_10 0x00000359
 
 void filter_init(void){
 	memset(&sensors[0][0],0,sizeof(sensors));
@@ -32,11 +32,11 @@ bool runButterworth_2_10(int SensorNr){
 	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
 
 	if(readIndex != SensorWriteIndex){
-		x0[SensorNr] = fp_from_int(20,10);/*fp_from_int(sensors[SensorNr][readIndex],14) - sensor_offsets[SensorNr];*/
+		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex],10) - sensor_offsets[SensorNr];
 
-		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0, x0[SensorNr], 10)
-								           +fp_mul_fsi2(A1, x1[SensorNr], 10) + fp_mul_fsi2(A2 ,x2[SensorNr], 10)
-					 			           -fp_mul_fsi2(B1 ,y1[SensorNr], 10) - fp_mul_fsi2(B2, y2[SensorNr], 10);
+		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0_2_10, x0[SensorNr], 10)
+								           +fp_mul_fsi2(A1_2_10, x1[SensorNr], 10) + fp_mul_fsi2(A2_2_10 ,x2[SensorNr], 10)
+					 			           -fp_mul_fsi2(B1_2_10 ,y1[SensorNr], 10) - fp_mul_fsi2(B2_2_10, y2[SensorNr], 10);
 		x2[SensorNr] = x1[SensorNr];
 		x1[SensorNr] = x0[SensorNr];
 		y2[SensorNr] = y1[SensorNr];
@@ -53,9 +53,9 @@ bool runButterworth_2_10(int SensorNr){
 
 void RunFilters(void){
 	while(runButterworth_2_10(0));
-	while(runButterworth_2_10(1));
-	while(runButterworth_2_10(2));
-	while(runButterworth_2_10(3));
-	while(runButterworth_2_10(4));
-	while(runButterworth_2_10(5));
+//	while(runButterworth_2_10(1));
+//	while(runButterworth_2_10(2));
+//	while(runButterworth_2_10(3));
+//	while(runButterworth_2_10(4));
+//	while(runButterworth_2_10(5));
 }
