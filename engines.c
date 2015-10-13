@@ -111,7 +111,8 @@ bool RunPanic(void){
 	if(EnginesOff()){
 		if(runTimer(&StateMachineTimer, 2000)){
 			Engines_init();
-			debug_printf("No more panic =D");
+			debug_printf("Panic resolved.");
+			ResetTimer(&StateMachineTimer);
 			return true;
 		}
 	}
