@@ -58,9 +58,6 @@ void RunStateMachine(void){
 				MainState = SAFE_MODE;
 				setSchedule(SafeMode);
 			}
-			else if(MainState != PANIC_MODE) {
-				setState(PANIC_MODE);
-			}
 			break;
 
 		case PANIC_MODE:
@@ -72,7 +69,7 @@ void RunStateMachine(void){
 			break;
 
 		case MANUAL_MODE:
-			if(controlsZero()) {
+			if((MainState == SAFE_MODE) && controlsZero()) {
 				MainState = MANUAL_MODE;
 				setSchedule(ManualMode);
 			} else {
@@ -95,7 +92,7 @@ void RunStateMachine(void){
 					debug_printf("TEST_MODE enabled");
 				}
 			} else {
-				debug_printf("Error! not calibrated yet!");
+				debug_printf("not calibrated!/Not SafeMode!");
 			}
 			break;
 
