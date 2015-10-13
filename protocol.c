@@ -6,6 +6,7 @@
 #include "pidcontroller.h"
 #include "EngineControl/EngineControl.h"
 #include "Logger/SensorLogger.h"
+#include "Logger/status_logger.h"
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -147,6 +148,7 @@ bool protocol_parse_message() {
 
 				//checksum is right, so call log module function to start logging
 				SensorLoggerStart();
+				status_logger_start();
 			}
 			break;
 

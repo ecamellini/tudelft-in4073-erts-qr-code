@@ -2,7 +2,7 @@
 #include "../EngineControl/MathMacros.h"
 #include "../debug.h"
 #include "../engines.h"
-#include "status_logger.h"
+#include "../Logger/status_logger.h"
 
 /**
  * These setpoints are set from the protocol module, and read by both this engine controller and the pid controllers.

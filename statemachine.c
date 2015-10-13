@@ -84,7 +84,9 @@ void RunStateMachine(void) {
 
 		case SEND_LOG_MODE:
 			if(SensorLoggerSendLog() != SENDING){
-				setState(SAFE_MODE);
+				if(status_logger_send_log() != SENDING){
+					setState(SAFE_MODE);
+				}
 			}
 			break;
 
@@ -175,6 +177,9 @@ void changeState() {
 			if(MainState == SAFE_MODE) {
 				if(SensorLoggerStatus() == READY_TO_SEND){
 					debug_printf("Entering SEND_LOG_MODE");
+					MainState = SEND_LOG_MODE;
+				}
+				if(status_logger_state() == READY_TO_SEND){
 					MainState = SEND_LOG_MODE;
 				}
 			}

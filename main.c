@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include "filter.h"
 #include "calibration.h"
+#include "Logger/status_logger.h"
 
 //static allocation of memmory for malloc calls
 char malloc_memory[1024];
@@ -37,7 +38,7 @@ typedef struct telemetryData{
  *
  */
 int main() {
-	LazyTimer com_timeout_timer, performance_timer, telemetry_timer, led_timer;
+	LazyTimer com_timeout_timer, performance_timer, telemetry_timer, led_timer, log_timer;
 	telemetryData telMsg;
 
 	int i = 0;
@@ -55,6 +56,7 @@ int main() {
 	initTimer(&com_timeout_timer);
 	initTimer(&telemetry_timer);
 	initTimer(&led_timer);
+	initTimer(&log_timer);
 
 	calibration_init();
 	filter_init();
@@ -100,10 +102,18 @@ int main() {
 
 		RunStateMachine();
 
-    	if(SensorLoggerStatus() == LOGGING){
-    		while((SensorLoggerRun()) && (j++ < 4)); /*log 5 most recent values or up to date*/
-    		j = 0;
-    	}
+    if(SensorLoggerStatus() == LOGGING){
+    	while((SensorLoggerRun()) && (j++ < 4)); /*log 5 most recent values or up to date*/
+    	j = 0;
+    }
+
+		//FREQUENCY TO SET
+		if(runTimer(&log_timer,10)){
+			if(status_logger_state() == LOGGING){
+				log_status_line();
+				ResetTimer(&log_timer);
+			}
+		}
 
 		/*gather data to send via telemetry at 5 Hz*/
 		if(runTimer(&telemetry_timer,250)){
