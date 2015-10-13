@@ -9,6 +9,7 @@
 #include "filter.h"
 #include "pidcontroller.h"
 #include "calibration.h"
+#include "pidtester.h"
 #include "main.h"
 #include "Scheduler.h"
 
@@ -90,6 +91,9 @@ void RunStateMachine(void){
 			if((MainState == SAFE_MODE) && (is_calibrated())) {
 				setSchedule(YawControlMode);
 				MainState = YAW_CONTROL_MODE;
+				if(TEST_MODE) {
+					debug_printf("TEST_MODE enabled");
+				}
 			} else {
 				debug_printf("Error! not calibrated yet!");
 			}

@@ -8,6 +8,7 @@
 #include "debug.h"
 #include "main.h"
 #include "string.h"
+#include "pidtester.h"
 
 
 void calibration_init(void){
@@ -21,13 +22,18 @@ array that contains the offsets to take into account the calibration when using
 sensor values. */
 void RunCalibration(void){
     int i,j;
-    int sumOfOutputs;
+    int sumOfOutputs = 0;
     int oldCalibrationVal; /*nessesary for possible recalibration*/
 
     for(i = 0; i < 6; i++){
+    	sumOfOutputs = 0;
     	oldCalibrationVal = sensor_offsets[i];
     	for(j = 0; j < 100; j++){
-    		sumOfOutputs += filterOutput[i][j] + oldCalibrationVal;
+			#if TEST_MODE == SENSOR_DATA
+    			sumOfOutputs += sensors[i][SensorWriteIndex] + oldCalibrationVal;
+			#else
+    			sumOfOutputs += filterOutput[i][j] + oldCalibrationVal;
+			#endif
 	    }
 	    sensor_offsets[i] = sumOfOutputs / 100;
     }

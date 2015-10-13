@@ -172,3 +172,27 @@ void startProgram(void){
  * Sensor_Logger
  * Protocol (send)
  */
+
+				//test at slow rate so we can also send log messages
+//				if(runTimer(&control_timer, 20)) {
+//					set_next_setpoint();
+//					pid_yaw_control();
+//					testpid_send_log();
+//					ResetTimer(&control_timer);
+//				}
+//			#else
+//				if(runTimer(&control_timer, 2)) {
+//					pid_yaw_control();
+//					ResetTimer(&control_timer);
+//				}
+//			#endif
+//			break;
+//
+//		case FULL_CONTROL_MODE:
+//			if(TEST_MODE) {
+//				//test at slow rate so we can also send log messages
+//				if(runTimer(&control_timer, 5)) {
+//					set_next_setpoint();
+//					pid_full_control();
+//					ResetTimer(&control_timer);
+//				}

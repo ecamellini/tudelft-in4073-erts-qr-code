@@ -4,11 +4,11 @@
 #define UART_H
 
 	// RX FIFO
-	#define BUFFERSIZE 100
+	#define BUFFERSIZE 300
 	byte	fifo[BUFFERSIZE];
 	int		iptr, optr;
 
-	byte 	sndbuf[BUFFERSIZE];
+	byte 	sndbuf[BUFFERSIZE] = {0};
 	int		isndptr, osndptr;
 	bool 	sndready;
 

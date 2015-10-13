@@ -34,9 +34,9 @@ bool runButterworth_2_10(int SensorNr){
 	if(readIndex != SensorWriteIndex){
 		x0[SensorNr] = fp_from_int(20,10);/*fp_from_int(sensors[SensorNr][readIndex],14) - sensor_offsets[SensorNr];*/
 
-		filterOutput[SensorNr][readIndex] = fp_mul_fp2(A0, x0[SensorNr], 10)
-								           +fp_mul_fp2(A1, x1[SensorNr], 10) + fp_mul_fp2(A2 ,x2[SensorNr], 10)
-					 			           -fp_mul_fp2(B1 ,y1[SensorNr], 10) - fp_mul_fp2(B2, y2[SensorNr], 10);
+		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0, x0[SensorNr], 10)
+								           +fp_mul_fsi2(A1, x1[SensorNr], 10) + fp_mul_fsi2(A2 ,x2[SensorNr], 10)
+					 			           -fp_mul_fsi2(B1 ,y1[SensorNr], 10) - fp_mul_fsi2(B2, y2[SensorNr], 10);
 		x2[SensorNr] = x1[SensorNr];
 		x1[SensorNr] = x0[SensorNr];
 		y2[SensorNr] = y1[SensorNr];
