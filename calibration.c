@@ -10,6 +10,7 @@
 #include "string.h"
 #include "pidtester.h"
 
+static bool isCalibrated = 0;
 
 void calibration_init(void){
 	memset(&sensor_offsets[0],0,sizeof(sensor_offsets));
@@ -37,6 +38,8 @@ void RunCalibration(void){
 	    }
 	    sensor_offsets[i] = sumOfOutputs / 100;
     }
+
+    isCalibrated = true;
 }
 
 
@@ -55,12 +58,5 @@ void print_offsets(void){
 /*__Author: Eric Camellini__
 Returns false if all the offsets are 0. */
 bool is_calibrated(void){
-  int i;
-  for(i = 0; i < 6; i++){
-      if(sensor_offsets[i] != 0){
-        return true;
-      }
-  }
-
-  return false;
+  return isCalibrated;
 }
