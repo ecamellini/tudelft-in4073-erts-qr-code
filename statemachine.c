@@ -135,6 +135,7 @@ void setState(uint8_t state) {
 
 void changeState() {
 	ProgramState currentState = MainState;
+	ProgramState currentNextState = nextState;
 
 	//save compute power if state does not have to be changed
 	if(nextState == MainState) {
@@ -221,6 +222,9 @@ void changeState() {
 		debug_printf("Mode changed: %d->%d", currentState, MainState);
 	}
 
-	//reset next state, choice for new state should not be remembered if requirements were not reached
-	nextState = MainState;
+	//reset next state if not set in this function
+	//choice for new state should not be remembered if requirements were not reached
+	if(currentNextState == nextState) {
+		nextState = MainState;
+	}
 }
