@@ -60,6 +60,7 @@
 		char debugstr[30];
 	} MessageDebug;*/
 
+	void RunProtocol(void);
 	bool protocol_check_message(void);
 	bool protocol_parse_message(void);
 	void protocol_send_fixed_message(byte, int, ...);

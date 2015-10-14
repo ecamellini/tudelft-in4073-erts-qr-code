@@ -32,5 +32,6 @@ EXTERN unsigned char filterReadIndex[6];
 
 void filter_init(void);
 bool runButterworth_2_10(int SensorNr);
+void RunFilters(void);
 
 #endif

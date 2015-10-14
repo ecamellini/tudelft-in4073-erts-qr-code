@@ -28,10 +28,4 @@ int runTimer(LazyTimer * timer, int waitTime);
 int TimePassed_us(LazyTimer * timer);
 int runTimer_us(LazyTimer * timer, int waitTime);
 
-
-static int s_time = 0;
-
-#define START_MEASURE s_time = X32_ms_clock
-#define STOP_MEASURE X32_ms_clock - s_time
-
 #endif

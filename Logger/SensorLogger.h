@@ -14,6 +14,7 @@ typedef enum {SENSORS = 0, FILTERS = 1} LogSelect;
 
 #define SENSOR_LOGSIZE 5000
 
+void RunSensorLogger(void);
 bool SensorLoggerRun(void);
 LoggerStatus SensorLoggerStatus(void);
 void SensorLoggerStart(void);
