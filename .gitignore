@@ -1,14 +1,6 @@
-/EngineControl/EngineControl.d
-/EngineControl/EngineControl.o
-/LazyTimer/LazyTimer.d
-/LazyTimer/LazyTimer.o
-/Logger/SensorLogger.d
-/Logger/SensorLogger.o
-/Logger/logger.d
-/Logger/logger.o
-/*.d
-/*.o
-/**.asv
+**/*.d
+**/*.o
+**/*.asv
 .settings/org.eclipse.ltk.core.refactoring.prefs
 /log.txt
 /main.ce
@@ -27,4 +19,3 @@
 /Logger/Debug/objects.mk
 /Logger/Debug/sources.mk
 /Logger/Debug/subdir.mk
-/matlab/yaw_control.asv
