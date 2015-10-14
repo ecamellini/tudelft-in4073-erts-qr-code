@@ -8,7 +8,9 @@
 #include "debug.h"
 #include "main.h"
 #include "string.h"
+#include "pidtester.h"
 
+static bool isCalibrated = 0;
 
 void calibration_init(void){
 	memset(&sensor_offsets[0],0,sizeof(sensor_offsets));
@@ -19,18 +21,25 @@ void calibration_init(void){
 Takes the most recent filtered sensor values and puts them in the sensor_offsets
 array that contains the offsets to take into account the calibration when using
 sensor values. */
-void calibrate(void){
+void RunCalibration(void){
     int i,j;
-    int sumOfOutputs;
+    int sumOfOutputs = 0;
     int oldCalibrationVal; /*nessesary for possible recalibration*/
 
     for(i = 0; i < 6; i++){
+    	sumOfOutputs = 0;
     	oldCalibrationVal = sensor_offsets[i];
     	for(j = 0; j < 100; j++){
-    		sumOfOutputs += filterOutput[i][j] + oldCalibrationVal;
+			#if TEST_MODE == SENSOR_DATA
+    			sumOfOutputs += sensors[i][SensorWriteIndex] + oldCalibrationVal;
+			#else
+    			sumOfOutputs += filterOutput[i][j] + oldCalibrationVal;
+			#endif
 	    }
 	    sensor_offsets[i] = sumOfOutputs / 100;
     }
+
+    isCalibrated = true;
 }
 
 
@@ -49,12 +58,5 @@ void print_offsets(void){
 /*__Author: Eric Camellini__
 Returns false if all the offsets are 0. */
 bool is_calibrated(void){
-  int i;
-  for(i = 0; i < 6; i++){
-      if(sensor_offsets[i] != 0){
-        return true;
-      }
-  }
-
-  return false;
+  return isCalibrated;
 }

@@ -7,8 +7,25 @@
 #include "EngineControl/EngineControl.h"
 #include "Logger/SensorLogger.h"
 #include "Logger/status_logger.h"
+#include "LazyTimer/LazyTimer.h"
 #include <stdlib.h>
 #include <stdio.h>
+
+
+void RunProtocol(void){
+	static LazyTimer com_timeout_timer;
+
+	if(protocol_parse_message()){
+		ResetTimer(&com_timeout_timer);
+		led_toggle(LED_PC_COMM);
+	}
+	else{
+		if(runTimer(&com_timeout_timer, 500)) {
+			led_off(LED_PC_COMM);
+			PANIC();
+		}
+	}
+}
 
 /**
  * Check the fifo buffer if it contains a valid message. Bytes before the start byte are discarded.
@@ -87,20 +104,14 @@ bool protocol_parse_message() {
 		case TYPE_CONTROL:
 			if(checksum_right) {
 				//call other modules function, control bytes are send in order: lift, roll, pitch, yaw
-				/*SetControls(
-					word(uart_get_byte(PAYLOAD_BYTE+2),uart_get_byte(PAYLOAD_BYTE+3)),
-					word(uart_get_byte(PAYLOAD_BYTE+4),uart_get_byte(PAYLOAD_BYTE+5)),
-					word(uart_get_byte(PAYLOAD_BYTE+6),uart_get_byte(PAYLOAD_BYTE+7)),
-					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1))
-				);*/
-
-				//todo change payload size of control by uncommenting following SetControls, removing previous SetControls and changing payload size at protocol.h:22
-				SetControls(
-					uart_get_byte(PAYLOAD_BYTE+2),
-					uart_get_byte(PAYLOAD_BYTE+3),
-					uart_get_byte(PAYLOAD_BYTE+4),
-					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1))
-				);
+				#if TEST_MODE == 0
+					SetControls(
+						uart_get_byte(PAYLOAD_BYTE+2),
+						uart_get_byte(PAYLOAD_BYTE+3),
+						uart_get_byte(PAYLOAD_BYTE+4),
+						word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1))
+					);
+				#endif
 
 			} else {
 				//message is discarded
@@ -127,11 +138,13 @@ bool protocol_parse_message() {
 				//ack message
 				protocol_ack(TYPE_ALGO_PARAMS);
 
-				//call other modules function, order of bytes P0, P1, P2
+				//call other modules function, order of bytes Py, Dy, P1pr, P2pr, C1pr, C2pr
 				pid_set_params(
 					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1)),
 					word(uart_get_byte(PAYLOAD_BYTE+2),uart_get_byte(PAYLOAD_BYTE+3)),
-					word(uart_get_byte(PAYLOAD_BYTE+4),uart_get_byte(PAYLOAD_BYTE+5))
+					word(uart_get_byte(PAYLOAD_BYTE+4),uart_get_byte(PAYLOAD_BYTE+5)),
+					word(uart_get_byte(PAYLOAD_BYTE+6),uart_get_byte(PAYLOAD_BYTE+7)),
+					word(uart_get_byte(PAYLOAD_BYTE+8),uart_get_byte(PAYLOAD_BYTE+9))
 				);
 
 			} else {

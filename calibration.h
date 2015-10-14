@@ -13,7 +13,7 @@
 EXTERN int sensor_offsets[6];
 
 void calibration_init(void);
-void calibrate(void);
+void RunCalibration(void);
 void print_offsets(void);
 bool is_calibrated(void);
 #endif

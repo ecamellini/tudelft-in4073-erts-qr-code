@@ -6,6 +6,7 @@
 #define MAX_ENGINE_POWER 0x3FF
 #define ENGINE_ADJUSTMENT 2
 
+bool RunPanic(void);
 void _updateEngineValues(void);
 void Engines_init(void);
 void SetEngineValues (unsigned short e1, unsigned short e2, unsigned short e3, unsigned short e4);

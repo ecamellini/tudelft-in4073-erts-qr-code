@@ -29,14 +29,6 @@ void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
  */
 void RunManualControl(void){
 	calculateEngineValues(roll, pitch, yaw, lift);
-
-	if(lift > MIN_ENGINE_VALUE){
-		Liftoff = 1;
-	}
-	else
-		if (lift < MIN_ENGINE_VALUE){
-			Liftoff = 0;
-		}
 }
 
 /**
@@ -60,6 +52,14 @@ void calculateEngineValues(short roll, short pitch, short yaw, short lift) {
 	ae3 -= yaw;
 	ae2 += yaw;
 	ae4 += yaw;
+
+	if(lift > MIN_ENGINE_VALUE){
+		Liftoff = 1;
+	}
+	else
+		if (lift < MIN_ENGINE_VALUE){
+			Liftoff = 0;
+		}
 
 	if(Liftoff){
 		CLAMP(ae1,MIN_ENGINE_VALUE,0x3ff);

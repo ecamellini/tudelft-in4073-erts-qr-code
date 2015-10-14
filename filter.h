@@ -11,6 +11,13 @@
 
 #define SENSOR_BUFFER_SIZE 100
 
+#define SENS_ACC_PITCH		0
+#define SENS_ACC_ROLL		1
+#define SENS_ACC_YAW		2
+#define SENS_GYRO_ROLL		3
+#define SENS_GYRO_PITCH		4
+#define SENS_GYRO_YAW		5
+
 EXTERN unsigned char SensorWriteIndex;
 EXTERN short sensors[6][SENSOR_BUFFER_SIZE];
 EXTERN unsigned int timestamps[SENSOR_BUFFER_SIZE];
@@ -25,5 +32,6 @@ EXTERN unsigned char filterReadIndex[6];
 
 void filter_init(void);
 bool runButterworth_2_10(int SensorNr);
+void RunFilters(void);
 
 #endif
