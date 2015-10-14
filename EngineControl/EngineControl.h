@@ -7,7 +7,8 @@ void calculateEngineValues(short, short, short, short);
 short getLift();
 void printControlValues(void);
 
-#define MIN_ENGINE_VALUE 250
+#define LIFTOFF_VALUE 400
+#define MAX_DEVIATION 128
 
 /*telemetry functions*/
 short getCurrRoll(void);

@@ -19,7 +19,7 @@ void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
 	yaw = Yaw;			/*max +128, min -128*/
 	lift = Lift; 		/*max +1023, min 0*/
 
-	CLAMP(lift,0,0x3ff);
+	CLAMP(lift,0,0x3ff-MAX_DEVIATION);
 }
 
 /**
@@ -52,19 +52,19 @@ void calculateEngineValues(short roll, short pitch, short yaw, short lift) {
 	ae2 += yaw;
 	ae4 += yaw;
 
-	if(lift > MIN_ENGINE_VALUE){
+	if(lift > LIFTOFF_VALUE){
 		Liftoff = 1;
 	}
 	else
-		if (lift < MIN_ENGINE_VALUE){
+		if (lift < LIFTOFF_VALUE){
 			Liftoff = 0;
 		}
 
 	if(Liftoff){
-		CLAMP(ae1,MIN_ENGINE_VALUE,0x3ff);
-		CLAMP(ae2,MIN_ENGINE_VALUE,0x3ff);
-		CLAMP(ae3,MIN_ENGINE_VALUE,0x3ff);
-		CLAMP(ae4,MIN_ENGINE_VALUE,0x3ff);
+		CLAMP(ae1,ae1-MAX_DEVIATION,ae1+MAX_DEVIATION);
+		CLAMP(ae2,ae2-MAX_DEVIATION,ae2+MAX_DEVIATION);
+		CLAMP(ae3,ae3-MAX_DEVIATION,ae3+MAX_DEVIATION);
+		CLAMP(ae4,ae4-MAX_DEVIATION,ae4+MAX_DEVIATION);
 	}
 	else{
 		CLAMP(ae1,0,0x3ff);
