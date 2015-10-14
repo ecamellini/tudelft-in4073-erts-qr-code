@@ -144,8 +144,7 @@ bool protocol_parse_message() {
 					word(uart_get_byte(PAYLOAD_BYTE+4),uart_get_byte(PAYLOAD_BYTE+5)),
 					//todo replace 0's with comment when these params are implemented pc side, also change protocol.h:22 payload size
 					0, //word(uart_get_byte(PAYLOAD_BYTE+6),uart_get_byte(PAYLOAD_BYTE+7)),
-					0, //word(uart_get_byte(PAYLOAD_BYTE+8),uart_get_byte(PAYLOAD_BYTE+9)),
-					0  //word(uart_get_byte(PAYLOAD_BYTE+10),uart_get_byte(PAYLOAD_BYTE+11)),
+					0 //word(uart_get_byte(PAYLOAD_BYTE+8),uart_get_byte(PAYLOAD_BYTE+9))
 				);
 
 			} else {

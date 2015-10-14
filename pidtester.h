@@ -8,6 +8,8 @@
 	#define TEST_MODE		SENSOR_DATA
 	#define TEST_DATA_L 	250
 
+	#define TEST_MODE_DIV	50
+
 	extern short test_setpoint_data[TEST_DATA_L];
 	extern short test_filter_data[6][TEST_DATA_L];
 	extern int test_read_index;

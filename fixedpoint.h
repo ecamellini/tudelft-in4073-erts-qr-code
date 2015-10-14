@@ -23,7 +23,8 @@
 	#define fp_mask(P) 			((1 << P) - 1)
 	#define fp_int(F) 			((F)->n >> (F)->p)
 	#define fp_frac(N,P) 		( N & fp_mask(P) )
-	#define fp_int_i(N,P) 		ASR((int)N,P)
+	#define fp_int_i(N,P) 		(N >> P)
+	#define fp_int_si(N,P) 		ASR((int)N,P)
 
 	/**
 	 * Faster (*_f) versions of the calculation functions, but no checks, make sure precision is the same.

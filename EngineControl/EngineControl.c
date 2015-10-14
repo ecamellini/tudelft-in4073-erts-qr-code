@@ -55,10 +55,9 @@ void calculateEngineValues(short roll, short pitch, short yaw, short lift) {
 	if(lift > MIN_ENGINE_VALUE){
 		Liftoff = 1;
 	}
-	else
-		if (lift < MIN_ENGINE_VALUE){
-			Liftoff = 0;
-		}
+	else if (lift < MIN_ENGINE_VALUE){
+		Liftoff = 0;
+	}
 
 	if(Liftoff){
 		CLAMP(ae1,MIN_ENGINE_VALUE,0x3ff);
