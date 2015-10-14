@@ -37,13 +37,13 @@ typedef enum {	START,					// Starts all timers for monitoring of the current sch
 				SLEEP                	// Check if the state of the QR is changed and wait until its time to do the next loop
 } Tasks;
 
-EXTERN Tasks YawControlMode[] 	= {START, YAW_CONTROL, ENGINE_CONTROL, FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
-EXTERN Tasks ManualMode[] 		= {START, ENGINE_CONTROL, FILTERING, PROTOCOL, FINISHED, SLEEP};
-EXTERN Tasks SafeMode[]			= {START, FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
-EXTERN Tasks PanicMode [] 		= {START, PANIC_, PROTOCOL, FINISHED, SLEEP};
+EXTERN Tasks YawControlMode[] 	= {YAW_CONTROL, ENGINE_CONTROL, FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
+EXTERN Tasks ManualMode[] 		= {ENGINE_CONTROL, FILTERING, PROTOCOL, FINISHED, SLEEP};
+EXTERN Tasks SafeMode[]			= {FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
+EXTERN Tasks PanicMode [] 		= {PANIC_, PROTOCOL, FINISHED, SLEEP};
 
-EXTERN Tasks SendLogMode[] 		= {START, SEND_LOG, PROTOCOL, FINISHED, SLEEP};
-EXTERN Tasks CalibrationMode[]	= {START, FILTERING, CALIBRATION, FINISHED,SLEEP};
+EXTERN Tasks SendLogMode[] 		= {SEND_LOG, PROTOCOL, FINISHED, SLEEP};
+EXTERN Tasks CalibrationMode[]	= {FILTERING, CALIBRATION, FINISHED,SLEEP};
 
 void setSchedule(Tasks * newSchedule);
 void startProgram(void);

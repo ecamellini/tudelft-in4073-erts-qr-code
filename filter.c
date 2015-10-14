@@ -33,6 +33,19 @@ void filter_init(void){
 	SensorWriteIndex = 0;
 }
 
+void skipSampleFilter(void){
+	int currVal = filterReadIndex[0];
+
+	(currVal == SENSOR_BUFFER_SIZE-1) ? (currVal = 0):(currVal++);
+
+	filterReadIndex[0] = currVal;
+	filterReadIndex[1] = currVal;
+	filterReadIndex[2] = currVal;
+	filterReadIndex[3] = currVal;
+	filterReadIndex[4] = currVal;
+	filterReadIndex[5] = currVal;
+}
+
 /*returns false if no new sample was availdable*/
 bool runButterworth_2_10(int SensorNr){
 	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
@@ -89,12 +102,7 @@ void RunFilters(void){
 	runButterworth_1_10(5);
 }
 
-/* Run all filters un
-
-
-
-
- * Run filters until the all bufferd values are used
+/* Run filters until the all bufferd values are used
  * Don't use this if you want to be sure its done in time.
  * This function cat take upto 0.1 s to execute!
  */

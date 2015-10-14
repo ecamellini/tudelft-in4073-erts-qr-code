@@ -41,15 +41,13 @@ unsigned int ttg = 0;
 static Tasks * currentScheduleStart;
 static Tasks * currentScedule;
 
-unsigned int avgLoopTime = 0;
 unsigned int SlowTime = 0;
-int jaaaa = 0;
 
 void sendTelemetry(void){
 	telemetryData telMsg;
 
 	if(uart_outbuffer_space() > 30){
-		telMsg.avgLoopTime = taskStatistics[FILTERING].executionTime;
+		telMsg.avgLoopTime = 2000 - (taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
 		telMsg.maxLoopTime = SlowTime;
 		telMsg.currActualRoll = getCurrRoll();
 		telMsg.currActualPich = getCurrPitch();
@@ -97,6 +95,7 @@ void setSchedule(Tasks * newSchedule){
 }
 
 void run(void){
+	static unsigned int missedLastDeadline = 0;
 	int nextLoopStartTime = 0;
 	int maxAllowedLoopDuration = 2000;
 
@@ -110,13 +109,6 @@ void run(void){
 
 	while(1){
 		switch(*currentScedule){
-		case START:
-			/*set timers for this loop*/
-			thisLoopStartTime = X32_us_clock;
-			nextLoopStartTime = X32_us_clock + maxAllowedLoopDuration;
-
-			SetNextTask();
-			break;
 		case FILTERING:
 			START_MEASURE;
 			RunFilters();
@@ -171,9 +163,16 @@ void run(void){
 			SetNextTask();
 			break;
 		case FINISHED:
-			if(nextLoopStartTime < X32_us_clock){
-				//debug_printf("%d, %d, %d, %d", taskStatistics[FILTERING].executionTime, taskStatistics[PROTOCOL].executionTime, taskStatistics[SLEEP].executionTime, X32_us_clock);
-				SlowTime++;
+			if(KickMain){ /*we where too slow*/
+				missedLastDeadline++;
+				if(missedLastDeadline == 2){
+					/*we are now behind for a full loop (1ms!) we got to skip one loop*/
+					skipSampleFilter();
+					SlowTime++;
+				}
+			}
+			else{
+				missedLastDeadline = 0;
 			}
 
 			/*do timing calculations*/
@@ -184,7 +183,8 @@ void run(void){
 		case SLEEP:
 		default:
 			RunStateMachine();
-			if(nextLoopStartTime < X32_us_clock){
+			if(KickMain){
+				KickMain = false;
 				STOP_MEASURE;
 				setSchedule(currentScheduleStart);
 			}
@@ -199,7 +199,7 @@ void run(void){
 void startProgram(void){
 	/*run all filters until we are up to date*/
 	runFiltersFull();
-
+	KickMain = false;
 	run();
 }
 
