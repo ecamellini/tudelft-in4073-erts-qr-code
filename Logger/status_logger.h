@@ -3,7 +3,7 @@
 
 #include "SensorLogger.h"
 
-#define LOG_STATUS_SIZE 1000
+#define LOG_STATUS_SIZE 5000
 
 typedef struct LogStatus {
 	unsigned int timestamp;
