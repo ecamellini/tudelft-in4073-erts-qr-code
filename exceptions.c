@@ -1,25 +1,37 @@
 #include <x32.h>
 #include "debug.h"
 
+/**
+ * Author: Corniël Joosse
+ */
 void isr_exc_divbyzero() {
 	debug_printf("EXCEPTION division by 0");
 }
 
+/**
+ * Author: Corniël Joosse
+ */
 void isr_exc_trap() {
 	debug_printf("EXCEPTION trap");
 }
 
+/**
+ * Author: Corniël Joosse
+ */
 void isr_exc_overflow() {
 	debug_printf("EXCEPTION overflow");
 }
 
+/**
+ * Author: Corniël Joosse
+ */
 void isr_exc_outofmemory() {
 	debug_printf("EXCEPTION out of mem");
 }
 
 /**
  * Author: Corniël Joosse
- *
+ * Initializes all exception isr's, the isr's only send a debug message.
  */
 void exceptions_init() {
 	SET_INTERRUPT_VECTOR(INTERRUPT_DIVISION_BY_ZERO, &isr_exc_divbyzero);
