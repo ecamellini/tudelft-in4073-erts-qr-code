@@ -79,12 +79,34 @@ bool runButterworth_1_10(int SensorNr){
 	}
 }
 
-
+/*run each filter once*/
 void RunFilters(void){
-	runButterworth_2_10(0);
-//	while(runButterworth_2_10(1));
-//	while(runButterworth_2_10(2));
-//	while(runButterworth_2_10(3));
-//	while(runButterworth_2_10(4));
-//	while(runButterworth_2_10(5));
+	runButterworth_1_10(0);
+	runButterworth_1_10(1);
+	runButterworth_1_10(2);
+	runButterworth_1_10(3);
+	runButterworth_1_10(4);
+	runButterworth_1_10(5);
+}
+
+/* Run all filters un
+
+
+
+
+ * Run filters until the all bufferd values are used
+ * Don't use this if you want to be sure its done in time.
+ * This function cat take upto 0.1 s to execute!
+ */
+void runFiltersFull(void){
+	while(SensorWriteIndex != filterReadIndex[0])
+	{
+		while(runButterworth_1_10(0));
+		while(runButterworth_1_10(1));
+		while(runButterworth_1_10(2));
+		while(runButterworth_1_10(3));
+		while(runButterworth_1_10(4));
+		while(runButterworth_1_10(5));
+	}
+
 }

@@ -198,7 +198,7 @@ void run(void){
 
 void startProgram(void){
 	/*run all filters until we are up to date*/
-	RunFilters();
+	runFiltersFull();
 
 	run();
 }
