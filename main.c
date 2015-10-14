@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include "filter.h"
 #include "calibration.h"
+#include "exceptions.h"
 
 //static allocation of memmory for malloc calls
 char malloc_memory[1024];
@@ -56,6 +57,7 @@ int main() {
 	initTimer(&telemetry_timer);
 	initTimer(&led_timer);
 
+	exceptions_init();
 	calibration_init();
 	filter_init();
 	uart_init();

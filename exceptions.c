@@ -1,0 +1,40 @@
+#include <x32.h>
+#include "debug.h"
+
+void isr_exc_divbyzero() {
+	debug_printf("EXCEPTION division by 0");
+}
+
+void isr_exc_trap() {
+	debug_printf("EXCEPTION trap");
+}
+
+void isr_exc_overflow() {
+	debug_printf("EXCEPTION overflow");
+}
+
+void isr_exc_outofmemory() {
+	debug_printf("EXCEPTION out of mem");
+}
+
+/**
+ * Author: Corniël Joosse
+ *
+ */
+void exceptions_init() {
+	SET_INTERRUPT_VECTOR(INTERRUPT_DIVISION_BY_ZERO, &isr_exc_divbyzero);
+	SET_INTERRUPT_PRIORITY(INTERRUPT_DIVISION_BY_ZERO, 30);
+	ENABLE_INTERRUPT(INTERRUPT_DIVISION_BY_ZERO);
+
+	SET_INTERRUPT_VECTOR(INTERRUPT_TRAP, &isr_exc_trap);
+	SET_INTERRUPT_PRIORITY(INTERRUPT_TRAP, 31);
+	ENABLE_INTERRUPT(INTERRUPT_TRAP);
+
+	SET_INTERRUPT_VECTOR(INTERRUPT_OVERFLOW, &isr_exc_overflow);
+	SET_INTERRUPT_PRIORITY(INTERRUPT_OVERFLOW, 32);
+	ENABLE_INTERRUPT(INTERRUPT_OVERFLOW);
+
+	SET_INTERRUPT_VECTOR(INTERRUPT_OUT_OF_MEMORY, &isr_exc_outofmemory);
+	SET_INTERRUPT_PRIORITY(INTERRUPT_OUT_OF_MEMORY, 33);
+	ENABLE_INTERRUPT(INTERRUPT_OUT_OF_MEMORY);
+}
