@@ -100,8 +100,6 @@ void setSchedule(Tasks * newSchedule){
 }
 
 void run(void){
-	unsigned int missedLastDeadline = 0;
-
 	setSchedule(&SafeMode[0]);
 
 	initTimer(&oneSecondTimer);
@@ -173,9 +171,6 @@ void run(void){
 					skipSampleFilter();
 					SlowTime++;
 				}
-			}
-			else{
-				missedLastDeadline = 0;
 			}
 
 			SetNextTask();
