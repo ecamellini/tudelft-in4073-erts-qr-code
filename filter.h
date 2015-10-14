@@ -37,5 +37,6 @@ bool runButterworth_2_10(int SensorNr);
 void RunFilters(void);
 void runFiltersFull(void);
 void skipSampleFilter(void);
+int getFilterLack(void);
 
 #endif

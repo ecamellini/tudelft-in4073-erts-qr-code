@@ -33,6 +33,13 @@ void filter_init(void){
 	SensorWriteIndex = 0;
 }
 
+int getFilterLack(void){
+	if(filterReadIndex[0] < SensorWriteIndex){
+		return SensorWriteIndex - filterReadIndex[0];
+	}
+	return SensorWriteIndex + (SENSOR_BUFFER_SIZE-1) - filterReadIndex[0];
+}
+
 void skipSampleFilter(void){
 	int currVal = filterReadIndex[0];
 

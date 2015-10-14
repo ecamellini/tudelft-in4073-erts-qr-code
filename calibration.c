@@ -9,6 +9,7 @@
 #include "main.h"
 #include "string.h"
 #include "pidtester.h"
+#include "fixedpoint.h"
 
 static bool isCalibrated = 0;
 
@@ -49,7 +50,7 @@ void print_offsets(void){
   int i;
   debug_printf("Current offsets: ");
   for(i = 0; i < 6; i++){
-    debug_printf("%d ", sensor_offsets[i]);
+    debug_printf("%d ", fp_from_int(sensor_offsets[i],12));
   }
   debug_printf("\n");
 }

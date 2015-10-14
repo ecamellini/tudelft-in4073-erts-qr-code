@@ -78,6 +78,8 @@ void isr_panic_timer(void)
 	X32_QR_a1 = e2.real;
 	X32_QR_a2 = e3.real;
 	X32_QR_a3 = e4.real;
+
+	KickMain = true;
 }
 
 void Engines_init(void){

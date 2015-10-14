@@ -57,6 +57,7 @@ void RunStateMachine(void){
 			if(EnginesOff()) {
 				MainState = SAFE_MODE;
 				setSchedule(SafeMode);
+				resetTimingStatistics();
 			}
 			break;
 
@@ -72,6 +73,7 @@ void RunStateMachine(void){
 			if((MainState == SAFE_MODE) && controlsZero()) {
 				MainState = MANUAL_MODE;
 				setSchedule(ManualMode);
+				resetTimingStatistics();
 			} else {
 				debug_printf("MANUAL_MODE - Controls not 0!");
 			}
@@ -88,6 +90,7 @@ void RunStateMachine(void){
 			if((MainState == SAFE_MODE) && (is_calibrated())) {
 				setSchedule(YawControlMode);
 				MainState = YAW_CONTROL_MODE;
+				resetTimingStatistics();
 				if(TEST_MODE) {
 					debug_printf("TEST_MODE enabled");
 				}

@@ -13,6 +13,7 @@
 #include "EngineControl/EngineControl.h"
 #include "Logger/SensorLogger.h"
 #include "engines.h"
+#include "string.h"
 
 
 typedef struct functionTime{
@@ -42,6 +43,10 @@ static Tasks * currentScheduleStart;
 static Tasks * currentScedule;
 
 unsigned int SlowTime = 0;
+
+void resetTimingStatistics(void){
+	memset(&taskStatistics[0], 0, sizeof(taskStatistics));
+}
 
 void sendTelemetry(void){
 	telemetryData telMsg;
@@ -77,15 +82,15 @@ void debugging_stuff(void){
 		ResetTimer(&oneSecondTimer);
 	}
 
-	if(runTimer(&tenSecondTimer, 10000)){
-		ResetTimer(&tenSecondTimer);
-		debug_printf("filter: %d x %d", taskStatistics[FILTERING].nrOfExecutions, taskStatistics[FILTERING].totalExecutionTime/taskStatistics[FILTERING].nrOfExecutions);
-		debug_printf("protocol: %d x %d", taskStatistics[PROTOCOL].nrOfExecutions, taskStatistics[PROTOCOL].totalExecutionTime/taskStatistics[PROTOCOL].nrOfExecutions);
-		debug_printf("sleep: %d x %d", taskStatistics[SLEEP].nrOfExecutions, taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
-		debug_printf("sleep: %d x %d", taskStatistics[YAW_CONTROL].nrOfExecutions, taskStatistics[YAW_CONTROL].totalExecutionTime/taskStatistics[YAW_CONTROL].nrOfExecutions);
-		printEngineValues();
-		debug_printf(" ");
-	}
+//	if(runTimer(&tenSecondTimer, 10000)){
+//		ResetTimer(&tenSecondTimer);
+//		debug_printf("filter: %d x %d", taskStatistics[FILTERING].nrOfExecutions, taskStatistics[FILTERING].totalExecutionTime/taskStatistics[FILTERING].nrOfExecutions);
+//		debug_printf("protocol: %d x %d", taskStatistics[PROTOCOL].nrOfExecutions, taskStatistics[PROTOCOL].totalExecutionTime/taskStatistics[PROTOCOL].nrOfExecutions);
+//		debug_printf("sleep: %d x %d", taskStatistics[SLEEP].nrOfExecutions, taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
+//		debug_printf("sleep: %d x %d", taskStatistics[YAW_CONTROL].nrOfExecutions, taskStatistics[YAW_CONTROL].totalExecutionTime/taskStatistics[YAW_CONTROL].nrOfExecutions);
+//		printEngineValues();
+//		debug_printf(" ");
+//	}
 }
 
 
@@ -95,17 +100,16 @@ void setSchedule(Tasks * newSchedule){
 }
 
 void run(void){
-	static unsigned int missedLastDeadline = 0;
-	int nextLoopStartTime = 0;
-	int maxAllowedLoopDuration = 2000;
-
-	int i = 0;
+	unsigned int missedLastDeadline = 0;
 
 	setSchedule(&SafeMode[0]);
 
 	initTimer(&oneSecondTimer);
 	initTimer(&telemetry_timer);
-	initTimer(&tenSecondTimer);
+//	initTimer(&tenSecondTimer);
+
+	while(!KickMain); /*wait for synchornization*/
+	KickMain = false;
 
 	while(1){
 		switch(*currentScedule){
@@ -154,19 +158,18 @@ void run(void){
 		case CALIBRATION:
 			RunCalibration();
 			setState(SAFE_MODE);
+			print_offsets();
 			SetNextTask();
 			break;
 		case PANIC_:
 			if(RunPanic()){
-				setState(SAFE_MODE);
+				return; /*reset the scheduler*/
 			}
 			SetNextTask();
 			break;
 		case FINISHED:
 			if(KickMain){ /*we where too slow*/
-				missedLastDeadline++;
-				if(missedLastDeadline == 2){
-					/*we are now behind for a full loop (1ms!) we got to skip one loop*/
+				if(getFilterLack() != 1){ /*we are more than 1 ms behind*/
 					skipSampleFilter();
 					SlowTime++;
 				}
@@ -174,8 +177,6 @@ void run(void){
 			else{
 				missedLastDeadline = 0;
 			}
-
-			/*do timing calculations*/
 
 			SetNextTask();
 			START_MEASURE;/*Start timing the amount of time spent in sleep mode, hacky but intentional*/
@@ -196,11 +197,16 @@ void run(void){
 
 }
 
+/*program witch starts the function, it also reset timing whitin filter*/
 void startProgram(void){
-	/*run all filters until we are up to date*/
-	runFiltersFull();
-	KickMain = false;
-	run();
+	while(1){
+		/*run all filters until we are up to date*/
+		setState(SAFE_MODE);
+		runFiltersFull();
+		KickMain = false;
+
+		run();
+	}
 }
 
 
