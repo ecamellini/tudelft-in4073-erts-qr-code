@@ -26,7 +26,6 @@ short cyaw, cpitch, croll, clift;
  *   - Dpr: Derivative (D) for pitch/roll control
  */
 FixedPoint Py = {fp_from_int(0.5, PID_PREC), PID_PREC},
-		Dy = {fp_from_int(0.1, PID_PREC), PID_PREC},
 		P1pr = {fp_from_int(0.5, PID_PREC), PID_PREC},
 		P2pr = {fp_from_int(0.5, PID_PREC), PID_PREC};
 int C1pr = 100;
@@ -40,12 +39,9 @@ uint32_t pid_roll_lasttime = 0;
 /**
  * Sets the pid controller parameters, actually, only the pd parameters
  */
-void pid_set_params(int Py_n, int Dy_n, int P1pr_n, int P2pr_n, int C1pr_n, int C2pr_n) {
+void pid_set_params(int Py_n, int P1pr_n, int P2pr_n, int C1pr_n, int C2pr_n) {
 	Py = fp(Py_n, PID_PREC);
 	fp_div_fc(&Py, &Py, 100);
-
-	Dy = fp(Dy_n, PID_PREC);
-	fp_div_fc(&Dy, &Dy, 100);
 
 	P1pr = fp(P1pr_n, PID_PREC);
 	fp_div_fc(&P1pr, &P1pr, 100);
