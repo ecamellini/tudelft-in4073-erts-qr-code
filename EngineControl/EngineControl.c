@@ -14,7 +14,7 @@ short lift = 0;
 short Liftoff = 0;
 
 void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
-	set_current_inputs((uint16_t) Lift, (int8_t) Roll, (int8_t) Pitch, (int8_t) Yaw);
+	//set_current_inputs((uint16_t) Lift, (int8_t) Roll, (int8_t) Pitch, (int8_t) Yaw);
 	roll = Roll;		/*max +128, min -128*/
 	pitch = Pitch;		/*max +128, min -128*/
 	yaw = Yaw;			/*max +128, min -128*/

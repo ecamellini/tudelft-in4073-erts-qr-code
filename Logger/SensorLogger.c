@@ -95,7 +95,10 @@ void SensorLoggerStart(void){
 LoggerStatus SensorLoggerSendLog(void){
 	int msgSize = sizeof(Log500Hz);
 
-	if(logStatus == READY_TO_SEND){
+	if(logStatus == IDLE){
+		return logStatus;
+	}
+	else if(logStatus == READY_TO_SEND){
 		logStatus = SENDING;
 		debug_printf("Start sending log");
 	}

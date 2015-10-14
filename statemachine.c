@@ -107,12 +107,9 @@ void RunStateMachine(void){
 		case SEND_LOG_MODE:
 			//logs can only be send in safe mode, after sending logs state returns automatically to safe
 			if(MainState == SAFE_MODE) {
-				if(SensorLoggerStatus() == READY_TO_SEND){
+				if(SensorLoggerStatus() == READY_TO_SEND && status_logger_state() == READY_TO_SEND){
 					MainState = SEND_LOG_MODE;
 					setSchedule(SendLogMode);
-				}
-				if(status_logger_state() == READY_TO_SEND){
-					MainState = SEND_LOG_MODE;
 				}
 			}
 			break;

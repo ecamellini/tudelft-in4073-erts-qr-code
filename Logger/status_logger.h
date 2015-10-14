@@ -3,19 +3,20 @@
 
 #include "SensorLogger.h"
 
-#define LOG_STATUS_SIZE 5000
+#define LOG_STATUS_SIZE 1000
 
 typedef struct LogStatus {
 	unsigned int timestamp;
-  uint16_t in_lift;
+	uint16_t in_lift;
 	int8_t in_roll;
-  int8_t in_pitch;
-  int8_t in_yaw;
+	int8_t in_pitch;
+	int8_t in_yaw;
 	int8_t mode;
-  int8_t ae1;
-  int8_t ae2;
-  int8_t ae3;
-  int8_t ae4;
+	int8_t ae1;
+	int8_t ae2;
+	int8_t ae3;
+	int8_t ae4;
+	uint16_t allignment;	//struct should always have size which is multiple of 4 byte (32 bit)
 } LogStatus;
 
 void set_current_inputs(uint16_t l, int8_t r, int8_t p, int8_t y);

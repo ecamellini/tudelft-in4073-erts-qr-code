@@ -6,7 +6,9 @@
 #include "SensorLogger.h"
 #include "../protocol.h"
 #include "../statemachine.h"
-LogStatus log[LOG_STATUS_SIZE];
+#include "../EngineControl/EngineControl.h"
+
+LogStatus log[LOG_STATUS_SIZE] = {0};
 int log_index = 0;
 LoggerStatus l_state = IDLE;
 //Raw incoming values from the PC;
@@ -20,19 +22,19 @@ LoggerStatus status_logger_state(){
 }
 
 void log_status_line(){
-  if(log_index < LOG_STATUS_SIZE){
+  if(l_state == LOGGING && log_index < LOG_STATUS_SIZE){
     log[log_index].timestamp = (int) X32_us_clock;
     log[log_index].mode = (int8_t) getMainState();
-    log[log_index].in_lift = (uint16_t) pc_lift;
-    log[log_index].in_roll = pc_roll;
-    log[log_index].in_pitch = pc_pitch;
-    log[log_index].in_yaw = pc_yaw;
+    log[log_index].in_lift = (uint16_t) lift;
+    log[log_index].in_roll = roll;
+    log[log_index].in_pitch = pitch;
+    log[log_index].in_yaw = yaw;
     log[log_index].ae1 = getEngine1();
     log[log_index].ae2 = getEngine2();
     log[log_index].ae3 = getEngine3();
     log[log_index].ae4 = getEngine4();
     log_index++;
-  }else{
+  } else if(l_state == LOGGING) {
     debug_printf("Done status logging.");
     l_state = READY_TO_SEND;
     log_index = 0;
@@ -64,13 +66,14 @@ LoggerStatus status_logger_send_log(){
 	if(l_state == READY_TO_SEND){
 		l_state = SENDING;
 		debug_printf("Start sending status log.");
+		debug_printf("Size LogStatus: %d", sizeof(LogStatus));
 	}
 
 	if((log_index < LOG_STATUS_SIZE) && (l_state == SENDING)){
 		if(uart_outbuffer_space() > BUFFERSIZE/2)
 		{
 			/*send log line*/
-			protocol_send_new_message(TYPE_LOG_TELEMETRY, msg_size, (void *) &log[log_index]);
+			protocol_send_new_message(TYPE_LOG_TELEMETRY, 14, (void *) &log[log_index]);
 			log_index++;
 		}
 	}

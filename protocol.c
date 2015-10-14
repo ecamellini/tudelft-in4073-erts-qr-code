@@ -104,7 +104,7 @@ bool protocol_parse_message() {
 		case TYPE_CONTROL:
 			if(checksum_right) {
 				//call other modules function, control bytes are send in order: lift, roll, pitch, yaw
-				#if TEST_MODE == 0
+				#if TEST_MODE != TEST_DATA
 					SetControls(
 						uart_get_byte(PAYLOAD_BYTE+2),
 						uart_get_byte(PAYLOAD_BYTE+3),

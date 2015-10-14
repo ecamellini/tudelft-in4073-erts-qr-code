@@ -3,7 +3,7 @@
 #include "x32.h"
 #include "main.h"
 #include "LazyTimer/LazyTimer.h"
-
+#include "Logger/status_logger.h"
 #include "pidcontroller.h"
 #include "debug.h"
 #include "filter.h"
@@ -151,11 +151,15 @@ void run(void){
 			break;
 		case SENSOR_LOGGER:
 			RunSensorLogger();
+			log_status_line();
 			SetNextTask();
 			break;
 		case SEND_LOG:
-			if(SensorLoggerSendLog() != SENDING){
-				setState(SAFE_MODE);
+			//send first Sensor logger, then status logger
+			if(SensorLoggerSendLog() == IDLE){
+				if(status_logger_send_log() == IDLE) {
+					setState(SAFE_MODE);
+				}
 			}
 			SetNextTask();
 			break;
