@@ -5,6 +5,7 @@
 #include "debug.h"
 #include "filter.h"
 #include "calibration.h"
+#include "Logger/status_logger.h"
 
 //static allocation of memmory for malloc calls
 char malloc_memory[1024];

@@ -58,9 +58,9 @@
 	#define led_on(N)			X32_leds |= 1<<N
 	#define led_off(N)			X32_leds &= ~(1<<N)
 	#define led_toggle(N)		X32_leds ^= 1<<N
-	#define led_all_on()		X32_leds = 0xFFFF
-	#define led_all_off()		X32_leds = 0x0000
-	#define led_all_toggle()	X32_leds ^= 0xFFFF
+	#define led_all_on(M)		X32_leds |= M
+	#define led_all_off(M)		X32_leds &= ~M
+	#define led_all_toggle(M)	X32_leds ^= M
 
 	#define	LED_1S_RATE			0
 	#define	LED_PC_COMM			1

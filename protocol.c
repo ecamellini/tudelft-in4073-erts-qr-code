@@ -6,10 +6,13 @@
 #include "pidcontroller.h"
 #include "EngineControl/EngineControl.h"
 #include "Logger/SensorLogger.h"
+#include "Logger/status_logger.h"
 #include "LazyTimer/LazyTimer.h"
 #include <stdlib.h>
 #include <stdio.h>
 
+byte MessageTypeSize[] = {5, 1, 10, 30, 26, 1, 0, 0, 28, 14};
+bool pc_connected = 0;
 
 void RunProtocol(void){
 	static LazyTimer com_timeout_timer;
@@ -17,10 +20,12 @@ void RunProtocol(void){
 	if(protocol_parse_message()){
 		ResetTimer(&com_timeout_timer);
 		led_toggle(LED_PC_COMM);
+		pc_connected = true;
 	}
 	else{
 		if(runTimer(&com_timeout_timer, 500)) {
 			led_off(LED_PC_COMM);
+			pc_connected = false;
 			PANIC();
 		}
 	}
@@ -142,9 +147,8 @@ bool protocol_parse_message() {
 					word(uart_get_byte(PAYLOAD_BYTE),uart_get_byte(PAYLOAD_BYTE+1)),
 					word(uart_get_byte(PAYLOAD_BYTE+2),uart_get_byte(PAYLOAD_BYTE+3)),
 					word(uart_get_byte(PAYLOAD_BYTE+4),uart_get_byte(PAYLOAD_BYTE+5)),
-					//todo replace 0's with comment when these params are implemented pc side, also change protocol.h:22 payload size
-					0, //word(uart_get_byte(PAYLOAD_BYTE+6),uart_get_byte(PAYLOAD_BYTE+7)),
-					0 //word(uart_get_byte(PAYLOAD_BYTE+8),uart_get_byte(PAYLOAD_BYTE+9))
+					word(uart_get_byte(PAYLOAD_BYTE+6),uart_get_byte(PAYLOAD_BYTE+7)),
+					word(uart_get_byte(PAYLOAD_BYTE+8),uart_get_byte(PAYLOAD_BYTE+9))
 				);
 
 			} else {
@@ -161,6 +165,7 @@ bool protocol_parse_message() {
 
 				//checksum is right, so call log module function to start logging
 				SensorLoggerStart();
+				status_logger_start();
 			}
 			break;
 

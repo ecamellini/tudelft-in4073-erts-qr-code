@@ -5,6 +5,7 @@
 #include "debug.h"
 #include "LazyTimer/LazyTimer.h"
 #include "Logger/SensorLogger.h"
+#include "Logger/status_logger.h"
 #include "protocol.h"
 #include "filter.h"
 #include "pidcontroller.h"
@@ -19,6 +20,9 @@
 static ProgramState MainState = SAFE_MODE;
 ProgramState nextState = 0;
 
+LoggerStatus s1;
+LoggerStatus s2;
+
 ProgramState getMainState(void){
 	return MainState;
 }
@@ -27,7 +31,7 @@ ProgramState getMainState(void){
 Function to exit the program and returning to the fpga boot_loader. */
 void end_program(){
 	debug_printf("QR program terminated.");
-	led_all_off();
+	led_all_off(0xFF);
 	exit(0);
 }
 
@@ -55,7 +59,7 @@ void RunStateMachine(void){
 	switch(nextState) {
 		case SAFE_MODE:
 			// safe state can only be entered if previous mode was panic or engine values are 0?
-			if(EnginesOff()) {
+			if(EnginesOff() && pc_connected) {
 				MainState = SAFE_MODE;
 				setSchedule(SafeMode);
 			}
@@ -112,7 +116,7 @@ void RunStateMachine(void){
 		case SEND_LOG_MODE:
 			//logs can only be send in safe mode, after sending logs state returns automatically to safe
 			if(MainState == SAFE_MODE) {
-				if(SensorLoggerStatus() == READY_TO_SEND){
+				if(SensorLoggerStatus() == READY_TO_SEND && status_logger_state() == READY_TO_SEND){
 					MainState = SEND_LOG_MODE;
 					setSchedule(SendLogMode);
 				}

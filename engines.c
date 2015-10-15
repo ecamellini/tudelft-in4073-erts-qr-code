@@ -4,13 +4,14 @@
 #include "Logger/SensorLogger.h"
 #include "debug.h"
 #include "filter.h"
+#include "protocol.h"
 #include "LazyTimer/LazyTimer.h"
 
 
 Engine e1, e2, e3, e4;
 static int EngineAdjustment = ENGINE_ADJUSTMENT;
 
-LazyTimer StateMachineTimer;
+LazyTimer panicTimer, ledTimer;
 
 void SetEngineAdjustement (int newVal){
 	EngineAdjustment = newVal;
@@ -104,17 +105,23 @@ void EnginePANIC(void){
     ENABLE_INTERRUPT(INTERRUPT_TIMER1);
 
 	SetEngineValues (0,0,0,0);
-	ResetTimer(&StateMachineTimer);
+	ResetTimer(&panicTimer);
+	ResetTimer(&ledTimer);
 }
 
 bool RunPanic(void){
-	if(EnginesOff()){
-		if(runTimer(&StateMachineTimer, 2000)){
+	if(EnginesOff() && pc_connected) {
+		if(runTimer(&panicTimer, 2000)){
 			Engines_init();
 			debug_printf("Panic resolved.");
-			ResetTimer(&StateMachineTimer);
+			led_all_off(0xF0);
+			ResetTimer(&panicTimer);
 			return true;
 		}
+	} else if(runTimer(&ledTimer, 500)) {
+		//blink all leds during panic!
+		led_all_toggle(0xF0);
+		ResetTimer(&ledTimer);
 	}
 	return false;
 }
