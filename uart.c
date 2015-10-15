@@ -4,6 +4,14 @@
 #include "main.h"
 #include "debug.h"
 
+byte snd_byte_cnt = 0;
+byte fifo[BUFFERSIZE] = {0};
+int	iptr = 0, optr = 0;
+
+byte sndbuf[BUFFERSIZE] = {0};
+int	isndptr = 0, osndptr = 0;
+bool sndready = 0;
+
 /*------------------------------------------------------------------
  * uart_init -- init the uart for communication with the pc
  *------------------------------------------------------------------
@@ -197,12 +205,21 @@ void uart_send_byte(byte b) {
 
 void uart_putchar() {
 	#if DEBUG_MODE == DEBUG_MODE_PROTOCOL
-		sndready = false;
-		if(isndptr != osndptr && X32_rs232_write) {
-			putchar(sndbuf[osndptr]);
-			osndptr = (osndptr + 1) % BUFFERSIZE;
-		} else {
-			sndready = true;
+		if(snd_byte_cnt++ < SND_SEQUENTLY_BYTES) {
+			sndready = false;
+			if(isndptr != osndptr && X32_rs232_write) {
+				DISABLE_INTERRUPT(INTERRUPT_PRIMARY_TX);
+				putchar(sndbuf[osndptr]);
+				osndptr = (osndptr + 1) % BUFFERSIZE;
+				ENABLE_INTERRUPT(INTERRUPT_PRIMARY_TX);
+			} else {
+				sndready = true;
+			}
 		}
 	#endif
+}
+
+void uart_start_snd() {
+	snd_byte_cnt = 0;
+	uart_putchar();
 }

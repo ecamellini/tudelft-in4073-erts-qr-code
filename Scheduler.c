@@ -181,7 +181,7 @@ void run(void){
 			}
 
 			/*do timing calculations*/
-
+			uart_start_snd();
 			SetNextTask();
 			START_MEASURE;/*Start timing the amount of time spent in sleep mode, hacky but intentional*/
 			break;

@@ -31,7 +31,7 @@ ProgramState getMainState(void){
 Function to exit the program and returning to the fpga boot_loader. */
 void end_program(){
 	debug_printf("QR program terminated.");
-	led_all_off();
+	led_all_off(0xFF);
 	exit(0);
 }
 
@@ -58,7 +58,7 @@ void RunStateMachine(void){
 	switch(nextState) {
 		case SAFE_MODE:
 			// safe state can only be entered if previous mode was panic or engine values are 0?
-			if(EnginesOff()) {
+			if(EnginesOff() && pc_connected) {
 				MainState = SAFE_MODE;
 				setSchedule(SafeMode);
 			}

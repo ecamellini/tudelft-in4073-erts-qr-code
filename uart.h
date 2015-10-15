@@ -5,12 +5,8 @@
 
 	// RX FIFO
 	#define BUFFERSIZE 300
-	byte	fifo[BUFFERSIZE];
-	int		iptr, optr;
 
-	byte 	sndbuf[BUFFERSIZE] = {0};
-	int		isndptr, osndptr;
-	bool 	sndready;
+	#define SND_SEQUENTLY_BYTES		10
 
 	// define the functions
 	void uart_init(void);
@@ -28,5 +24,6 @@
 	int uart_checksum(int, int);
 	void uart_send_byte(byte);
 	void uart_putchar(void);
+	void uart_start_snd(void);
 
 #endif

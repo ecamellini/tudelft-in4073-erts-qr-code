@@ -11,6 +11,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+byte MessageTypeSize[] = {5, 1, 10, 30, 26, 1, 0, 0, 28, 14};
+bool pc_connected = 0;
 
 void RunProtocol(void){
 	static LazyTimer com_timeout_timer;
@@ -18,10 +20,12 @@ void RunProtocol(void){
 	if(protocol_parse_message()){
 		ResetTimer(&com_timeout_timer);
 		led_toggle(LED_PC_COMM);
+		pc_connected = true;
 	}
 	else{
 		if(runTimer(&com_timeout_timer, 500)) {
 			led_off(LED_PC_COMM);
+			pc_connected = false;
 			PANIC();
 		}
 	}
