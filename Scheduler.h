@@ -37,7 +37,7 @@ typedef enum {	START,					// Starts all timers for monitoring of the current sch
 				SLEEP                	// Check if the state of the QR is changed and wait until its time to do the next loop
 } Tasks;
 
-EXTERN Tasks YawControlMode[] 	= {START, YAW_CONTROL, ENGINE_CONTROL, FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
+EXTERN Tasks YawControlMode[] 	= {START, YAW_CONTROL, FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
 EXTERN Tasks ManualMode[] 		= {START, ENGINE_CONTROL, FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
 EXTERN Tasks SafeMode[]			= {START, FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
 EXTERN Tasks PanicMode [] 		= {START, PANIC_, PROTOCOL, FINISHED, SLEEP};
