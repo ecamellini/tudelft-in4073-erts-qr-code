@@ -19,7 +19,9 @@
 	#define TYPE_LOG_TELEMETRY  10
 
 	//define the size of the message types
-	byte MessageTypeSize[] = {5, 1, 10, 30, 26, 1, 0, 0, 28, 32};
+
+	extern byte MessageTypeSize[];
+	extern bool pc_connected;
 
 	typedef struct message {
 		byte startbyte;

@@ -6,10 +6,13 @@
 #include "pidcontroller.h"
 #include "EngineControl/EngineControl.h"
 #include "Logger/SensorLogger.h"
+#include "Logger/status_logger.h"
 #include "LazyTimer/LazyTimer.h"
 #include <stdlib.h>
 #include <stdio.h>
 
+byte MessageTypeSize[] = {5, 1, 10, 30, 26, 1, 0, 0, 28, 14};
+bool pc_connected = 0;
 
 void RunProtocol(void){
 	static LazyTimer com_timeout_timer;
@@ -17,10 +20,12 @@ void RunProtocol(void){
 	if(protocol_parse_message()){
 		ResetTimer(&com_timeout_timer);
 		led_toggle(LED_PC_COMM);
+		pc_connected = true;
 	}
 	else{
 		if(runTimer(&com_timeout_timer, 500)) {
 			led_off(LED_PC_COMM);
+			pc_connected = false;
 			PANIC();
 		}
 	}
@@ -103,7 +108,7 @@ bool protocol_parse_message() {
 		case TYPE_CONTROL:
 			if(checksum_right) {
 				//call other modules function, control bytes are send in order: lift, roll, pitch, yaw
-				#if TEST_MODE == 0
+				#if TEST_MODE != TEST_DATA
 					SetControls(
 						uart_get_byte(PAYLOAD_BYTE+2),
 						uart_get_byte(PAYLOAD_BYTE+3),
@@ -160,6 +165,7 @@ bool protocol_parse_message() {
 
 				//checksum is right, so call log module function to start logging
 				SensorLoggerStart();
+				status_logger_start();
 			}
 			break;
 

@@ -34,7 +34,9 @@ void message_printf(const char* fmt, ...) {
 	#if DEBUG_MODE == DEBUG_MODE_DIRECT
 		printf("%s\n\r", debug_buffer);
 	#else
-		protocol_send_new_message(TYPE_DEBUG, ret, debug_buffer);
+		if(uart_outbuffer_space() > 40) {
+			protocol_send_new_message(TYPE_DEBUG, ret, debug_buffer);
+		}
 	#endif
 }
 
