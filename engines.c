@@ -73,6 +73,7 @@ void isr_timer(void)
 		timestamps[SensorWriteIndex] = X32_us_clock;
 
     	(SensorWriteIndex == SENSOR_BUFFER_SIZE-1)?(SensorWriteIndex = 0):(SensorWriteIndex++);
+    	KickMain = true;
 }
 
 void isr_panic_timer(void)
@@ -86,6 +87,8 @@ void isr_panic_timer(void)
 	X32_QR_a1 = e2.real;
 	X32_QR_a2 = e3.real;
 	X32_QR_a3 = e4.real;
+
+	KickMain = true;
 }
 
 void Engines_init(void){
