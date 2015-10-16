@@ -9,6 +9,15 @@ void printControlValues(void);
 
 #define MIN_ENGINE_VALUE 250
 
+#undef EXTERN /*nessesary if more .h files with global declarations are in the code*/
+#ifdef FILTER_ENGINECONTROL_DEFENITIONS
+#define EXTERN
+#else
+#define EXTERN extern
+#endif
+
+EXTERN short Liftoff = 0;
+
 /*telemetry functions*/
 short getCurrRoll(void);
 short getCurrPitch(void);

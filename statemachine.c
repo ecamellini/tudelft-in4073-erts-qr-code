@@ -49,6 +49,7 @@ void setState(uint8_t state) {
 
 void RunStateMachine(void){
 	ProgramState currentState = MainState;
+	ProgramState currentNextState = nextState;
 
 	//save compute power if state does not have to be changed
 	if(nextState == MainState) {
@@ -92,16 +93,24 @@ void RunStateMachine(void){
 			if((MainState == SAFE_MODE) && (is_calibrated())) {
 				setSchedule(YawControlMode);
 				MainState = YAW_CONTROL_MODE;
-				if(TEST_MODE) {
+				if(TEST_MODE == TEST_DATA) {
 					debug_printf("TEST_MODE enabled");
 				}
 			} else {
-				debug_printf("not calibrated!/Not SafeMode!");
+				debug_printf("Not calibrated/in SAFE_MODE!");
 			}
 			break;
 
 		case FULL_CONTROL_MODE:
-			//Remember to check for calibration
+			if((MainState == SAFE_MODE) && (is_calibrated())) {
+				setSchedule(FullControlMode);
+				MainState = FULL_CONTROL_MODE;
+				if(TEST_MODE == TEST_DATA) {
+					debug_printf("TEST_MODE enabled");
+				}
+			} else {
+				debug_printf("Not calibrated/in SAFE_MODE!");
+			}
 			break;
 
 		case SEND_LOG_MODE:
@@ -130,6 +139,9 @@ void RunStateMachine(void){
 		debug_printf("%d->%d", currentState, MainState);
 	}
 
-	//reset next state, choice for new state should not be remembered if requirements were not reached
-	nextState = MainState;
+	//reset next state if not set in this function
+	//choice for new state should not be remembered if requirements were not reached
+	if(currentNextState == nextState) {
+		nextState = MainState;
+	}
 }

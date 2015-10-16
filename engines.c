@@ -6,7 +6,7 @@
 #include "filter.h"
 #include "protocol.h"
 #include "LazyTimer/LazyTimer.h"
-
+#include "EngineControl/EngineControl.h"
 
 Engine e1, e2, e3, e4;
 static int EngineAdjustment = ENGINE_ADJUSTMENT;
@@ -27,34 +27,42 @@ void isr_timer(void)
 		//(e4.real > e4.EngineSetpoint) ? (e4.real -= EngineAdjustment) : (e4.real += EngineAdjustment);
 
 		// this way it's also possible to keep engines at 0 (needed for enginesOff())
-        if(e1.real > e1.EngineSetpoint) {
-        	e1.real -= EngineAdjustment;
-        } else if(e1.real < e1.EngineSetpoint) {
-        	e1.real += EngineAdjustment;
-        }
-
-        if(e2.real > e2.EngineSetpoint) {
-			e2.real -= EngineAdjustment;
-		} else if(e2.real < e2.EngineSetpoint) {
-			e2.real += EngineAdjustment;
+		if(Liftoff){
+			e1.real = e1.EngineSetpoint;
+			e2.real = e2.EngineSetpoint;
+			e3.real = e3.EngineSetpoint;
+			e4.real = e4.EngineSetpoint;
 		}
+		else{
+			if(e1.real > e1.EngineSetpoint) {
+				e1.real -= EngineAdjustment;
+			} else if(e1.real < e1.EngineSetpoint) {
+				e1.real += EngineAdjustment;
+			}
 
-        if(e3.real > e3.EngineSetpoint) {
-			e3.real -= EngineAdjustment;
-		} else if(e3.real < e3.EngineSetpoint) {
-			e3.real += EngineAdjustment;
+			if(e2.real > e2.EngineSetpoint) {
+				e2.real -= EngineAdjustment;
+			} else if(e2.real < e2.EngineSetpoint) {
+				e2.real += EngineAdjustment;
+			}
+
+			if(e3.real > e3.EngineSetpoint) {
+				e3.real -= EngineAdjustment;
+			} else if(e3.real < e3.EngineSetpoint) {
+				e3.real += EngineAdjustment;
+			}
+
+			if(e4.real > e4.EngineSetpoint) {
+				e4.real -= EngineAdjustment;
+			} else if(e4.real < e4.EngineSetpoint) {
+				e4.real += EngineAdjustment;
+			}
+
+			X32_QR_a0 = e1.real;
+			X32_QR_a1 = e2.real;
+			X32_QR_a2 = e3.real;
+			X32_QR_a3 = e4.real;
 		}
-
-        if(e4.real > e4.EngineSetpoint) {
-			e4.real -= EngineAdjustment;
-		} else if(e4.real < e4.EngineSetpoint) {
-			e4.real += EngineAdjustment;
-		}
-
-    	X32_QR_a0 = e1.real;
-    	X32_QR_a1 = e2.real;
-    	X32_QR_a2 = e3.real;
-    	X32_QR_a3 = e4.real;
 
     	sensors[0][SensorWriteIndex] = X32_QR_s0;
     	sensors[1][SensorWriteIndex] = X32_QR_s1;

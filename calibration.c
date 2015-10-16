@@ -9,6 +9,7 @@
 #include "main.h"
 #include "string.h"
 #include "pidtester.h"
+#include "pidcontroller.h"
 
 static bool isCalibrated = 0;
 
@@ -31,14 +32,14 @@ void RunCalibration(void){
     	oldCalibrationVal = sensor_offsets[i];
     	for(j = 0; j < 100; j++){
 			#if TEST_MODE == SENSOR_DATA
-    			sumOfOutputs += sensors[i][SensorWriteIndex] + oldCalibrationVal;
+    			sumOfOutputs += sensors[i][SensorWriteIndex];
 			#else
-    			sumOfOutputs += filterOutput[i][j] + oldCalibrationVal;
+    			sumOfOutputs += fp_int_si(filterOutput[i][j], 12) - oldCalibrationVal;
 			#endif
 	    }
 	    sensor_offsets[i] = sumOfOutputs / 100;
     }
-
+		print_offsets();
     isCalibrated = true;
 }
 
@@ -51,7 +52,6 @@ void print_offsets(void){
   for(i = 0; i < 6; i++){
     debug_printf("%d ", sensor_offsets[i]);
   }
-  debug_printf("\n");
 }
 
 

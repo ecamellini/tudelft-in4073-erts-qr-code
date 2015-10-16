@@ -9,7 +9,7 @@ SENS_GYRO_YAW = 6;
 
 x = 1:data_length;
 zero_sig = zeros(1,data_length);
-setpoints = 50*sin(0.02*x);
+setpoints = [zeros(1,100), 50*ones(1,100), zeros(1,data_length-200)]; %50*sin(0.02*x);
 
 %convert to string and plot
 strdata = sprintf('%.0f,', setpoints);
@@ -19,15 +19,15 @@ clf;hold on;
 plot(x,setpoints);
 
 noise_s = awgn(zero_sig, 15, 10);
-sensor_g = setpoints + 30*sin(0.15*x); % + noise_s
-sensor_a = diff(setpoints + 30*sin(0.15*x))*5;
+sensor_g = 20*sin(0.15*x) + setpoints; % + noise_s
+sensor_a = diff(sensor_g)*5;
 
 %convert to string and plot
 sensorsstr = {6};
 for i = 1: 1 : data_length
-    if i == SENS_ACC_YAW
+    if i == SENS_ACC_ROLL
         sensorsstr{i} = sprintf('%.0f,', sensor_a);
-    elseif i == SENS_GYRO_YAW
+    elseif i == SENS_GYRO_ROLL
         sensorsstr{i} = sprintf('%.0f,', sensor_g);
     else
         % default: noise
@@ -48,4 +48,4 @@ plot(x(1:size(csv(:,5))), csv(:,5));
 plot(x(1:size(csv(:,6))), csv(:,6));
 legend();
 
-legend('Setpoints','Sensor gyro','Sensor acc', 'Engine 1', 'Engine 2', 'Engine 3', 'Engine 4', 'Yaw calculated');
+legend('Setpoints','Sensor gyro','Sensor acc', 'Engine 1', 'Engine 2', 'Engine 3', 'Engine 4', 'Calculated yaw/pitch/roll');
