@@ -213,7 +213,7 @@ static void _pid_roll_controller() {
 		phi = phi + fp_mul_fi(roll_r, P2PHI, PID_PREC);
 		//corrections based on constants C1 and C2
 		phi = phi - (phi - FILTER_VAL(SENS_ACC_PITCH)) / C1pr;
-		p_bias = p_bias + (phi - FILTER_VAL(SENS_ACC_PITCH), PID_PREC) / C2pr;
+		p_bias = p_bias + (phi - FILTER_VAL(SENS_ACC_PITCH)) / C2pr;
 	#else
 		roll_r = fp_from_int(FILTER_VAL(SENS_GYRO_PITCH) - p_bias, PID_PREC);
 		//kalman filter prediction, phi
