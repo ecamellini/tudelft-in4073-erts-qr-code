@@ -35,7 +35,7 @@ int C2pr = 1000000;
 int test_mode_cnt = 0;
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * Sets the pid controller parameters, actually, only the pd parameters
  */
 void pid_set_params(int Py_n, int P1pr_n, int P2pr_n, int C1pr_n, int C2pr_n) {
@@ -53,7 +53,7 @@ void pid_set_params(int Py_n, int P1pr_n, int P2pr_n, int C1pr_n, int C2pr_n) {
 }
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * Calculates corrected yaw value and updates engine values
  */
 void pid_yaw_control() {
@@ -75,7 +75,7 @@ void pid_yaw_control() {
 
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * Calculates corrected values for yaw, pitch and roll. Depends on pid_yaw_control().
  */
 void pid_full_control() {
@@ -108,7 +108,7 @@ void pid_full_control() {
 }
 
 /*
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * Calculates the corrected yaw by using a PD controller and one of the gyroscope sensors.
  */
 static void _pid_yaw_controller() {
@@ -116,7 +116,11 @@ static void _pid_yaw_controller() {
 	//char buf[15];
 
 	//P controller without FixedPoint vars, new_yaw = Py*error
-	error = fp_from_int((yaw - FILTER_VAL(SENS_GYRO_YAW)), PID_PREC);
+	#if TEST_MODE == FILTER_DATA
+		error = fp_from_int(yaw, PID_PREC) - FILTER_VAL(SENS_GYRO_YAW);
+	#else
+		error = fp_from_int((yaw - FILTER_VAL(SENS_GYRO_YAW)), PID_PREC);
+	#endif
 	new_yaw = fp_mul_fi(Py.n, error, PID_PREC);
 
 	//fp_print(&new_yaw, buf);
@@ -128,7 +132,7 @@ static void _pid_yaw_controller() {
 
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  */
 /*static void _pid_pitch_roll_controller(short *cresult, byte gyro_sensor, byte acc_sensor) {
 
@@ -156,7 +160,7 @@ static void _pid_yaw_controller() {
 }*/
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * This function is the implementation of a cascaded P-controller with an kalman filter.
  */
 static void _pid_pitch_controller() {
@@ -172,12 +176,22 @@ static void _pid_pitch_controller() {
 
 	// Kalman for pitch_r, phi
 	//calculate actual expected pitch rate
-	pitch_r = fp_from_int(FILTER_VAL(SENS_GYRO_PITCH) - p_bias, PID_PREC);
-	//kalman filter prediction, phi
-	phi = phi + fp_mul_fi(pitch_r, P2PHI, PID_PREC);
-	//corrections based on constants C1 and C2
-	phi = phi - (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH), PID_PREC)) / C1pr;
-	p_bias = p_bias + (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH), PID_PREC)) / C2pr;
+	#if TEST_MODE == FILTER_DATA
+		pitch_r = FILTER_VAL(SENS_GYRO_PITCH) - fp_from_int(p_bias, PID_PREC);
+		//kalman filter prediction, phi
+		phi = phi + fp_mul_fi(pitch_r, P2PHI, PID_PREC);
+		//corrections based on constants C1 and C2
+		phi = phi - (phi - FILTER_VAL(SENS_ACC_PITCH)) / C1pr;
+		p_bias = p_bias + (phi - FILTER_VAL(SENS_ACC_PITCH)) / C2pr;
+	#else
+		pitch_r = fp_from_int(FILTER_VAL(SENS_GYRO_PITCH) - p_bias, PID_PREC);
+		//kalman filter prediction, phi
+		phi = phi + fp_mul_fi(pitch_r, P2PHI, PID_PREC);
+		//corrections based on constants C1 and C2
+		phi = phi - (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH), PID_PREC)) / C1pr;
+		p_bias = p_bias + (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH), PID_PREC)) / C2pr;
+	#endif
+
 	// Use p, phi in cascaded P controller
 	new_pitch = fp_mul_fi(P1pr.n, (pitch - phi), PID_PREC) - fp_mul_fi(P2pr.n, pitch_r, PID_PREC);
 
@@ -185,7 +199,7 @@ static void _pid_pitch_controller() {
 }
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * Exactly the same function as _pid_pitch_controller, it is not one function because they have their own static variables
  * and using a stuct to save all the data for pitch and roll separately is slower.
  */
@@ -193,14 +207,22 @@ static void _pid_roll_controller() {
 	static int roll_r = 0, p_bias = 0, phi = 0;
 	int new_roll;
 
-	// Kalman for pitch_r, phi
-	//calculate actual expected pitch rate
-	roll_r = fp_from_int(FILTER_VAL(SENS_GYRO_ROLL) - p_bias, PID_PREC);
-	//kalman filter prediction, phi
-	phi = phi + fp_mul_fi(roll_r, P2PHI, PID_PREC);
-	//corrections based on constants C1 and C2
-	phi = phi - (phi - fp_from_int(FILTER_VAL(SENS_ACC_ROLL), PID_PREC)) / C1pr;
-	p_bias = p_bias + (phi - fp_from_int(FILTER_VAL(SENS_ACC_ROLL), PID_PREC)) / C2pr;
+	#if TEST_MODE == FILTER_DATA
+		roll_r = FILTER_VAL(SENS_GYRO_PITCH) - fp_from_int(p_bias, PID_PREC);
+		//kalman filter prediction, phi
+		phi = phi + fp_mul_fi(roll_r, P2PHI, PID_PREC);
+		//corrections based on constants C1 and C2
+		phi = phi - (phi - FILTER_VAL(SENS_ACC_PITCH)) / C1pr;
+		p_bias = p_bias + (phi - FILTER_VAL(SENS_ACC_PITCH)) / C2pr;
+	#else
+		roll_r = fp_from_int(FILTER_VAL(SENS_GYRO_PITCH) - p_bias, PID_PREC);
+		//kalman filter prediction, phi
+		phi = phi + fp_mul_fi(roll_r, P2PHI, PID_PREC);
+		//corrections based on constants C1 and C2
+		phi = phi - (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH))) / C1pr;
+		p_bias = p_bias + (phi - fp_from_int(FILTER_VAL(SENS_ACC_PITCH), PID_PREC)) / C2pr;
+	#endif
+
 	// Use p, phi in cascaded P controller
 	new_roll = fp_mul_fi(P1pr.n, (pitch - phi), PID_PREC) - fp_mul_fi(P2pr.n, roll_r, PID_PREC);
 

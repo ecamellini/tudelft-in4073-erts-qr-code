@@ -9,7 +9,8 @@
 #include "main.h"
 #include "string.h"
 #include "pidtester.h"
-#include "fixedpoint.c"
+#include "pidcontroller.h"
+
 
 static bool isCalibrated = 0;
 

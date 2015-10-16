@@ -5,14 +5,14 @@
 #ifndef PIDCONTROLLER_H
 #define PIDCONTROLLER_H
 
-	#define PID_PREC	14		//default precision
+	#define PID_PREC	12		//default precision
 	#define P2PHI		(int)fp_from_int(0.008,PID_PREC) //(max_gyro/max_acc)*(avg(area of 90 deg movement)/(time of movement * controller frequency)
 	#define PID_DT		(int)fp_from_int(1/500,PID_PREC) //dt is now fixed, controller runs at 500Hz
 
 	#if TEST_MODE == TEST_DATA
 		#define FILTER_VAL(X)		test_filter_data[X][test_read_index]
 	#elif TEST_MODE ==  SENSOR_DATA
-		#define FILTER_VAL(X)		(sensors[X][SensorWriteIndex] - sensor_offsets[X])*5
+		#define FILTER_VAL(X)		(sensors[X][SensorWriteIndex] - sensor_offsets[X])*6
 	#else
 		#define FILTER_VAL(X)		filterOutput[X][filterReadIndex[X]]
 	#endif
