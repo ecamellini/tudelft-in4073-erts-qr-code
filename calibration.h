@@ -12,6 +12,7 @@
 /*this value should be fixed point*/
 EXTERN int sensor_offsets[6] = { 500, 500, 400, 400, 400, 400 };
 
+
 void calibration_init(void);
 void RunCalibration(void);
 void print_offsets(void);

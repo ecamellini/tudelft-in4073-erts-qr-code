@@ -33,7 +33,7 @@ void RunCalibration(void){
 			#if TEST_MODE == SENSOR_DATA
     			sumOfOutputs += sensors[i][SensorWriteIndex];
 			#else
-    			sumOfOutputs += filterOutput[i][j] - oldCalibrationVal;
+    			sumOfOutputs += fp_int_si(filterOutput[i][j], 12) - oldCalibrationVal;
 			#endif
 	    }
 	    sensor_offsets[i] = sumOfOutputs / 100;
