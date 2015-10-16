@@ -124,6 +124,14 @@ void run(void){
 			STOP_MEASURE;
 			SetNextTask();
 			break;
+
+		case FULL_CONTROL:
+			START_MEASURE;
+			pid_full_control();
+			STOP_MEASURE;
+			SetNextTask();
+			break;
+
 		case PITCH_CONTROL:
 
 			SetNextTask();

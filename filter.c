@@ -58,7 +58,7 @@ bool runButterworth_2_10(int SensorNr){
 	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
 
 	if(readIndex != SensorWriteIndex){
-		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex],10) - sensor_offsets[SensorNr];
+		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensor_offsets[SensorNr],10);
 
 		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0_2_10, x0[SensorNr], 10)
 								           +fp_mul_fsi2(A1_2_10, x1[SensorNr], 10) + fp_mul_fsi2(A2_2_10 ,x2[SensorNr], 10)
@@ -81,7 +81,7 @@ bool runButterworth_1_10(int SensorNr){
 	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
 
 	if(readIndex != SensorWriteIndex){
-		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex],12) - sensor_offsets[SensorNr];
+		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensor_offsets[SensorNr],12);
 
 		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0_1_10, x0[SensorNr], 12) +
 											fp_mul_fsi2(A1_1_10, x1[SensorNr], 12) -

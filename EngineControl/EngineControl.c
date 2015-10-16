@@ -1,3 +1,5 @@
+#define FILTER_ENGINECONTROL_DEFENITIONS
+
 #include "../EngineControl/EngineControl.h"
 #include "../EngineControl/MathMacros.h"
 #include "../debug.h"
@@ -11,7 +13,6 @@ short roll = 0; 	/*side angle - min = -45 degrees, max = 45 degrees*/
 short pitch = 0; 	/*forward/backward angle - min = -45 degrees, max = 45 degrees*/
 short yaw = 0; 	/*twist - min = turn left, max is turn right*/
 short lift = 0;
-short Liftoff = 0;
 
 void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
 	//set_current_inputs((uint16_t) Lift, (int8_t) Roll, (int8_t) Pitch, (int8_t) Yaw);
@@ -56,10 +57,9 @@ void calculateEngineValues(short roll, short pitch, short yaw, short lift) {
 	if(lift > MIN_ENGINE_VALUE){
 		Liftoff = 1;
 	}
-	else
-		if (lift < MIN_ENGINE_VALUE){
-			Liftoff = 0;
-		}
+	else if (lift < MIN_ENGINE_VALUE){
+		Liftoff = 0;
+	}
 
 	if(Liftoff){
 		CLAMP(ae1,MIN_ENGINE_VALUE,0x3ff);
