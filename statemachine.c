@@ -83,33 +83,33 @@ void RunStateMachine(void){
 			break;
 
 		case CALIBRATION_MODE:
-			if(MainState == SAFE_MODE) {
+			if((MainState == SAFE_MODE) && controlsZero()) {
 				MainState = CALIBRATION_MODE;
 				setSchedule(CalibrationMode);
 			}
 			break;
 
 		case YAW_CONTROL_MODE:
-			if((MainState == SAFE_MODE) && (is_calibrated())) {
+			if((MainState == SAFE_MODE) && is_calibrated() && controlsZero()) {
 				setSchedule(YawControlMode);
 				MainState = YAW_CONTROL_MODE;
 				if(TEST_MODE == TEST_DATA) {
 					debug_printf("TEST_MODE enabled");
 				}
 			} else {
-				debug_printf("Not calibrated/in SAFE_MODE!");
+				debug_printf("Not calibrated or controls are not zero!");
 			}
 			break;
 
 		case FULL_CONTROL_MODE:
-			if((MainState == SAFE_MODE) && (is_calibrated())) {
+			if((MainState == SAFE_MODE) && is_calibrated() && controlsZero()) {
 				setSchedule(FullControlMode);
 				MainState = FULL_CONTROL_MODE;
 				if(TEST_MODE == TEST_DATA) {
 					debug_printf("TEST_MODE enabled");
 				}
 			} else {
-				debug_printf("Not calibrated/in SAFE_MODE!");
+				debug_printf("Not calibrated or controls are not zero!");
 			}
 			break;
 

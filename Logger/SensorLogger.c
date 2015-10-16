@@ -12,7 +12,7 @@ Log500Hz * LogPtr = &Log[0];
 LoggerStatus logStatus = IDLE;
 unsigned char loggerReadIndex;
 unsigned char dataIndex;
-LogSelect logSelect = SENSORS;
+LogSelect logSelect = FILTERS;
 
 LoggerStatus SensorLoggerStatus(void){
 	return logStatus;
