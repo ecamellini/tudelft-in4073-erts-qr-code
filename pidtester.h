@@ -5,7 +5,7 @@
 	#define TEST_DATA	1
 	#define SENSOR_DATA	2
 
-	#define TEST_MODE		SENSOR_DATA
+	#define TEST_MODE		FILTER_DATA
 	#define TEST_DATA_L 	250
 
 	#define TEST_MODE_DIV	50

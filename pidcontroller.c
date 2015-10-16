@@ -35,7 +35,7 @@ int C2pr = 1000000;
 int test_mode_cnt = 0;
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * Sets the pid controller parameters, actually, only the pd parameters
  */
 void pid_set_params(int Py_n, int P1pr_n, int P2pr_n, int C1pr_n, int C2pr_n) {
@@ -53,7 +53,7 @@ void pid_set_params(int Py_n, int P1pr_n, int P2pr_n, int C1pr_n, int C2pr_n) {
 }
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * Calculates corrected yaw value and updates engine values
  */
 void pid_yaw_control() {
@@ -75,7 +75,7 @@ void pid_yaw_control() {
 
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * Calculates corrected values for yaw, pitch and roll. Depends on pid_yaw_control().
  */
 void pid_full_control() {
@@ -108,7 +108,7 @@ void pid_full_control() {
 }
 
 /*
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * Calculates the corrected yaw by using a PD controller and one of the gyroscope sensors.
  */
 static void _pid_yaw_controller() {
@@ -116,7 +116,11 @@ static void _pid_yaw_controller() {
 	//char buf[15];
 
 	//P controller without FixedPoint vars, new_yaw = Py*error
-	error = fp_from_int((yaw - FILTER_VAL(SENS_GYRO_YAW)), PID_PREC);
+	#if TEST_MODE == FILTER_DATA
+		error = fp_from_int(yaw, PID_PREC) - FILTER_VAL(SENS_GYRO_YAW);
+	#else
+		error = fp_from_int((yaw - FILTER_VAL(SENS_GYRO_YAW)), PID_PREC);
+	#endif
 	new_yaw = fp_mul_fi(Py.n, error, PID_PREC);
 
 	//fp_print(&new_yaw, buf);
@@ -128,7 +132,7 @@ static void _pid_yaw_controller() {
 
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  */
 /*static void _pid_pitch_roll_controller(short *cresult, byte gyro_sensor, byte acc_sensor) {
 
@@ -156,7 +160,7 @@ static void _pid_yaw_controller() {
 }*/
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * This function is the implementation of a cascaded P-controller with an kalman filter.
  */
 static void _pid_pitch_controller() {
@@ -185,7 +189,7 @@ static void _pid_pitch_controller() {
 }
 
 /**
- * Author: Corniël Joosse
+ * Author: Corniï¿½l Joosse
  * Exactly the same function as _pid_pitch_controller, it is not one function because they have their own static variables
  * and using a stuct to save all the data for pitch and roll separately is slower.
  */
