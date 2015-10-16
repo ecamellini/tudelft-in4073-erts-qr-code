@@ -9,6 +9,7 @@
 #include "main.h"
 #include "string.h"
 #include "pidtester.h"
+#include "fixedpoint.c"
 
 static bool isCalibrated = 0;
 
@@ -41,7 +42,6 @@ void RunCalibration(void){
 		print_offsets();
     isCalibrated = true;
 }
-
 
 /*__Author: Eric Camellini__
 Prints the current sensor offsets. */
