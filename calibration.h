@@ -10,7 +10,9 @@
 #endif
 
 /*this value should be fixed point*/
-EXTERN int sensor_offsets[6] = { 500, 500, 400, 400, 400, 400 };
+
+EXTERN int sensor_offsets[6] = { 0, 0, 0, 0, 0, 0 };
+EXTERN int sensorBaseOffsets[6] = { 500, 500, 400, 400, 400, 400};
 
 
 void calibration_init(void);

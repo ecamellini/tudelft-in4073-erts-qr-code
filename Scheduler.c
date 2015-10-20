@@ -13,6 +13,7 @@
 #include "EngineControl/EngineControl.h"
 #include "Logger/SensorLogger.h"
 #include "engines.h"
+#include "string.h"
 
 
 typedef struct functionTime{
@@ -41,15 +42,17 @@ unsigned int ttg = 0;
 static Tasks * currentScheduleStart;
 static Tasks * currentScedule;
 
-unsigned int avgLoopTime = 0;
 unsigned int SlowTime = 0;
-int jaaaa = 0;
+
+void resetTimingStatistics(void){
+	memset(&taskStatistics[0], 0, sizeof(taskStatistics));
+}
 
 void sendTelemetry(void){
 	telemetryData telMsg;
 
 	if(uart_outbuffer_space() > 30){
-		telMsg.avgLoopTime = taskStatistics[FILTERING].executionTime;
+		telMsg.avgLoopTime = 2000 - (taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
 		telMsg.maxLoopTime = SlowTime;
 		telMsg.currActualRoll = getCurrRoll();
 		telMsg.currActualPich = getCurrPitch();
@@ -79,15 +82,15 @@ void debugging_stuff(void){
 		ResetTimer(&oneSecondTimer);
 	}
 
-	if(runTimer(&tenSecondTimer, 10000)){
-		ResetTimer(&tenSecondTimer);
-		debug_printf("filter: %d x %d", taskStatistics[FILTERING].nrOfExecutions, taskStatistics[FILTERING].totalExecutionTime/taskStatistics[FILTERING].nrOfExecutions);
-		debug_printf("protocol: %d x %d", taskStatistics[PROTOCOL].nrOfExecutions, taskStatistics[PROTOCOL].totalExecutionTime/taskStatistics[PROTOCOL].nrOfExecutions);
-		debug_printf("sleep: %d x %d", taskStatistics[SLEEP].nrOfExecutions, taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
-		debug_printf("sleep: %d x %d", taskStatistics[YAW_CONTROL].nrOfExecutions, taskStatistics[YAW_CONTROL].totalExecutionTime/taskStatistics[YAW_CONTROL].nrOfExecutions);
-		printEngineValues();
-		debug_printf(" ");
-	}
+//	if(runTimer(&tenSecondTimer, 10000)){
+//		ResetTimer(&tenSecondTimer);
+//		debug_printf("filter: %d x %d", taskStatistics[FILTERING].nrOfExecutions, taskStatistics[FILTERING].totalExecutionTime/taskStatistics[FILTERING].nrOfExecutions);
+//		debug_printf("protocol: %d x %d", taskStatistics[PROTOCOL].nrOfExecutions, taskStatistics[PROTOCOL].totalExecutionTime/taskStatistics[PROTOCOL].nrOfExecutions);
+//		debug_printf("sleep: %d x %d", taskStatistics[SLEEP].nrOfExecutions, taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
+//		debug_printf("sleep: %d x %d", taskStatistics[YAW_CONTROL].nrOfExecutions, taskStatistics[YAW_CONTROL].totalExecutionTime/taskStatistics[YAW_CONTROL].nrOfExecutions);
+//		printEngineValues();
+//		debug_printf(" ");
+//	}
 }
 
 
@@ -97,26 +100,17 @@ void setSchedule(Tasks * newSchedule){
 }
 
 void run(void){
-	int nextLoopStartTime = 0;
-	int maxAllowedLoopDuration = 2000;
-
-	int i = 0;
-
 	setSchedule(&SafeMode[0]);
 
 	initTimer(&oneSecondTimer);
 	initTimer(&telemetry_timer);
-	initTimer(&tenSecondTimer);
+//	initTimer(&tenSecondTimer);
+
+	while(!KickMain); /*wait for synchornization*/
+	KickMain = false;
 
 	while(1){
 		switch(*currentScedule){
-		case START:
-			/*set timers for this loop*/
-			thisLoopStartTime = X32_us_clock;
-			nextLoopStartTime = X32_us_clock + maxAllowedLoopDuration;
-
-			SetNextTask();
-			break;
 		case FILTERING:
 			START_MEASURE;
 			RunFilters();
@@ -174,29 +168,35 @@ void run(void){
 		case CALIBRATION:
 			RunCalibration();
 			setState(SAFE_MODE);
+			print_offsets();
 			SetNextTask();
 			break;
 		case PANIC_:
 			if(RunPanic()){
-				setState(SAFE_MODE);
+				return; /*reset the scheduler*/
 			}
 			SetNextTask();
 			break;
 		case FINISHED:
-			if(nextLoopStartTime < X32_us_clock){
-				//debug_printf("%d, %d, %d, %d", taskStatistics[FILTERING].executionTime, taskStatistics[PROTOCOL].executionTime, taskStatistics[SLEEP].executionTime, X32_us_clock);
-				SlowTime++;
+			if(KickMain){ /*we where too slow*/
+				if(getFilterLack() != 1){ /*we are more than 1 ms behind*/
+					skipSampleFilter();
+					SlowTime++;
+				}
 			}
-
+			else{
+				uart_start_snd();
+			}
 			/*do timing calculations*/
-			uart_start_snd();
+
 			SetNextTask();
 			START_MEASURE;/*Start timing the amount of time spent in sleep mode, hacky but intentional*/
 			break;
 		case SLEEP:
 		default:
 			RunStateMachine();
-			if(nextLoopStartTime < X32_us_clock){
+			if(KickMain){
+				KickMain = false;
 				STOP_MEASURE;
 				setSchedule(currentScheduleStart);
 			}
@@ -208,11 +208,16 @@ void run(void){
 
 }
 
+/*program witch starts the function, it also reset timing whitin filter*/
 void startProgram(void){
-	/*run all filters until we are up to date*/
-	RunFilters();
+	while(1){
+		/*run all filters until we are up to date*/
+		setState(SAFE_MODE);
+		runFiltersFull();
+		KickMain = false;
 
-	run();
+		run();
+	}
 }
 
 

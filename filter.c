@@ -33,6 +33,26 @@ void filter_init(void){
 	SensorWriteIndex = 0;
 }
 
+int getFilterLack(void){
+	if(filterReadIndex[0] < SensorWriteIndex){
+		return SensorWriteIndex - filterReadIndex[0];
+	}
+	return SensorWriteIndex + (SENSOR_BUFFER_SIZE-1) - filterReadIndex[0];
+}
+
+void skipSampleFilter(void){
+	int currVal = filterReadIndex[0];
+
+	(currVal == SENSOR_BUFFER_SIZE-1) ? (currVal = 0):(currVal++);
+
+	filterReadIndex[0] = currVal;
+	filterReadIndex[1] = currVal;
+	filterReadIndex[2] = currVal;
+	filterReadIndex[3] = currVal;
+	filterReadIndex[4] = currVal;
+	filterReadIndex[5] = currVal;
+}
+
 /*returns false if no new sample was availdable*/
 bool runButterworth_2_10(int SensorNr){
 	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
@@ -61,7 +81,7 @@ bool runButterworth_1_10(int SensorNr){
 	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
 
 	if(readIndex != SensorWriteIndex){
-		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensor_offsets[SensorNr],12);
+		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensorBaseOffsets[SensorNr],12) - sensor_offsets[SensorNr];
 
 		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0_1_10, x0[SensorNr], 12) +
 											fp_mul_fsi2(A1_1_10, x1[SensorNr], 12) -
@@ -79,12 +99,28 @@ bool runButterworth_1_10(int SensorNr){
 	}
 }
 
-
+/*run each filter once*/
 void RunFilters(void){
-	runButterworth_2_10(0);
-//	while(runButterworth_2_10(1));
-//	while(runButterworth_2_10(2));
-//	while(runButterworth_2_10(3));
-//	while(runButterworth_2_10(4));
-//	while(runButterworth_2_10(5));
+	runButterworth_1_10(0);
+	runButterworth_1_10(1);
+	runButterworth_1_10(2);
+	runButterworth_1_10(3);
+	runButterworth_1_10(4);
+	runButterworth_1_10(5);
+}
+
+/* Run filters until the all bufferd values are used
+ * Don't use this if you want to be sure its done in time.
+ * This function cat take upto 0.1 s to execute!
+ */
+void runFiltersFull(void){
+	while(SensorWriteIndex != filterReadIndex[0])
+	{
+		while(runButterworth_1_10(0));
+		while(runButterworth_1_10(1));
+		while(runButterworth_1_10(2));
+		while(runButterworth_1_10(3));
+		while(runButterworth_1_10(4));
+		while(runButterworth_1_10(5));
+	}
 }
