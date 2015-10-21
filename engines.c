@@ -5,6 +5,7 @@
 #include "debug.h"
 #include "filter.h"
 #include "protocol.h"
+#include "pidtester.h"
 #include "LazyTimer/LazyTimer.h"
 #include "EngineControl/EngineControl.h"
 
@@ -64,12 +65,23 @@ void isr_timer(void)
 			X32_QR_a3 = e4.real;
 		}
 
-    	sensors[0][SensorWriteIndex] = X32_QR_s0;
-    	sensors[1][SensorWriteIndex] = X32_QR_s1;
-    	sensors[2][SensorWriteIndex] = X32_QR_s2;
-    	sensors[3][SensorWriteIndex] = X32_QR_s3;
-    	sensors[4][SensorWriteIndex] = X32_QR_s4;
-    	sensors[5][SensorWriteIndex] = X32_QR_s5;
+		#ifdef TEST_MODE
+			//use fake sensor data from pidtester, test_read_index is incremented in pidtester.c:set_next_setpoint()
+			sensors[0][SensorWriteIndex] = pidtest_get_sensor(0);
+			sensors[1][SensorWriteIndex] = pidtest_get_sensor(1);
+			sensors[2][SensorWriteIndex] = pidtest_get_sensor(2);
+			sensors[3][SensorWriteIndex] = pidtest_get_sensor(3);
+			sensors[4][SensorWriteIndex] = pidtest_get_sensor(4);
+			sensors[5][SensorWriteIndex] = pidtest_get_sensor(5);
+		#else
+			sensors[0][SensorWriteIndex] = X32_QR_s0;
+			sensors[1][SensorWriteIndex] = X32_QR_s1;
+			sensors[2][SensorWriteIndex] = X32_QR_s2;
+			sensors[3][SensorWriteIndex] = X32_QR_s3;
+			sensors[4][SensorWriteIndex] = X32_QR_s4;
+			sensors[5][SensorWriteIndex] = X32_QR_s5;
+		#endif
+
 		timestamps[SensorWriteIndex] = X32_us_clock;
 
     	(SensorWriteIndex == SENSOR_BUFFER_SIZE-1)?(SensorWriteIndex = 0):(SensorWriteIndex++);

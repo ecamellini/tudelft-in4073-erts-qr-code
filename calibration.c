@@ -31,7 +31,7 @@ void RunCalibration(void){
     	sumOfOutputs = 0;
     	oldCalibrationVal = sensor_offsets[i];
     	for(j = 0; j < CAL_NUM_SAMPLES; j++){
-			#if TEST_MODE == SENSOR_DATA
+			#if DATA_SRC == SENSOR_DATA
     			sumOfOutputs += sensors[i][SensorWriteIndex];
 			#else
     			sumOfOutputs += filterOutput[i][j] + oldCalibrationVal;
@@ -49,7 +49,11 @@ void print_offsets(void){
   int i;
   debug_printf("Current offsets: ");
   for(i = 0; i < 6; i++){
-    debug_printf("%d ", fp_int_i(sensor_offsets[i],12));
+	#if DATA_SRC == SENSOR_DATA
+	  debug_printf("%d ", sensor_offsets[i]);
+	#else
+	  debug_printf("%d ", fp_int_i(sensor_offsets[i],FILTER_PREC));
+	#endif
   }
 }
 

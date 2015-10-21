@@ -25,9 +25,9 @@ sensor_a = diff(sensor_g)*5;
 %convert to string and plot
 sensorsstr = {6};
 for i = 1: 1 : data_length
-    if i == SENS_ACC_ROLL
+    if i == SENS_ACC_YAW
         sensorsstr{i} = sprintf('%.0f,', sensor_a);
-    elseif i == SENS_GYRO_ROLL
+    elseif i == SENS_GYRO_YAW
         sensorsstr{i} = sprintf('%.0f,', sensor_g);
     else
         % default: noise

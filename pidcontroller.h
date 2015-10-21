@@ -11,13 +11,16 @@
 	#define PID_GYRO_SCALAR	5
 	#define PID_ACC_SCALAR	2
 
-	#if TEST_MODE == TEST_DATA
-		#define FILTER_VAL(X,s)		test_filter_data[X][test_read_index] * s
-	#elif TEST_MODE ==  SENSOR_DATA
+	#define FILTER_DATA		0
+	#define SENSOR_DATA		1
+	#define DATA_SRC		FILTER_DATA
+
+	#if DATA_SRC ==  SENSOR_DATA
 		#define FILTER_VAL(X,s)		(sensors[X][SensorWriteIndex] - sensor_offsets[X]) * s
 	#else
 		#define FILTER_VAL(X,s)		filterOutput[X][filterReadIndex[X]] * s //fp_mul_* not needed, s is not fixed point
 	#endif
+
 
 	void pid_set_params(int, int, int, int, int);
 	void pid_update_engines(void);

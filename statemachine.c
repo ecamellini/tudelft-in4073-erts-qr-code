@@ -97,9 +97,9 @@ void RunStateMachine(void){
 				MainState = YAW_CONTROL_MODE;
 
 				resetTimingStatistics();
-				if(TEST_MODE == TEST_DATA) {
+				#ifdef TEST_MODE
 					debug_printf("TEST_MODE enabled");
-				}
+				#endif
 			} else {
 				debug_printf("Not calibrated or controls are not zero!");
 			}
@@ -109,9 +109,9 @@ void RunStateMachine(void){
 			if((MainState == SAFE_MODE) && is_calibrated() && controlsZero()) {
 				setSchedule(FullControlMode);
 				MainState = FULL_CONTROL_MODE;
-				if(TEST_MODE == TEST_DATA) {
+				#ifdef TEST_MODE
 					debug_printf("TEST_MODE enabled");
-				}
+				#endif
 			} else {
 				debug_printf("Not calibrated or controls are not zero!");
 			}

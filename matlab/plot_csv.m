@@ -1,17 +1,28 @@
 close all
 
 %choose file by changing index
-file_index = 8;
-csv_files = dir('*.csv');
+file_index = 3;
+path = '../../pc/logs/';
+csv_files = dir(strcat(path, '*.csv'));
 csv_file = csv_files(file_index).name;
+
+for i = 1: numel(csv_files)
+    pathstr  = what(path);
+    fprintf('%.0f: %s\\%s\n', i, pathstr.path, csv_files(i).name);
+end;
+
 csv = csvread(csv_file);
 scrsz = get(groot,'ScreenSize'); % [left bottom width height]
 
+
+
 % calibration (quick and dirty): get avg of all samples and substract from all samples
 for i = 1 : 1 : 7
-    avg = mean(csv(:,i));
-    csv(:,i) = csv(:,i) - avg;
+    csv(:,i) = csv(:,i) ./ 2^12;
+    %avg = mean(csv(:,i));
+    %csv(:,i) = csv(:,i) - avg;
 end;
+
 
 figure('Name',strcat('Accelerometers (', csv_file ,')'),'Position',[0.02*scrsz(3) 0.2*scrsz(4) 0.45*scrsz(3) 0.6*scrsz(4)], 'NumberTitle', 'off');
 hold on;

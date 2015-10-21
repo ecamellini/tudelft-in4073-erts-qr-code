@@ -57,7 +57,7 @@ void pid_set_params(int Py_n, int P1pr_n, int P2pr_n, int C1pr_n, int C2pr_n) {
  * Calculates corrected yaw value and updates engine values
  */
 void pid_yaw_control() {
-	#if TEST_MODE == TEST_DATA
+	#ifdef TEST_MODE
 		//test at slow rate so we can also send log messages
 		if(test_mode_cnt++ > TEST_MODE_DIV) {
 			test_mode_cnt = 0;
@@ -79,7 +79,7 @@ void pid_yaw_control() {
  * Calculates corrected values for yaw, pitch and roll. Depends on pid_yaw_control().
  */
 void pid_full_control() {
-	#if TEST_MODE == 1
+	#ifdef TEST_MODE
 		//test at slow rate so we can also send log messages
 		if(test_mode_cnt++ > TEST_MODE_DIV) {
 			test_mode_cnt = 0;
@@ -116,7 +116,7 @@ static void _pid_yaw_controller() {
 	//char buf[15];
 
 	//P controller without FixedPoint vars, new_yaw = Py*error
-	#if TEST_MODE == FILTER_DATA
+	#if DATA_SRC == FILTER_DATA
 		error = fp_from_int(yaw, PID_PREC) - FILTER_VAL(SENS_GYRO_YAW, PID_GYRO_SCALAR);
 	#else
 		error = fp_from_int((yaw - FILTER_VAL(SENS_GYRO_YAW, PID_GYRO_SCALAR)), PID_PREC);
@@ -147,7 +147,7 @@ static void _pid_pitch_controller() {
 
 	// Kalman for pitch_r, phi
 	//calculate actual expected pitch rate
-	#if TEST_MODE == FILTER_DATA
+	#if DATA_SRC == FILTER_DATA
 		pitch_r = FILTER_VAL(SENS_GYRO_PITCH, PID_GYRO_SCALAR) - p_bias;
 		//kalman filter prediction, phi
 		phi = phi + fp_mul_fi(pitch_r, P2PHI, PID_PREC);

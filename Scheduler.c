@@ -54,8 +54,8 @@ void sendTelemetry(void){
 	if(uart_outbuffer_space() > 30){
 		telMsg.avgLoopTime = 2000 - (taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
 		telMsg.maxLoopTime = SlowTime;
-		telMsg.currActualRoll = getCurrRoll();
-		telMsg.currActualPich = getCurrPitch();
+		telMsg.currActualRoll = fp_int_i(FILTER_VAL(0,1), FILTER_PREC); //getCurrRoll();
+		telMsg.currActualPich = sensors[0][filterReadIndex[0]] - sensorBaseOffsets[0];//getCurrPitch();
 		telMsg.currActualYaw = getCurrYaw();
 		telMsg.engine1 = getEngine1();
 		telMsg.engine2 = getEngine2();

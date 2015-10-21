@@ -5,6 +5,7 @@
 
 #define MAX_ENGINE_POWER 0x3FF
 #define ENGINE_ADJUSTMENT 2
+#define SENS_DATA_SRC	SENSORS //TEST_DATA
 
 bool RunPanic(void);
 void _updateEngineValues(void);
