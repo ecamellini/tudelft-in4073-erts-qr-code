@@ -9,13 +9,11 @@
 #define EXTERN extern
 #endif
 
-/*this value should be fixed point*/
+#define CAL_NUM_SAMPLES	100
 
-EXTERN int sensor_offsets[6] = { 0, 0, 0, 0, 0, 0 };
-EXTERN int sensorBaseOffsets[6] = { 500, 500, 400, 400, 400, 400};
+extern int sensor_offsets[];
+extern int sensorBaseOffsets[];
 
-
-void calibration_init(void);
 void RunCalibration(void);
 void print_offsets(void);
 bool is_calibrated(void);

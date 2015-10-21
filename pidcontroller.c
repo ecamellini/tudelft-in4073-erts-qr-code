@@ -65,7 +65,7 @@ void pid_yaw_control() {
 			//update test data and calculate yaw
 			set_next_setpoint();
 			_pid_yaw_controller();
-			testpid_send_log();
+			//testpid_send_log();
 		}
 	#else
 		_pid_yaw_controller();
@@ -155,7 +155,7 @@ static void _pid_pitch_controller() {
 		phi = phi - ((phi - acc_pitch) / C1pr);
 		p_bias = p_bias + ((phi - acc_pitch) / C2pr);
 	#else
-		pitch_r = fp_from_int(FILTER_VAL(SENS_GYRO_PITCH) - p_bias, PID_PREC);
+		pitch_r = fp_from_int(FILTER_VAL(SENS_GYRO_PITCH, PID_GYRO_SCALAR) - p_bias, PID_PREC);
 		//kalman filter prediction, phi
 		phi = phi + fp_mul_fi(pitch_r, P2PHI, PID_PREC);
 		//corrections based on constants C1 and C2, no fixed point division needed because C1/C2 are integers

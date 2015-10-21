@@ -18,7 +18,6 @@ int malloc_memory_size = 1024;
  *
  */
 int main() {
-	calibration_init();
 	filter_init();
 	uart_init();
 	Engines_init();

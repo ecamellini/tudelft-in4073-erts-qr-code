@@ -15,10 +15,8 @@
 
 static bool isCalibrated = 0;
 
-void calibration_init(void){
-	memset(&sensor_offsets[0],0,sizeof(sensor_offsets));
-	return;
-}
+int sensor_offsets[6] = {0};
+int sensorBaseOffsets[6] = { 500, 500, 400, 400, 400, 400};
 
 /*__Author: Eric Camellini__
 Takes the most recent filtered sensor values and puts them in the sensor_offsets
@@ -27,19 +25,19 @@ sensor values. */
 void RunCalibration(void){
     int i,j;
     int sumOfOutputs = 0;
-    int oldCalibrationVal; /*nessesary for possible recalibration*/
+    int oldCalibrationVal; /* Necessary for possible recalibration */
 
     for(i = 0; i < 6; i++){
     	sumOfOutputs = 0;
     	oldCalibrationVal = sensor_offsets[i];
-    	for(j = 0; j < 100; j++){
+    	for(j = 0; j < CAL_NUM_SAMPLES; j++){
 			#if TEST_MODE == SENSOR_DATA
     			sumOfOutputs += sensors[i][SensorWriteIndex];
 			#else
-    			sumOfOutputs += filterOutput[i][j] - oldCalibrationVal;
+    			sumOfOutputs += filterOutput[i][j] + oldCalibrationVal;
 			#endif
 	    }
-	    sensor_offsets[i] = sumOfOutputs / 100;
+	    sensor_offsets[i] = sumOfOutputs / CAL_NUM_SAMPLES;
     }
 		print_offsets();
     isCalibrated = true;
@@ -51,7 +49,7 @@ void print_offsets(void){
   int i;
   debug_printf("Current offsets: ");
   for(i = 0; i < 6; i++){
-    debug_printf("%d ", fp_from_int(sensor_offsets[i],12));
+    debug_printf("%d ", fp_int_i(sensor_offsets[i],12));
   }
 }
 
