@@ -47,6 +47,7 @@
 	#define fp_div_fi(A,B,P)	((A) / (B)) << P
 
 	#define fp_div_fip(A,B,P)	(((A) << P/2) / (B)) << (P/2);
+	#define fp_div_fip2(A,B,P)	(((A) << P) / (B));
 
 	typedef struct fixed_point {
 		int n; //number

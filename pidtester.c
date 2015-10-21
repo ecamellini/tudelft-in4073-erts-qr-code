@@ -24,7 +24,7 @@ short *tsetp = &roll;
 
 
 /**
- * Author: Corniël Joosse
+ * Author: CorniÃ«l Joosse
  * Run at certain frequency to set yaw, pitch or roll to setopints from test_setpointdata
  */
 void set_next_setpoint() {
