@@ -85,6 +85,7 @@ void debugging_stuff(void){
 
 	if(runTimer(&oneSecondTimer, 1000)) {
 		printlogsendstatus();
+		print_status_log_send_progress();
 		led_toggle(LED_1S_RATE);
 		ResetTimer(&oneSecondTimer);
 		return; /*helps to spread CPU load if more stuff is printed*/

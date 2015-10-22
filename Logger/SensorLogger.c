@@ -26,7 +26,7 @@ bool SensorLoggerRun(void){
 	}
 	else if(logSelect == FILTERS)
 	{
-		dataIndex = filterReadIndex[0]; /*index should not matter, filers are syncronous*/
+		dataIndex = filterReadIndex[0]; /*index should not matter, filers are synchronous*/
 	}
 
 	if(loggerReadIndex != dataIndex){
@@ -85,7 +85,7 @@ void SensorLoggerStart(void){
 	}
 	else if(logSelect == FILTERS)
 	{
-		loggerReadIndex = filterReadIndex[0]; /*index should not matter, filers are syncronous*/
+		loggerReadIndex = filterReadIndex[0]; /*index should not matter, filers are synchronous*/
 	}
 
 	debug_printf("Started logging");

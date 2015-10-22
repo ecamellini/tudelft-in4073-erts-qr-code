@@ -10,6 +10,7 @@ void printControlValues(void);
 #define MAX_NEG_DEVIATION 255
 #define MAX_POS_DEVIATION 255
 #define MIN_ENGINE_VALUE 250
+#define MIN_CONTROL_VALUE 150
 
 
 #undef EXTERN /*nessesary if more .h files with global declarations are in the code*/

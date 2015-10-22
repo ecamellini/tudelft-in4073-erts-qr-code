@@ -42,16 +42,18 @@ void calculateEngineValues(short roll, short pitch, short yaw, short lift) {
 	int ae3 = lift;
 	int ae4 = lift;
 
-	ae2 += roll;
-	ae4 -= roll;
+	if(lift > MIN_CONTROL_VALUE) {
+		ae2 += roll;
+		ae4 -= roll;
 
-	ae1 += pitch;
-	ae3 -= pitch;
+		ae1 += pitch;
+		ae3 -= pitch;
 
-	ae1 -= yaw;
-	ae3 -= yaw;
-	ae2 += yaw;
-	ae4 += yaw;
+		ae1 -= yaw;
+		ae3 -= yaw;
+		ae2 += yaw;
+		ae4 += yaw;
+	}
 
 	if(lift > MIN_ENGINE_VALUE){
 		Liftoff = 1;

@@ -30,38 +30,6 @@
 		byte* payload;
 	} Message;
 
-	/*typedef struct message_header {
-		byte start_byte;
-		uint16_t message_type; //because of alignment, this field is 16bit so the struct fills one 32bit value
-		byte checksum;
-	} MessageHeader;*/
-
-	/**
-	 * Word union is defined in main.h, a word is a 2 byte value. The individual bytes are accessible using eg. lift.bytes.byte_msb
-	 */
-	/*typedef struct message_control {
-		short int lift;
-		int16_t roll;
-		int16_t pitch;
-		int16_t yaw;
-	} MessageControl;
-
-	typedef struct message_mode {
-		uint8_t mode;
-	} MessageMode;
-
-
-	typedef struct message_params {
-		int16_t P0;
-		int16_t P1;
-		int16_t P2;
-	} MessageParameters;
-
-	typedef struct message_debug {
-		MessageHeader header;
-		char debugstr[30];
-	} MessageDebug;*/
-
 	void RunProtocol(void);
 	bool protocol_check_message(void);
 	bool protocol_parse_message(void);

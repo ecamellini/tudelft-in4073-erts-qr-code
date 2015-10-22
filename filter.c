@@ -6,16 +6,18 @@
 #include "calibration.h"
 #include "debug.h"
 
-/*sample rate = 500Hz, 10 bit persions, 2nd order, 10Hz*/
+/*sample rate = 500Hz, 10 bit precision, 2nd order, 10Hz*/
 #define P_2_10 10
+
 #define A0_2_10 0x00000004
 #define A1_2_10 0x00000007
 #define A2_2_10 0x00000004
 #define B1_2_10 0xfffff8b6
 #define B2_2_10 0x00000359
 
-/*sample rate = 500Hz, 10 bit persions, 1st order, 10Hz*/
+/*sample rate = 500Hz, 10 bit precision, 1st order, 10Hz*/
 #define P_1_10 12
+
 #define A0_1_10 0x000000f2
 #define A1_1_10 0x000000f2
 #define B1_1_10 0xfffff1e5
@@ -55,9 +57,9 @@ void skipSampleFilter(void){
 	filterReadIndex[5] = currVal;
 }
 
-/*returns false if no new sample was availdable*/
+/*returns false if no new sample was available*/
 bool runButterworth_2_10(int SensorNr){
-	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
+	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readability and speed*/
 
 	if(readIndex != SensorWriteIndex){
 		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensor_offsets[SensorNr],P_2_10);
@@ -70,7 +72,7 @@ bool runButterworth_2_10(int SensorNr){
 		y2[SensorNr] = y1[SensorNr];
 		y1[SensorNr] = filterOutput[SensorNr][readIndex];
 
-		(readIndex == SENSOR_BUFFER_SIZE-1)?(filterReadIndex[SensorNr] = 0):(filterReadIndex[SensorNr]++); /*writeback loaded readindex*/
+		(readIndex == SENSOR_BUFFER_SIZE-1)?(filterReadIndex[SensorNr] = 0):(filterReadIndex[SensorNr]++); /* write back loaded read index */
 
 		return true;
 	}
@@ -80,19 +82,19 @@ bool runButterworth_2_10(int SensorNr){
 }
 
 bool runButterworth_1_10(int SensorNr){
-	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
+	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readability and speed*/
 
 	if(readIndex != SensorWriteIndex){
 		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensorBaseOffsets[SensorNr],P_1_10) - sensor_offsets[SensorNr];
 
-		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0_1_10, x0[SensorNr], P_1_10) +
-											fp_mul_fsi2(A1_1_10, x1[SensorNr], P_1_10) -
-											fp_mul_fsi2(B1_1_10, y1[SensorNr], P_1_10);
+		filterOutput[SensorNr][readIndex] = fp_mul_fsi3(A0_1_10, x0[SensorNr], P_1_10) +
+											fp_mul_fsi3(A1_1_10, x1[SensorNr], P_1_10) -
+											fp_mul_fsi3(B1_1_10, y1[SensorNr], P_1_10);
 
 		x1[SensorNr] = x0[SensorNr];
 		y1[SensorNr] = filterOutput[SensorNr][readIndex];
 
-		(readIndex == SENSOR_BUFFER_SIZE-1)?(filterReadIndex[SensorNr] = 0):(filterReadIndex[SensorNr]++); /*writeback loaded readindex*/
+		(readIndex == SENSOR_BUFFER_SIZE-1)?(filterReadIndex[SensorNr] = 0):(filterReadIndex[SensorNr]++); /* write back loaded read index */
 
 		return true;
 	}
@@ -111,9 +113,9 @@ void RunFilters(void){
 	runButterworth_1_10(5);
 }
 
-/* Run filters until the all bufferd values are used
+/* Run filters until the all buffered values are used
  * Don't use this if you want to be sure its done in time.
- * This function cat take upto 0.1 s to execute!
+ * This function can take up to 0.1 s to execute!
  */
 void runFiltersFull(void){
 	while(SensorWriteIndex != filterReadIndex[0])
