@@ -7,6 +7,7 @@
 #include "debug.h"
 
 /*sample rate = 500Hz, 10 bit persions, 2nd order, 10Hz*/
+#define P_2_10 10
 #define A0_2_10 0x00000004
 #define A1_2_10 0x00000007
 #define A2_2_10 0x00000004
@@ -14,6 +15,7 @@
 #define B2_2_10 0x00000359
 
 /*sample rate = 500Hz, 10 bit persions, 1st order, 10Hz*/
+#define P_1_10 12
 #define A0_1_10 0x000000f2
 #define A1_1_10 0x000000f2
 #define B1_1_10 0xfffff1e5
@@ -58,11 +60,11 @@ bool runButterworth_2_10(int SensorNr){
 	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
 
 	if(readIndex != SensorWriteIndex){
-		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensor_offsets[SensorNr],10);
+		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensor_offsets[SensorNr],P_2_10);
 
-		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0_2_10, x0[SensorNr], 10)
-								           +fp_mul_fsi2(A1_2_10, x1[SensorNr], 10) + fp_mul_fsi2(A2_2_10 ,x2[SensorNr], 10)
-					 			           -fp_mul_fsi2(B1_2_10 ,y1[SensorNr], 10) - fp_mul_fsi2(B2_2_10, y2[SensorNr], 10);
+		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0_2_10, x0[SensorNr], P_2_10)
+								           +fp_mul_fsi2(A1_2_10, x1[SensorNr], P_2_10) + fp_mul_fsi2(A2_2_10 ,x2[SensorNr], P_2_10)
+					 			           -fp_mul_fsi2(B1_2_10 ,y1[SensorNr], P_2_10) - fp_mul_fsi2(B2_2_10, y2[SensorNr], P_2_10);
 		x2[SensorNr] = x1[SensorNr];
 		x1[SensorNr] = x0[SensorNr];
 		y2[SensorNr] = y1[SensorNr];
@@ -81,11 +83,11 @@ bool runButterworth_1_10(int SensorNr){
 	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readabillety and speed*/
 
 	if(readIndex != SensorWriteIndex){
-		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensorBaseOffsets[SensorNr],12) - sensor_offsets[SensorNr];
+		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensorBaseOffsets[SensorNr],P_1_10) - sensor_offsets[SensorNr];
 
-		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0_1_10, x0[SensorNr], 12) +
-											fp_mul_fsi2(A1_1_10, x1[SensorNr], 12) -
-											fp_mul_fsi2(B1_1_10, y1[SensorNr], 12);
+		filterOutput[SensorNr][readIndex] = fp_mul_fsi2(A0_1_10, x0[SensorNr], P_1_10) +
+											fp_mul_fsi2(A1_1_10, x1[SensorNr], P_1_10) -
+											fp_mul_fsi2(B1_1_10, y1[SensorNr], P_1_10);
 
 		x1[SensorNr] = x0[SensorNr];
 		y1[SensorNr] = filterOutput[SensorNr][readIndex];
