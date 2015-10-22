@@ -15,11 +15,10 @@ short yaw = 0; 	/*twist - min = turn left, max is turn right*/
 short lift = 0;
 
 void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
-	//set_current_inputs((uint16_t) Lift, (int8_t) Roll, (int8_t) Pitch, (int8_t) Yaw);
-	roll = Roll;		/*max +128, min -128*/
-	pitch = Pitch;		/*max +128, min -128*/
-	yaw = Yaw;			/*max +128, min -128*/
-	lift = Lift; 		/*max +1023, min 0*/
+	roll = Roll;
+	pitch = Pitch;
+	yaw = Yaw;
+	lift = Lift;
 
 	CLAMP(lift,0,0x3ff);
 }
@@ -62,10 +61,18 @@ void calculateEngineValues(short roll, short pitch, short yaw, short lift) {
 	}
 
 	if(Liftoff){
-		CLAMP(ae1,MIN_ENGINE_VALUE,0x3ff);
-		CLAMP(ae2,MIN_ENGINE_VALUE,0x3ff);
-		CLAMP(ae3,MIN_ENGINE_VALUE,0x3ff);
-		CLAMP(ae4,MIN_ENGINE_VALUE,0x3ff);
+		if(lift > 0x3ff - MAX_POS_DEVIATION){
+			CLAMP(ae1,lift-MAX_NEG_DEVIATION,lift+MAX_POS_DEVIATION);
+			CLAMP(ae2,lift-MAX_NEG_DEVIATION,lift+MAX_POS_DEVIATION);
+			CLAMP(ae3,lift-MAX_NEG_DEVIATION,lift+MAX_POS_DEVIATION);
+			CLAMP(ae4,lift-MAX_NEG_DEVIATION,lift+MAX_POS_DEVIATION);
+		}
+		else{
+			CLAMP(ae1,lift-MAX_NEG_DEVIATION,0x3ff);
+			CLAMP(ae2,lift-MAX_NEG_DEVIATION,0x3ff);
+			CLAMP(ae3,lift-MAX_NEG_DEVIATION,0x3ff);
+			CLAMP(ae4,lift-MAX_NEG_DEVIATION,0x3ff);
+		}
 	}
 	else{
 		CLAMP(ae1,0,0x3ff);

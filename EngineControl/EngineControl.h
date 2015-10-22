@@ -7,7 +7,10 @@ void calculateEngineValues(short, short, short, short);
 short getLift();
 void printControlValues(void);
 
+#define MAX_NEG_DEVIATION 255
+#define MAX_POS_DEVIATION 255
 #define MIN_ENGINE_VALUE 250
+
 
 #undef EXTERN /*nessesary if more .h files with global declarations are in the code*/
 #ifdef FILTER_ENGINECONTROL_DEFENITIONS
