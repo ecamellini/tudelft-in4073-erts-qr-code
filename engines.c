@@ -20,49 +20,6 @@ void SetEngineAdjustement (int newVal){
 void isr_timer(void)
 {
 		static unsigned int i = 0;
-		//commented part is faster, but uncomented one is garanteed to work.*/
-		//(e1.real > e1.EngineSetpoint) ? (e1.real -= EngineAdjustment) : (e1.real += EngineAdjustment);
-		//(e2.real > e2.EngineSetpoint) ? (e2.real -= EngineAdjustment) : (e2.real += EngineAdjustment);
-		//(e3.real > e3.EngineSetpoint) ? (e3.real -= EngineAdjustment) : (e3.real += EngineAdjustment);
-		//(e4.real > e4.EngineSetpoint) ? (e4.real -= EngineAdjustment) : (e4.real += EngineAdjustment);
-
-		// this way it's also possible to keep engines at 0 (needed for enginesOff())
-		if(Liftoff){
-			e1.real = e1.EngineSetpoint;
-			e2.real = e2.EngineSetpoint;
-			e3.real = e3.EngineSetpoint;
-			e4.real = e4.EngineSetpoint;
-		}
-		else{
-			if(e1.real > e1.EngineSetpoint) {
-				e1.real -= EngineAdjustment;
-			} else if(e1.real < e1.EngineSetpoint) {
-				e1.real += EngineAdjustment;
-			}
-
-			if(e2.real > e2.EngineSetpoint) {
-				e2.real -= EngineAdjustment;
-			} else if(e2.real < e2.EngineSetpoint) {
-				e2.real += EngineAdjustment;
-			}
-
-			if(e3.real > e3.EngineSetpoint) {
-				e3.real -= EngineAdjustment;
-			} else if(e3.real < e3.EngineSetpoint) {
-				e3.real += EngineAdjustment;
-			}
-
-			if(e4.real > e4.EngineSetpoint) {
-				e4.real -= EngineAdjustment;
-			} else if(e4.real < e4.EngineSetpoint) {
-				e4.real += EngineAdjustment;
-			}
-
-			X32_QR_a0 = e1.real;
-			X32_QR_a1 = e2.real;
-			X32_QR_a2 = e3.real;
-			X32_QR_a3 = e4.real;
-		}
 
     	sensors[0][SensorWriteIndex] = X32_QR_s0;
     	sensors[1][SensorWriteIndex] = X32_QR_s1;
@@ -141,11 +98,42 @@ bool RunPanic(void){
  * this fucntions should be used to set new engine vaules
  */
 void SetEngineValues(unsigned short p1, unsigned short p2, unsigned short p3, unsigned short p4){
-	/*clip values at maximum and assing*/
-	e1.EngineSetpoint = p1;
-	e2.EngineSetpoint = p2;
-	e3.EngineSetpoint = p3;
-	e4.EngineSetpoint = p4;
+
+	if(Liftoff){
+		e1.real = p1;
+		e2.real = p2;
+		e3.real = p3;
+		e4.real = p4;
+	}
+	else{
+		if(e1.real > p1) {
+			e1.real -= EngineAdjustment;
+		} else if(e1.real < p1) {
+			e1.real += EngineAdjustment;
+		}
+
+		if(e2.real > p2) {
+			e2.real -= EngineAdjustment;
+		} else if(e2.real < p2) {
+			e2.real += EngineAdjustment;
+		}
+
+		if(e3.real > p3) {
+			e3.real -= EngineAdjustment;
+		} else if(e3.real < p3) {
+			e3.real += EngineAdjustment;
+		}
+
+		if(e4.real > p4) {
+			e4.real -= EngineAdjustment;
+		} else if(e4.real < p4) {
+			e4.real += EngineAdjustment;
+		}
+	}
+	X32_QR_a0 = e1.real;
+	X32_QR_a1 = e2.real;
+	X32_QR_a2 = e3.real;
+	X32_QR_a3 = e4.real;
 }
 
 
