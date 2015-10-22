@@ -23,7 +23,7 @@ typedef struct functionTime{
 }functionTime;
 
 functionTime taskStatistics[30] = {0};
-LazyTimer oneSecondTimer, tenSecondTimer, telemetry_timer;
+LazyTimer oneSecondTimer, tenSecondTimer, telemetry_timer, loopTimer;
 
 static int s_time = 0;
 
@@ -43,17 +43,24 @@ static Tasks * currentScheduleStart;
 static Tasks * currentScedule;
 
 unsigned int SlowTime = 0;
+unsigned int MaxLoopTime = 0;
+unsigned int TotalLoopTime = 0;
+unsigned int NrOfExecutions = 0;
 
 void resetTimingStatistics(void){
 	memset(&taskStatistics[0], 0, sizeof(taskStatistics));
+	TotalLoopTime = 0;
+	MaxLoopTime = 0;
+	SlowTime = 0;
+	NrOfExecutions = 0;
 }
 
 void sendTelemetry(void){
 	telemetryData telMsg;
 
 	if(uart_outbuffer_space() > 30){
-		telMsg.avgLoopTime = 2000 - (taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
-		telMsg.maxLoopTime = SlowTime;
+		telMsg.avgLoopTime = TotalLoopTime/NrOfExecutions;
+		telMsg.maxLoopTime = MaxLoopTime;
 		telMsg.missedDeadlines = SlowTime;
 		telMsg.currActualRoll = getCurrRoll();
 		telMsg.currActualPich = getCurrPitch();
@@ -73,18 +80,20 @@ void debugging_stuff(void){
 	if(runTimer(&telemetry_timer,250)){
 		ResetTimer(&telemetry_timer);
 		sendTelemetry();
+		return; /*helps to spread CPU load if more stuff is printed*/
 	}
 
 	if(runTimer(&oneSecondTimer, 1000)) {
 		printlogsendstatus();
 		led_toggle(LED_1S_RATE);
 		ResetTimer(&oneSecondTimer);
+		return; /*helps to spread CPU load if more stuff is printed*/
 	}
 
 //	if(runTimer(&tenSecondTimer, 10000)){
 //		ResetTimer(&tenSecondTimer);
 //		debug_printf("filter: %d x %d", taskStatistics[FILTERING].nrOfExecutions, taskStatistics[FILTERING].totalExecutionTime/taskStatistics[FILTERING].nrOfExecutions);
-//		debug_printf("protocol: %d x %d", taskStatistics[PROTOCOL].nrOfExecutions, taskStatistics[PROTOCOL].totalExecutionTime/taskStatistics[PROTOCOL].nrOfExecutions);
+//		debug_printf("protocol: %d x %d", taSlowTimeskStatistics[PROTOCOL].nrOfExecutions, taskStatistics[PROTOCOL].totalExecutionTime/taskStatistics[PROTOCOL].nrOfExecutions);
 //		debug_printf("sleep: %d x %d", taskStatistics[SLEEP].nrOfExecutions, taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
 //		debug_printf("sleep: %d x %d", taskStatistics[YAW_CONTROL].nrOfExecutions, taskStatistics[YAW_CONTROL].totalExecutionTime/taskStatistics[YAW_CONTROL].nrOfExecutions);
 //		printEngineValues();
@@ -99,13 +108,14 @@ void setSchedule(Tasks * newSchedule){
 }
 
 void run(void){
+	int newLoopTime = 0;
 	setSchedule(&SafeMode[0]);
 
 	initTimer(&oneSecondTimer);
 	initTimer(&telemetry_timer);
-//	initTimer(&tenSecondTimer);
+	initTimer(&loopTimer);
 
-	while(!KickMain); /*wait for synchornization*/
+	while(!KickMain); /*wait for synchronization*/
 	KickMain = false;
 
 	while(1){
@@ -189,14 +199,19 @@ void run(void){
 			/*do timing calculations*/
 
 			SetNextTask();
-			START_MEASURE;/*Start timing the amount of time spent in sleep mode, hacky but intentional*/
+			newLoopTime = TimePassed_us(&loopTimer);
+			TotalLoopTime += newLoopTime;
+			NrOfExecutions++;
+			if(newLoopTime > MaxLoopTime)
+				MaxLoopTime = newLoopTime;
 			break;
 		case SLEEP:
 		default:
 			RunStateMachine();
 			if(KickMain){
 				KickMain = false;
-				STOP_MEASURE;
+				ResetTimer(&loopTimer);
+				runTimer_us(&loopTimer,10000);
 				setSchedule(currentScheduleStart);
 			}
 
