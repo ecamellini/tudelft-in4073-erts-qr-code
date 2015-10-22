@@ -7,8 +7,9 @@
 
 byte debug_buffer[DEBUG_BUFFER_SIZE] = {0};
 
-/**
+/*
  * Author: Corniël Joosse
+ * This function is used by _xprintf() to process the printf parameters and is copied from stdio.c.
  */
 static int _pc(int chr, void* param) {
 	**(char**)param = (char)chr;
@@ -16,9 +17,10 @@ static int _pc(int chr, void* param) {
 	return 1;
 }
 
-/**
+/*
  * Author: Corniël Joosse
- * A printf function that sens the resulting string directly to the send buffer using a proper protocol message.
+ * A printf function that sends the resulting string directly to the send buffer using a proper protocol message.
+ * If DEBUG_MODE == DEBUG_MODE_DIRECT the message is printed to the serial port directly.
  */
 void debug_printf(const char* fmt, ...) {
 	//Message *message;

@@ -27,8 +27,10 @@ ProgramState getMainState(void){
 	return MainState;
 }
 
-/*__Author: Eric Camellini__
-Function to exit the program and returning to the fpga boot_loader. */
+/*
+ * Author: Eric Camellini
+ * Function to exit the program and returning to the fpga boot_loader.
+ */
 void end_program(){
 	debug_printf("QR program terminated.");
 	led_all_off(0xFF);
@@ -39,7 +41,8 @@ void PANIC(void){
 	setState(PANIC_MODE);
 }
 
-/**
+/*
+ * Author: Corniël Joosse
  * setState is called from e.g. the protocol module to set the state machine to a certain mode.
  * For some mode checks have to be done before change is valid.
  */
@@ -47,6 +50,10 @@ void setState(uint8_t state) {
 	nextState = state;
 }
 
+/*
+ * Author: Corniël Joosse
+ * Checks whether the state is allowed to change to nextState. nextState is set by setState().
+ */
 void RunStateMachine(void){
 	ProgramState currentState = MainState;
 	ProgramState currentNextState = nextState;

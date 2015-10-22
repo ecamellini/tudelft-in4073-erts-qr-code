@@ -2,7 +2,8 @@
 #include "debug.h"
 #include "fixedpoint.h"
 
-/**
+/*
+ * Author: Corniël Joosse
  * A constructor to construct a FixedPoint number. N should already be in fixed point notation.
  * Use fp(N,P) instead to get a correctly formated fp number.
  */
@@ -14,6 +15,7 @@ FixedPoint fp_cons(int N, int P) {
 }
 
 /*
+ * Author: Corniël Joosse
  * Multiplies two FixedPoint numbers, returns a pointer (for nesting) to R in which result is also placed.
  * Resulting precision is precision from A
  */
@@ -29,6 +31,7 @@ FixedPoint* fp_mul(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 }
 
 /*
+ * Author: Corniël Joosse
  * Divides two FixedPoint numbers, returns a pointer (for nesting) to R in which result is also placed.
  */
 FixedPoint* fp_div(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
@@ -52,7 +55,8 @@ FixedPoint* fp_div(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	return R;
 }
 
-/**
+/*
+ * Author: Corniël Joosse
  * Calculates the power of an FixedPoint number, power can only be integers.
  * Returns a pointer (for nesting) to R in which result is also placed.
  */
@@ -76,7 +80,8 @@ FixedPoint* fp_pow(FixedPoint* R, FixedPoint* A, int pow) {
 	return R;
 }
 
-/**
+/*
+ * Author: Corniël Joosse
  * Adds two FP numbers, returns a pointer (for nesting) to R in which result is also placed.
  * If used without nesting, it is also possible to use R.n = A.n + B.n.
  */
@@ -89,7 +94,8 @@ FixedPoint* fp_plus(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	return R;
 }
 
-/**
+/*
+ * Author: Corniël Joosse
  * Subtracts two FP numbers, returns a pointer (for nesting) to R in which result is also placed.
  * If used without nesting, it is also possible to use R.n = A.n - B.n.
  */
@@ -102,7 +108,8 @@ FixedPoint* fp_min(FixedPoint* R, FixedPoint* A, FixedPoint* B) {
 	return R;
 }
 
-/**
+/*
+ * Author: Corniël Joosse
  * Converts FixedPoint to given precision
  */
 void fp_conv(FixedPoint* A, int precision) {
@@ -114,6 +121,10 @@ void fp_conv(FixedPoint* A, int precision) {
 	}
 }
 
+/*
+ * Author: Corniël Joosse
+ * Converts FixedPoint to a string with decimal number.
+ */
 void fp_print(FixedPoint* A, char *str) {
 	uint32_t pos, i, mask, frac, frac_space;
 

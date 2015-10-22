@@ -168,6 +168,10 @@ bool EnginesOff(void){
 	return true;
 }
 
+/*
+ * Author: Corniël Joosse
+ * Prints the engine values, convinient for debugging.
+ */
 void printEngineValues() {
 	debug_printf("Engines: %d %d %d %d (%d)", e1.real, e2.real, e3.real, e4.real, EnginesOff());
 }

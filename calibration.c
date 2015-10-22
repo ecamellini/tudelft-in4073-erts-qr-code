@@ -18,10 +18,12 @@ static bool isCalibrated = 0;
 int sensor_offsets[6] = {0};
 int sensorBaseOffsets[6] = { 500, 500, 400, 400, 400, 400};
 
-/*__Author: Eric Camellini__
-Takes the most recent filtered sensor values and puts them in the sensor_offsets
-array that contains the offsets to take into account the calibration when using
-sensor values. */
+/*
+ * Author: Eric Camellini
+ * Takes the most recent filtered sensor values and puts them in the sensor_offsets
+ * array that contains the offsets to take into account the calibration when using
+ * sensor values.
+ */
 void RunCalibration(void){
     int i,j;
     int sumOfOutputs = 0;
@@ -43,8 +45,10 @@ void RunCalibration(void){
     isCalibrated = true;
 }
 
-/*__Author: Eric Camellini__
-Prints the current sensor offsets. */
+/*
+ * Author: Eric Camellini
+ * Prints the current sensor offsets.
+ */
 void print_offsets(void){
   int i;
   debug_printf("Current offsets: ");
@@ -58,8 +62,10 @@ void print_offsets(void){
 }
 
 
-/*__Author: Eric Camellini__
-Returns false if all the offsets are 0. */
+/*
+ * Author: Eric Camellini
+ * Returns false if all the offsets are 0.
+ */
 bool is_calibrated(void){
   return isCalibrated;
 }

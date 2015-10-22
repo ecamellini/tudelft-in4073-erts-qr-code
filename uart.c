@@ -12,9 +12,9 @@ byte sndbuf[BUFFERSIZE] = {0};
 int	isndptr = 0, osndptr = 0;
 bool sndready = 0;
 
-/*------------------------------------------------------------------
- * uart_init -- init the uart for communication with the pc
- *------------------------------------------------------------------
+/*
+ * Author: Corniël Joosse
+ * Init the uart for communication with the pc
  */
 void uart_init(void) {
 	//initialise variables
@@ -48,9 +48,9 @@ void uart_init(void) {
 	ENABLE_INTERRUPT(INTERRUPT_XUFO);
 }
 
-/**
+/*
  * Author: Corniël Joosse
- * isr_rs232_rx -- rs232 rx interrupt handler, fires when byte is received
+ * rs232 rx interrupt handler, fires when byte is received
  */
 void isr_rs232_rx(void) {
 	int	c;
@@ -68,9 +68,9 @@ void isr_rs232_rx(void) {
 	}
 }
 
-/**
- * isr_wireless_rx -- wireless rx interrupt handler, fires when byte is received
- *
+/*
+ * Author: Corniël Joosse
+ * wireless rx interrupt handler, fires when byte is received
  */
 /*void isr_wireless_rx(void) {
 	int	c;
@@ -88,25 +88,25 @@ void isr_rs232_rx(void) {
 	}
 }*/
 
-/**
+/*
  * Author: Corniël Joosse
- * isr_rs232_tx -- rs232 tx interrupt handler, fires when transmit is done
+ * rs232 tx interrupt handler, fires when transmit is done
  */
 void isr_rs232_tx(void) {
 	uart_putchar();
 }
 
-/**
+/*
  * Author: Corniël Joosse
- * isr_xufo -- isr_xufo interrupt handler, fires when peripherals are communicating
+ * isr_xufo interrupt handler, fires when peripherals are communicating
  */
 void isr_xufo(void) {
 	led_toggle(LED_QR_COMM);
 }
 
-/**
+/*
  * Author: Corniël Joosse
- * calculates the amount of bytes in the buffer
+ * Calculates the amount of bytes in the receive buffer
  */
 int uart_buffer_size(void) {
 	if(iptr >= optr) {
@@ -116,9 +116,9 @@ int uart_buffer_size(void) {
 	}
 }
 
-/**
+/*
  * Author: Corniël Joosse
- * calculates the amount of bytes in the send buffer
+ * Calculates the amount of bytes in the send buffer
  */
 int uart_outbuffer_size(void) {
 	if(isndptr >= osndptr) {
@@ -128,7 +128,7 @@ int uart_outbuffer_size(void) {
 	}
 }
 
-/**
+/*
  * Author: Corniël Joosse
  * Calculates the amount of space in the send buffer
  */
@@ -136,9 +136,9 @@ int uart_outbuffer_space(void) {
 	return BUFFERSIZE - uart_outbuffer_size();
 }
 
-/**
+/*
  * Author: Corniël Joosse
- * returns the char from the buffer with a certain offset
+ * Returns the char from the buffer with a certain offset
  */
 byte uart_get_byte(int offset) {
 	if(uart_buffer_size() > offset) {
@@ -149,9 +149,9 @@ byte uart_get_byte(int offset) {
 	}
 }
 
-/**
+/*
  * Author: Corniël Joosse
- * Discards the first char from the buffer
+ * Discards the first number of bytes from the buffer depending on the given offset.
  */
 bool uart_delete_byte(int offset) {
 	if(uart_buffer_size() >= offset) {
@@ -163,7 +163,7 @@ bool uart_delete_byte(int offset) {
 	}
 }
 
-/**
+/*
  * Author: Corniël Joosse
  * Prints the buffer content for debugging purposes
  */
@@ -174,10 +174,9 @@ void uart_print() {
 	for(; i<j; i++) {
 		debug_printf("%2x ", fifo[(optr+i)%BUFFERSIZE]);
 	}
-	//debug_printf("\n\r");
 }
 
-/**
+/*
  * Author: Corniël Joosse
  * Prints the content of the send buffer, not very useful because it uses also the sendbuffer to send the debug info
  */
@@ -191,9 +190,9 @@ void uart_print_outbuffer() {
 	}
 }
 
-/**
+/*
  * Author: Corniël Joosse
- * Calculates the checksum of a part of the receive buffer
+ * Calculates the checksum of 'nbytes' of the receive buffer starting with 'start'
  */
 int uart_checksum(int start, int nbytes) {
 	byte sum = 0, i;
@@ -206,7 +205,7 @@ int uart_checksum(int start, int nbytes) {
 	return sum;
 }
 
-/**
+/*
  * Author: Corniël Joosse
  * Add byte to the send buffer, and if not sending a message right now, start sending
  */
@@ -221,9 +220,11 @@ void uart_send_byte(byte b) {
 
 }
 
-/**
+/*
  * Author: Corniël Joosse
- * Copies a byte from the send buffer to the peripheral that sends it over the uart
+ * Copies a byte from the send buffer to the peripheral that sends it over the uart.
+ * To be able to control the amount of time this function uses, it only sends SND_SEQUENTLY_BYTES bytes.
+ * uart_start_snd() triggers again that SND_SEQUENTLY_BYTES are send.
  */
 void uart_putchar() {
 	#if DEBUG_MODE == DEBUG_MODE_PROTOCOL
@@ -241,6 +242,10 @@ void uart_putchar() {
 	#endif
 }
 
+/*
+ * Author: Corniël Joosse
+ * Triggers the sending of another SND_SEQUENTLY_BYTES bytes by resetting the send counter.
+ */
 void uart_start_snd() {
 	snd_byte_cnt = 0;
 	uart_putchar();

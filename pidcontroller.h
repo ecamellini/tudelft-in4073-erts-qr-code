@@ -11,6 +11,7 @@
 	#define PID_GYRO_SCALAR	3
 	#define PID_ACC_SCALAR	2
 
+	//these defines are used to choose between filtered data or direct sensor data
 	#define FILTER_DATA		0
 	#define SENSOR_DATA		1
 	#define DATA_SRC		SENSOR_DATA //FILTER_DATA

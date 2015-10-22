@@ -31,8 +31,10 @@ void RunProtocol(void){
 	}
 }
 
-/**
- * Check the fifo buffer if it contains a valid message. Bytes before the start byte are discarded.
+/*
+ * Author: Corniël Joosse
+ * Check the fifo buffer if it contains a valid message.
+ * Bytes before the start byte are discarded.
  */
 static bool _protocol_check_message() {
 	char c, type;
@@ -77,7 +79,15 @@ static bool _protocol_check_message() {
 	return false;
 }
 
-
+/*
+ * Author: Corniël Joosse
+ * Parses a message in the receive buffer and calls the appropriate function of the right module based on the message type.
+ * A message consists of:
+ * 1) a start byte (0x4D)
+ * 2) a message type byte, determines the payload type and length
+ * 3) the payload
+ * 4) a checksum, a sum of all data except the start byte
+ */
 bool protocol_parse_message() {
 	// init the variables,
 	byte message_type, checksum_calc, checksum_mes;
@@ -200,6 +210,10 @@ bool protocol_parse_message() {
 	return checksum_right;
 }
 
+/*
+ * Author: Corniël Joosse
+ * Calculates the checksum using the given type and a pointer to the payload.
+ */
 int protocol_calc_checksum(int type, byte* payload, int length) {
 	//init vars, also sum type
 	byte sum = type;
@@ -214,6 +228,10 @@ int protocol_calc_checksum(int type, byte* payload, int length) {
 	return sum;
 }
 
+/*
+ * Author: Corniël Joosse
+ * Creates a message struct, is not used a lot because it is slower than using protocol_send_new_message()
+ */
 Message* protocol_create_message(byte message_type, int plength, void *payload) {
 	byte* messageptr = malloc(sizeof(Message));
 	Message* message = (Message *)messageptr;
@@ -230,8 +248,9 @@ Message* protocol_create_message(byte message_type, int plength, void *payload) 
 	return message;
 }
 
-/**
- * Send a message, calculates the checksum from the type and payload
+/*
+ * Author: Corniël Joosse
+ * Send a fixed message using a variable amount of parameters, calculates the checksum from the type and payload.
  */
 void protocol_send_fixed_message(byte type, int payload_size, ...) {
 	int i;
@@ -254,16 +273,16 @@ void protocol_send_fixed_message(byte type, int payload_size, ...) {
 	va_end(ap);
 }
 
+/*
+ * Author: Corniël Joosse
+ * Sends the message from a message struct, is not used a lot because it is slower than using protocol_send_new_message()
+ */
 void protocol_send_message(Message *message, int plength) {
 	int i, mlength;
 	byte checksum;
 
 	//check type and message/payload length
 	mlength = protocol_message_size(message->type);
-	/*if(mlength == 0) {
-		debug_printf("error");
-		return;
-	}*/
 
 	//if payload size is larger than max message size, cut of the message
 	if(plength > mlength) {
@@ -294,8 +313,9 @@ void protocol_send_message(Message *message, int plength) {
 	free(message);
 }
 
-/**
- * Shorthand for protocol_send_message(protocol_create_message(...), ...);
+/*
+ * Author: Corniël Joosse
+ * Sends a new message without using any struct based on the type, length and the payload from the payload pointer.
  */
 void protocol_send_new_message(byte message_type, int plength, void *payload) {
 	int i, mlength;
@@ -329,6 +349,10 @@ void protocol_send_new_message(byte message_type, int plength, void *payload) {
 	uart_send_byte(checksum);
 }
 
+/*
+ * Author: Corniël Joosse
+ * Send an acknowledgment to acknowledge a message of the given type.
+ */
 void protocol_ack(char type) {
 	//send the acknowledgment
 	uart_send_byte(START_BYTE_VALUE);
@@ -338,6 +362,10 @@ void protocol_ack(char type) {
 
 }
 
+/*
+ * Author: Corniël Joosse
+ * Get the payload size of a certain message type.
+ */
 int protocol_message_size(int type) {
 	if((type > 0) && (type <= sizeof(MessageTypeSize))) {
 		return MessageTypeSize[type-1];

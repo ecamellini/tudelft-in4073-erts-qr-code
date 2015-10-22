@@ -4,34 +4,38 @@
 #include "protocol.h"
 #include "uart.h"
 
-/**
+/*
  * Author: Corniël Joosse
  */
 void isr_exc_divbyzero() {
 	debug_printf("EXCEPTION division by 0");
 }
 
-/**
+/*
  * Author: Corniël Joosse
  */
 void isr_exc_trap() {
 	debug_printf("EXCEPTION trap");
 }
 
-/**
+/*
  * Author: Corniël Joosse
  */
 void isr_exc_overflow() {
 	debug_printf("EXCEPTION overflow");
 }
 
-/**
+/*
  * Author: Corniël Joosse
  */
 void isr_exc_outofmemory() {
 	debug_printf("EXCEPTION out of mem");
 }
 
+/*
+ * Author: Corniël Joosse
+ * Some test cases to trigger the exception interrupts. The trap interrupt is untested.
+ */
 void exceptions_test() {
 	int a = 0, b = INT_MAX;
 	char *p = (char *)0x12345678;

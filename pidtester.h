@@ -21,7 +21,7 @@
 	extern int test_read_index;
 
 	int pidtest_get_sensor(int);
-	void set_next_setpoint();
+	void pidtest_set_next_setpoint();
 	void testpid_send_log();
 
 #endif

@@ -14,7 +14,8 @@
 	#define FIXEDPT_TWO			(FIXEDPT_ONE + FIXEDPT_ONE)
 	#define NP					*(int*)		//NP is short for: pointer to n field of FixedPoint struct
 
-	/**
+	/*
+	 * Author: Corniël Joosse
 	 * Fixed point initializers and converters
 	 * _i versions return an int, not a FixedPoint
 	 */
@@ -26,7 +27,8 @@
 	#define fp_int_i(N,P) 		(N >> P)
 	#define fp_int_si(N,P) 		ASR((int)N,P)
 
-	/**
+	/*
+	 * Author: Corniël Joosse
 	 * Faster (*_f) versions of the calculation functions, but no checks, make sure precision is the same.
 	 * Also following versions are implemented
 	 * 	- constant parameter (*_fc)
