@@ -2,7 +2,6 @@
 * AUTHOR: Eric Camellini
 *------------------------------------------------------------
 */
-#define CALIBRATION_DEFENITION
 #include "calibration.h"
 #include "filter.h"
 #include "debug.h"
@@ -17,6 +16,7 @@ static bool isCalibrated = 0;
 
 int sensor_offsets[6] = {0};
 int sensorBaseOffsets[6] = { 500, 500, 400, 400, 400, 400};
+
 
 /*
  * Author: Eric Camellini
@@ -44,6 +44,7 @@ void RunCalibration(void){
 		print_offsets();
     isCalibrated = true;
 }
+
 
 /*
  * Author: Eric Camellini
