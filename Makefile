@@ -1,7 +1,6 @@
 CC=lcc-x32
 CFLAGS=-I$(X32INC)
-OBJS=pidtester.o calibration.o pidcontroller.o fixedpoint.o uart.o protocol.o main.o Logger/status_logger.o Logger/SensorLogger.o engines.o EngineControl/EngineControl.o LazyTimer/LazyTimer.o statemachine.o debug.o filter.o Scheduler.o
-
+OBJS=exceptions.o pidtester.o calibration.o pidcontroller.o fixedpoint.o uart.o protocol.o main.o Logger/status_logger.o Logger/SensorLogger.o engines.o EngineControl/EngineControl.o LazyTimer/LazyTimer.o statemachine.o debug.o filter.o Scheduler.o
 
 .PHONY: clean stubbed stubbedrun uploadrun test
 

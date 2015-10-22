@@ -8,6 +8,7 @@ short getLift();
 void printControlValues(void);
 
 #define MIN_ENGINE_VALUE 250
+#define MIN_CONTROL_VALUE 150
 
 #undef EXTERN /*nessesary if more .h files with global declarations are in the code*/
 #ifdef FILTER_ENGINECONTROL_DEFENITIONS

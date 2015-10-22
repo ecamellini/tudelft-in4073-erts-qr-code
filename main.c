@@ -5,22 +5,24 @@
 #include "debug.h"
 #include "filter.h"
 #include "calibration.h"
+#include "fixedpoint.h"
 #include "Logger/status_logger.h"
+#include "exceptions.h"
 
 //static allocation of memmory for malloc calls
 char malloc_memory[1024];
 int malloc_memory_size = 1024;
-
-
 
 /**
  * main: the main control loop calls all the sub modules
  *
  */
 int main() {
+	int test;
 	filter_init();
 	uart_init();
 	Engines_init();
+	exceptions_init();
 
 	// start the fireworks
 	ENABLE_INTERRUPT(INTERRUPT_GLOBAL);

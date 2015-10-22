@@ -109,9 +109,9 @@ void RunFilters(void){
 	runButterworth_1_10(5);
 }
 
-/* Run filters until the all bufferd values are used
+/* Run filters until the all buffered values are used
  * Don't use this if you want to be sure its done in time.
- * This function cat take upto 0.1 s to execute!
+ * This function can take up to 0.1 s to execute!
  */
 void runFiltersFull(void){
 	while(SensorWriteIndex != filterReadIndex[0])

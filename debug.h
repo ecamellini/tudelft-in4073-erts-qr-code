@@ -10,12 +10,8 @@
 	#define DEBUG_MODE_DIRECT 		2
 	#define DEBUG_MODE				DEBUG_MODE_PROTOCOL
 
-	#if DEBUG_MODE == DEBUG_MODE_PROTOCOL
-		#define debug_printf(...)	message_printf(__VA_ARGS__)
-	#else
-		#define debug_printf(...)	printf(__VA_ARGS__)
-	#endif
+	//#define debug_printf(...)	message_printf(__VA_ARGS__)
 
-	void message_printf(const char*, ...);
+	void debug_printf(const char*, ...);
 
 #endif

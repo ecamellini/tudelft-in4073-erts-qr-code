@@ -7,14 +7,20 @@
 
 byte debug_buffer[DEBUG_BUFFER_SIZE] = {0};
 
-
+/**
+ * Author: Corniël Joosse
+ */
 static int _pc(int chr, void* param) {
 	**(char**)param = (char)chr;
 	*((char**)param) = *((char**)param)+1;
 	return 1;
 }
 
-void message_printf(const char* fmt, ...) {
+/**
+ * Author: Corniël Joosse
+ * A printf function that sens the resulting string directly to the send buffer using a proper protocol message.
+ */
+void debug_printf(const char* fmt, ...) {
 	//Message *message;
 	va_list ap;
 	int ret;
@@ -39,4 +45,3 @@ void message_printf(const char* fmt, ...) {
 		}
 	#endif
 }
-

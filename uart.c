@@ -49,8 +49,8 @@ void uart_init(void) {
 }
 
 /**
+ * Author: Corniël Joosse
  * isr_rs232_rx -- rs232 rx interrupt handler, fires when byte is received
- *
  */
 void isr_rs232_rx(void) {
 	int	c;
@@ -89,22 +89,23 @@ void isr_rs232_rx(void) {
 }*/
 
 /**
+ * Author: Corniël Joosse
  * isr_rs232_tx -- rs232 tx interrupt handler, fires when transmit is done
- *
  */
 void isr_rs232_tx(void) {
 	uart_putchar();
 }
 
 /**
+ * Author: Corniël Joosse
  * isr_xufo -- isr_xufo interrupt handler, fires when peripherals are communicating
- *
  */
 void isr_xufo(void) {
 	led_toggle(LED_QR_COMM);
 }
 
 /**
+ * Author: Corniël Joosse
  * calculates the amount of bytes in the buffer
  */
 int uart_buffer_size(void) {
@@ -116,6 +117,7 @@ int uart_buffer_size(void) {
 }
 
 /**
+ * Author: Corniël Joosse
  * calculates the amount of bytes in the send buffer
  */
 int uart_outbuffer_size(void) {
@@ -127,6 +129,7 @@ int uart_outbuffer_size(void) {
 }
 
 /**
+ * Author: Corniël Joosse
  * Calculates the amount of space in the send buffer
  */
 int uart_outbuffer_space(void) {
@@ -134,6 +137,7 @@ int uart_outbuffer_space(void) {
 }
 
 /**
+ * Author: Corniël Joosse
  * returns the char from the buffer with a certain offset
  */
 byte uart_get_byte(int offset) {
@@ -146,6 +150,7 @@ byte uart_get_byte(int offset) {
 }
 
 /**
+ * Author: Corniël Joosse
  * Discards the first char from the buffer
  */
 bool uart_delete_byte(int offset) {
@@ -158,6 +163,10 @@ bool uart_delete_byte(int offset) {
 	}
 }
 
+/**
+ * Author: Corniël Joosse
+ * Prints the buffer content for debugging purposes
+ */
 void uart_print() {
 	int i = 0, j = uart_buffer_size();
 
@@ -168,6 +177,10 @@ void uart_print() {
 	//debug_printf("\n\r");
 }
 
+/**
+ * Author: Corniël Joosse
+ * Prints the content of the send buffer, not very useful because it uses also the sendbuffer to send the debug info
+ */
 void uart_print_outbuffer() {
 	int i,j = uart_outbuffer_size();
 
@@ -178,6 +191,10 @@ void uart_print_outbuffer() {
 	}
 }
 
+/**
+ * Author: Corniël Joosse
+ * Calculates the checksum of a part of the receive buffer
+ */
 int uart_checksum(int start, int nbytes) {
 	byte sum = 0, i;
 
@@ -190,7 +207,8 @@ int uart_checksum(int start, int nbytes) {
 }
 
 /**
- * Add byte to the buffer, and if not sending a message right now, start sending
+ * Author: Corniël Joosse
+ * Add byte to the send buffer, and if not sending a message right now, start sending
  */
 void uart_send_byte(byte b) {
 	sndbuf[isndptr] = b;
@@ -203,6 +221,10 @@ void uart_send_byte(byte b) {
 
 }
 
+/**
+ * Author: Corniël Joosse
+ * Copies a byte from the send buffer to the peripheral that sends it over the uart
+ */
 void uart_putchar() {
 	#if DEBUG_MODE == DEBUG_MODE_PROTOCOL
 		if(snd_byte_cnt++ < SND_SEQUENTLY_BYTES) {
