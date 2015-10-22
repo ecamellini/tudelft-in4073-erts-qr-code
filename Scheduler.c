@@ -54,6 +54,7 @@ void sendTelemetry(void){
 	if(uart_outbuffer_space() > 30){
 		telMsg.avgLoopTime = 2000 - (taskStatistics[SLEEP].totalExecutionTime/taskStatistics[SLEEP].nrOfExecutions);
 		telMsg.maxLoopTime = SlowTime;
+		telMsg.missedDeadlines = SlowTime;
 		telMsg.currActualRoll = getCurrRoll();
 		telMsg.currActualPich = getCurrPitch();
 		telMsg.currActualYaw = getCurrYaw();
@@ -74,8 +75,6 @@ void debugging_stuff(void){
 		sendTelemetry();
 	}
 
-	/* The code below will always be executed after every task and
-	 * has therefore super high priority */
 	if(runTimer(&oneSecondTimer, 1000)) {
 		printlogsendstatus();
 		led_toggle(LED_1S_RATE);
@@ -219,38 +218,3 @@ void startProgram(void){
 		run();
 	}
 }
-
-
-/* Dependencies
- * Filtering 			-> Control loops -> Engine Control
- * Protocol (receive) 	-> Control loops
- * 					|
- * 					|	-> Update_StateMachine
- *
- * Sensor_Logger
- * Protocol (send)
- */
-
-				//test at slow rate so we can also send log messages
-//				if(runTimer(&control_timer, 20)) {
-//					set_next_setpoint();
-//					pid_yaw_control();
-//					testpid_send_log();
-//					ResetTimer(&control_timer);
-//				}
-//			#else
-//				if(runTimer(&control_timer, 2)) {
-//					pid_yaw_control();
-//					ResetTimer(&control_timer);
-//				}
-//			#endif
-//			break;
-//
-//		case FULL_CONTROL_MODE:
-//			if(TEST_MODE) {
-//				//test at slow rate so we can also send log messages
-//				if(runTimer(&control_timer, 5)) {
-//					set_next_setpoint();
-//					pid_full_control();
-//					ResetTimer(&control_timer);
-//				}

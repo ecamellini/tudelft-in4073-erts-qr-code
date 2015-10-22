@@ -11,7 +11,8 @@
 typedef struct telemetryData{
 	unsigned int avgLoopTime;
 	unsigned int maxLoopTime;
-	unsigned int MainState;
+	short MainState;
+	unsigned short missedDeadlines;
 	short currActualRoll;
 	short currActualPich;
 	short currActualYaw;
