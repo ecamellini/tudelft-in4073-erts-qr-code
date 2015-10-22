@@ -14,11 +14,19 @@ unsigned char loggerReadIndex;
 unsigned char dataIndex;
 LogSelect logSelect = FILTERS;
 
+/*
+ * Author: Hajo Kleingeld
+ * Returns logger status
+ */
 LoggerStatus SensorLoggerStatus(void){
 	return logStatus;
 }
 
-/*returns false if no new sample was available*/
+/*
+ * Author: Hajo Kleingeld
+ * Function witch stores all values, and logs them into a big array
+ * returns false if no new sample was available
+ */
 bool SensorLoggerRun(void){
 	if(logSelect == SENSORS)
 	{
@@ -64,17 +72,29 @@ bool SensorLoggerRun(void){
 	return false
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Runs the sensor logger, called from the Scheduler
+ */
 void RunSensorLogger(void){
 	if(logStatus == LOGGING){
 		while(SensorLoggerRun());
 	}
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Prints the progress of the logger if its sending data to the user
+ */
 void printlogsendstatus(void){
 	if(logStatus == SENDING)
 		debug_printf("Sending log, %d lines to go...",&Log[LOG_SIZE] - LogPtr);
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Starts the logging if called.
+ */
 void SensorLoggerStart(void){
 	logStatus = LOGGING;
 	LogPtr = &Log[0];
@@ -91,7 +111,11 @@ void SensorLoggerStart(void){
 	debug_printf("Started logging");
 }
 
-/*returns true if done sending full log*/
+/*
+ * Author: Hajo Kleingeld
+ * Gets called from scheduler if sending the log.
+ * Sends the log while there is space in the uart send buffer.
+ */
 LoggerStatus SensorLoggerSendLog(void){
 	int msgSize = sizeof(Log500Hz);
 

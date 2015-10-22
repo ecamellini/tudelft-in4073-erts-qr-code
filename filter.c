@@ -22,7 +22,10 @@
 #define A1_1_10 0x000000f2
 #define B1_1_10 0xfffff1e5
 
-
+/*
+ * Author: Hajo Kleingeld
+ * Code witch inits the filters. Basically just sets all values in all arrays used to zero.
+ */
 void filter_init(void){
 	memset(&sensors[0][0],0,sizeof(sensors));
 	memset(&filterOutput[0][0],0,sizeof(filterOutput));
@@ -37,6 +40,10 @@ void filter_init(void){
 	SensorWriteIndex = 0;
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * returns the amount of samples that the filter currently lacks behind the sensors.
+ */
 int getFilterLack(void){
 	if(filterReadIndex[0] < SensorWriteIndex){
 		return SensorWriteIndex - filterReadIndex[0];
@@ -44,6 +51,10 @@ int getFilterLack(void){
 	return SensorWriteIndex + (SENSOR_BUFFER_SIZE-1) - filterReadIndex[0];
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Make all filters skip one sensor sample.
+ */
 void skipSampleFilter(void){
 	int currVal = filterReadIndex[0];
 
@@ -57,7 +68,11 @@ void skipSampleFilter(void){
 	filterReadIndex[5] = currVal;
 }
 
-/*returns false if no new sample was available*/
+/*
+ * Author: Hajo Kleingeld
+ * Runs a second order butterworth filter with cutoff frequency 10, is no longer used.
+ * Returns true if another sample is avaidable from the sensors.
+ */
 bool runButterworth_2_10(int SensorNr){
 	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readability and speed*/
 
@@ -81,6 +96,11 @@ bool runButterworth_2_10(int SensorNr){
 	}
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Runs a frist butterworth filter with cutoff frequency 10.
+ * Returns true if another sample is avaidable from the sensors.
+ */
 bool runButterworth_1_10(int SensorNr){
 	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readability and speed*/
 
@@ -103,7 +123,11 @@ bool runButterworth_1_10(int SensorNr){
 	}
 }
 
-/*run each filter once*/
+/*
+ *
+ * Function witch gets called form the scheduller
+ * Runs each nessesary filter once.
+ */
 void RunFilters(void){
 	runButterworth_1_10(0);
 	runButterworth_1_10(1);
@@ -113,8 +137,10 @@ void RunFilters(void){
 	runButterworth_1_10(5);
 }
 
-/* Run filters until the all buffered values are used
- * Don't use this if you want to be sure its done in time.
+/*
+ * Author: Hajo Kleingeld
+ * Run filters until the all buffered values are used
+ * Don't use this if you want to be sure its done in time. Use it for syncing instead.
  * This function can take up to 0.1 s to execute!
  */
 void runFiltersFull(void){

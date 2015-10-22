@@ -23,6 +23,10 @@ ProgramState nextState = 0;
 LoggerStatus s1;
 LoggerStatus s2;
 
+/*
+ * Author: Hajo Kleingeld
+ * returns the state of the QR
+ */
 ProgramState getMainState(void){
 	return MainState;
 }
@@ -37,6 +41,10 @@ void end_program(){
 	exit(0);
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Function witch can be called to switch to panic mode.
+ */
 void PANIC(void){
 	setState(PANIC_MODE);
 }

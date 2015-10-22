@@ -13,9 +13,11 @@
 char malloc_memory[1024];
 int malloc_memory_size = 1024;
 
+
+
 /**
- * main: the main control loop calls all the sub modules
- *
+ * Author: Hajo Kleingeld
+ * Start of the program, inits evrything, then starts the acutal program.
  */
 int main() {
 	int test;

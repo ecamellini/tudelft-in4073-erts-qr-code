@@ -22,7 +22,10 @@ typedef struct telemetryData{
 	unsigned short engine4;
 }telemetryData;
 
-/* The enum below contains all possible tasks for the QR, the names should be self explanatory */
+/*
+ * Author: Hajo Kleingeld
+ * The enum below contains all possible tasks for the QR, the names should be self explanatory
+*/
 typedef enum {
 				FILTERING,				// Calculates ALL filters until there are no new values available
 				SENSOR_LOGGER,			// Logs all values until no more are available
@@ -39,6 +42,10 @@ typedef enum {
 				SLEEP                	// Check if the state of the QR is changed and wait until its time to do the next loop
 } Tasks;
 
+/**
+ * Author: Hajo Kleingeld
+ * Several schedules for the several modes.
+ */
 EXTERN Tasks YawControlMode[] 	= {FILTERING, YAW_CONTROL, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};
 EXTERN Tasks FullControlMode[] 	= {FILTERING, FULL_CONTROL, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP}; //ENGINE_CONTROL,
 EXTERN Tasks ManualMode[] 		= {ENGINE_CONTROL, FILTERING, PROTOCOL, SENSOR_LOGGER, FINISHED, SLEEP};

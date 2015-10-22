@@ -6,6 +6,16 @@
 #include "logger.h"
 #include "../uart.h"
 
+/*
+ * PLEASE NOTE!
+ *
+ * This was the first version of the logger and has been left alone for at least 1.5 months.
+ * This logger was created with a wrong kind of logger in mind.
+ * For this reason this code is not officially assinged an autor.
+ * The original author was Hajo Kleingeld
+ */
+
+
 /* Page 58 of X32 user manual states:
 --------------------------
 	Note: malloc can only allocate blocks of memory within a user defined memory space. To

@@ -10,14 +10,15 @@
 #include "EngineControl/EngineControl.h"
 
 Engine e1, e2, e3, e4;
-static int EngineAdjustment = ENGINE_ADJUSTMENT;
 
 LazyTimer panicTimer, ledTimer;
 
-void SetEngineAdjustement (int newVal){
-	EngineAdjustment = newVal;
-}
-
+/*
+ * Author: Hajo Kleingeld
+ * Main timer ISR, Stores the sensor values 500x a second and kicks the mainloop
+ * It used to drive the engines as well, but this was changed during the final stages of the project.
+ * Has not been moved since.
+ */
 void isr_timer(void)
 {
 		static unsigned int i = 0;
@@ -45,6 +46,11 @@ void isr_timer(void)
     	KickMain = true;
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Panic ISR. The program will switch to this ISR if the QR goes into panic mode.
+ * This code controlls the engines during that time.
+ */
 void isr_panic_timer(void)
 {
 	(e1.real != 0) ? (e1.real--) : (e1.real = 0);
@@ -60,6 +66,10 @@ void isr_panic_timer(void)
 	KickMain = true;
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * This code inits the engines.
+ */
 void Engines_init(void){
 	e1.EngineSetpoint = 0;
 	e2.EngineSetpoint = 0;
@@ -78,17 +88,27 @@ void Engines_init(void){
     ENABLE_INTERRUPT(INTERRUPT_TIMER1);
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Will be called if the QR switches to panic mode. It changes the ISR to the panic ISR
+ * and sets several variables needed for the panic mode.
+ */
 void EnginePANIC(void){
     DISABLE_INTERRUPT(INTERRUPT_TIMER1);
     X32_timer_per = 1 * CLOCKS_PER_MS;
     SET_INTERRUPT_VECTOR(INTERRUPT_TIMER1, &isr_panic_timer);
     ENABLE_INTERRUPT(INTERRUPT_TIMER1);
 
+    Liftoff = false;
 	SetEngineValues (0,0,0,0);
 	ResetTimer(&panicTimer);
 	ResetTimer(&ledTimer);
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Code witch is called from the schedeuler when in panic moce.
+ */
 bool RunPanic(void){
 	if(EnginesOff() && pc_connected) {
 		if(runTimer(&panicTimer, 2000)){
@@ -106,8 +126,9 @@ bool RunPanic(void){
 	return false;
 }
 
-/**
- * this fucntions should be used to set new engine vaules
+/*
+ * Author: Hajo Kleingeld
+ * This function, and only this function should be used to set the engine value (exept for panic mode)
  */
 void SetEngineValues(unsigned short p1, unsigned short p2, unsigned short p3, unsigned short p4){
 
@@ -119,27 +140,27 @@ void SetEngineValues(unsigned short p1, unsigned short p2, unsigned short p3, un
 	}
 	else{
 		if(e1.real > p1) {
-			e1.real -= EngineAdjustment;
+			e1.real -= ENGINE_ADJUSTMENT;
 		} else if(e1.real < p1) {
-			e1.real += EngineAdjustment;
+			e1.real += ENGINE_ADJUSTMENT;
 		}
 
 		if(e2.real > p2) {
-			e2.real -= EngineAdjustment;
+			e2.real -= ENGINE_ADJUSTMENT;
 		} else if(e2.real < p2) {
-			e2.real += EngineAdjustment;
+			e2.real += ENGINE_ADJUSTMENT;
 		}
 
 		if(e3.real > p3) {
-			e3.real -= EngineAdjustment;
+			e3.real -= ENGINE_ADJUSTMENT;
 		} else if(e3.real < p3) {
-			e3.real += EngineAdjustment;
+			e3.real += ENGINE_ADJUSTMENT;
 		}
 
 		if(e4.real > p4) {
-			e4.real -= EngineAdjustment;
+			e4.real -= ENGINE_ADJUSTMENT;
 		} else if(e4.real < p4) {
-			e4.real += EngineAdjustment;
+			e4.real += ENGINE_ADJUSTMENT;
 		}
 	}
 	X32_QR_a0 = e1.real;
@@ -148,7 +169,10 @@ void SetEngineValues(unsigned short p1, unsigned short p2, unsigned short p3, un
 	X32_QR_a3 = e4.real;
 }
 
-
+/*
+ * Author: Hajo Kleingeld
+ * Check if all engines are off
+ */
 bool EnginesOff(void){
 	if(e1.real || e2.real || e3.real || e4.real){
 		return false;
@@ -164,18 +188,34 @@ void printEngineValues() {
 	debug_printf("Engines: %d %d %d %d (%d)", e1.real, e2.real, e3.real, e4.real, EnginesOff());
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * returns engine 1 current value
+ */
 unsigned short getEngine1(void){
 	return e1.real;
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * returns engine 2 current value
+ */
 unsigned short getEngine2(void){
 	return e2.real;
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * returns engine 3 current value
+ */
 unsigned short getEngine3(void){
 	return e3.real;
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * returns engine 4 current value
+ */
 unsigned short getEngine4(void){
 	return e4.real;
 }

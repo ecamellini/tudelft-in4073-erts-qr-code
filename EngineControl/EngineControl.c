@@ -11,9 +11,14 @@
  */
 short roll = 0; 	/*side angle - min = -45 degrees, max = 45 degrees*/
 short pitch = 0; 	/*forward/backward angle - min = -45 degrees, max = 45 degrees*/
-short yaw = 0; 	/*twist - min = turn left, max is turn right*/
+short yaw = 0; 		/*twist - min = turn left, max is turn right*/
 short lift = 0;
 
+/*
+ * Author: Hajo Kleingeld
+ * Called from the protocol. Sets all controll values from the user's joystick
+ * These values will be used in all of the control functions.
+ */
 void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
 	roll = Roll;
 	pitch = Pitch;
@@ -23,15 +28,16 @@ void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
 	CLAMP(lift,0,0x3ff);
 }
 
-/**
- * should run @ an set interval
- * anti stalling is handled by the motor controller itself
+/*
+ * Author: Hajo Kleingeld
+ * Code witch runs manual mode, called form scheduler.
  */
 void RunManualControl(void){
 	calculateEngineValues(roll, pitch, yaw, lift);
 }
 
 /**
+ * Author: Hajo Kleingeld
  * Calculates the engine values based on give roll, pitch, yaw and lift.
  * Used by both manual control (using direct values from pc) and PID controllers (using output of controller).
  */
@@ -86,31 +92,42 @@ void calculateEngineValues(short roll, short pitch, short yaw, short lift) {
 	SetEngineValues(ae1, ae2, ae3, ae4);
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Checks if all controlls are 0
+ */
 short controlsZero() {
 	return (roll == 0 && pitch == 0 && yaw == 0 && lift == 0);
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Prints all controll values
+ */
 void printControlValues() {
 	debug_printf("controls: %d %d %d %d", roll, pitch, yaw, lift);
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Returns current Roll value
+ */
 short getCurrRoll(void){
 	return roll;
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Returns current Pitch value
+ */
 short getCurrPitch(void){
 	return pitch;
 }
 
+/*
+ * Author: Hajo Kleingeld
+ * Returns current jaw value
+ */
 short getCurrYaw(void){
 	return yaw;
 }
-
-#ifdef __linux_DEBUG__
-int main(void){
-
-	return 0;
-}
-
-
-#endif

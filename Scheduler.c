@@ -47,6 +47,10 @@ unsigned int MaxLoopTime = 0;
 unsigned int TotalLoopTime = 0;
 unsigned int NrOfExecutions = 0;
 
+/**
+ * Author: Hajo Kleingeld
+ * Resets all timing statistics. mostly called when switching modes.
+ */
 void resetTimingStatistics(void){
 	memset(&taskStatistics[0], 0, sizeof(taskStatistics));
 	TotalLoopTime = 0;
@@ -55,6 +59,10 @@ void resetTimingStatistics(void){
 	NrOfExecutions = 0;
 }
 
+/**
+ * Author: Hajo Kleingeld
+ * Sends telemetry data.
+ */
 void sendTelemetry(void){
 	telemetryData telMsg;
 
@@ -75,6 +83,11 @@ void sendTelemetry(void){
 	}
 }
 
+/**
+ * Author: Hajo Kleingeld
+ * Gets called form the sceduler, if not lacking.
+ * Sends telemetry and other debug stuff.
+ */
 void debugging_stuff(void){
 
 	if(runTimer(&telemetry_timer,250)){
@@ -102,12 +115,20 @@ void debugging_stuff(void){
 //	}
 }
 
-
+/**
+ * Author: Hajo Kleingeld
+ * Sets a new schedule for next itteration of the scheduler.
+ */
 void setSchedule(Tasks * newSchedule){
 	currentScedule = newSchedule;
 	currentScheduleStart = newSchedule;
 }
 
+/**
+ * Author: Hajo Kleingeld
+ * Code of the scheduler, pretty complicated, ask it's desinger or read the documentation (to be deliverd @28-10-2015)
+ * Basically calls all other code (exept for interrupts) while the QR is opperational based of a schedule defined in scheduler.h
+ */
 void run(void){
 	int newLoopTime = 0;
 	setSchedule(&SafeMode[0]);
@@ -223,7 +244,10 @@ void run(void){
 
 }
 
-/*program witch starts the function, it also reset timing whitin filter*/
+/**
+ * Author: Hajo Kleingeld
+ * Init function of the scheudler. It Syncs the filters with the incoming sensorvalues, then starts the scheduler.
+ */
 void startProgram(void){
 	while(1){
 		/*run all filters until we are up to date*/
