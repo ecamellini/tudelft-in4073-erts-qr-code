@@ -108,7 +108,7 @@ bool protocol_parse_message() {
 		case TYPE_CONTROL:
 			if(checksum_right) {
 				//disable control from pc in test mode, data is set by pidtester.c
-				#ifdef TEST_MODE
+				#ifndef TEST_MODE
 					//call other modules function, control bytes are send in order: lift, roll, pitch, yaw
 					SetControls(
 						uart_get_byte(PAYLOAD_BYTE+2),

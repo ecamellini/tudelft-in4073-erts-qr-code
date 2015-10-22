@@ -1,5 +1,5 @@
 /**
- * pidcontroller.c contains the functions for yaw control and rol/pitch control.
+ * pidcontroller.c contains the functions for yaw control and roll/pitch control.
  * Actually only PD controllers are used.
  * To be able to change all parameters, these are defined as global variables.
  */
@@ -59,13 +59,13 @@ void pid_set_params(int Py_n, int P1pr_n, int P2pr_n, int C1pr_n, int C2pr_n) {
 void pid_yaw_control() {
 	#ifdef TEST_MODE
 		//test at slow rate so we can also send log messages
-		if(test_mode_cnt++ > TEST_MODE_DIV) {
+		if(test_mode_cnt++ >= TEST_MODE_DIV) {
 			test_mode_cnt = 0;
 
 			//update test data and calculate yaw
 			set_next_setpoint();
 			_pid_yaw_controller();
-			//testpid_send_log();
+			testpid_send_log();
 		}
 	#else
 		_pid_yaw_controller();
@@ -97,8 +97,6 @@ void pid_full_control() {
 	#else
 		//calculate yaw, pitch and roll
 		_pid_yaw_controller();
-		//_pid_pitch_roll_controller(&cpitch, SENS_GYRO_PITCH, SENS_ACC_PITCH);
-		//_pid_pitch_roll_controller(&croll, SENS_GYRO_ROLL, SENS_ACC_ROLL);
 		_pid_pitch_controller();
 		_pid_roll_controller();
 	#endif
@@ -155,7 +153,7 @@ static void _pid_pitch_controller() {
 		phi = phi - ((phi - acc_pitch) / C1pr);
 		p_bias = p_bias + ((phi - acc_pitch) / C2pr);
 	#else
-		pitch_r = fp_from_int(FILTER_VAL(SENS_GYRO_PITCH, PID_GYRO_SCALAR) - p_bias, PID_PREC);
+		pitch_r = fp_from_int(FILTER_VAL(SENS_GYRO_PITCH, PID_GYRO_SCALAR), PID_PREC) - p_bias;
 		//kalman filter prediction, phi
 		phi = phi + fp_mul_fi(pitch_r, P2PHI, PID_PREC);
 		//corrections based on constants C1 and C2, no fixed point division needed because C1/C2 are integers
@@ -175,5 +173,29 @@ static void _pid_pitch_controller() {
  * and using a stuct to save all the data for pitch and roll separately is slower.
  */
 static void _pid_roll_controller() {
+	static int roll_r = 0, p_bias = 0, phi = 0;
+	int new_roll, acc_roll = FILTER_VAL(SENS_ACC_ROLL, PID_ACC_SCALAR);
 
+	// Kalman for roll_r, phi
+	//calculate actual expected roll rate
+	#if DATA_SRC == FILTER_DATA
+		roll_r = FILTER_VAL(SENS_GYRO_ROLL, PID_GYRO_SCALAR) - p_bias;
+		//kalman filter prediction, phi
+		phi = phi + fp_mul_fi(roll_r, P2PHI, PID_PREC);
+		//corrections based on constants C1 and C2
+		phi = phi - ((phi - acc_roll) / C1pr);
+		p_bias = p_bias + ((phi - acc_roll) / C2pr);
+	#else
+		roll_r = fp_from_int(FILTER_VAL(SENS_GYRO_ROLL, PID_GYRO_SCALAR), PID_PREC) - p_bias;
+		//kalman filter prediction, phi
+		phi = phi + fp_mul_fi(roll_r, P2PHI, PID_PREC);
+		//corrections based on constants C1 and C2, no fixed point division needed because C1/C2 are integers
+		phi = phi - ((phi - fp_from_int(acc_roll, PID_PREC)) / C1pr);
+		p_bias = p_bias + ((phi - fp_from_int(acc_roll, PID_PREC)) / C2pr);
+	#endif
+
+	// Use p, phi in cascaded P controller
+	new_roll = fp_mul_fi(P1pr.n, (roll - phi), PID_PREC) - fp_mul_fi(P2pr.n, roll_r, PID_PREC);
+
+	croll = fp_int_i(new_roll, PID_PREC);
 }

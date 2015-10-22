@@ -8,12 +8,12 @@
 	#define PID_PREC		12		//default precision
 	#define P2PHI			(int)fp_from_int(0.008,PID_PREC) //(max_gyro/max_acc)*(avg(area of 90 deg movement)/(time of movement * controller frequency)
 	#define PID_DT			(int)fp_from_int(1/500,PID_PREC) //dt is now fixed, controller runs at 500Hz
-	#define PID_GYRO_SCALAR	5
+	#define PID_GYRO_SCALAR	3
 	#define PID_ACC_SCALAR	2
 
 	#define FILTER_DATA		0
 	#define SENSOR_DATA		1
-	#define DATA_SRC		FILTER_DATA
+	#define DATA_SRC		SENSOR_DATA //FILTER_DATA
 
 	#if DATA_SRC ==  SENSOR_DATA
 		#define FILTER_VAL(X,s)		(sensors[X][SensorWriteIndex] - sensor_offsets[X]) * s

@@ -66,7 +66,6 @@ LoggerStatus status_logger_send_log(){
 	if(l_state == READY_TO_SEND){
 		l_state = SENDING;
 		debug_printf("Start sending status log.");
-		debug_printf("Size LogStatus: %d", sizeof(LogStatus));
 	}
 
 	if((log_index < LOG_STATUS_SIZE) && (l_state == SENDING)){

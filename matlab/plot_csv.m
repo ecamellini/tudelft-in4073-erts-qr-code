@@ -3,6 +3,7 @@ close all
 %choose file by changing index
 file_index = 3;
 path = '../../pc/logs/';
+cd(path);
 csv_files = dir(strcat(path, '*.csv'));
 csv_file = csv_files(file_index).name;
 
@@ -19,7 +20,7 @@ scrsz = get(groot,'ScreenSize'); % [left bottom width height]
 % calibration (quick and dirty): get avg of all samples and substract from all samples
 for i = 1 : 1 : 7
     csv(:,i) = csv(:,i) ./ 2^12;
-    %avg = mean(csv(:,i));
+    %avg = mean(csv(1:100,i));
     %csv(:,i) = csv(:,i) - avg;
 end;
 
@@ -37,3 +38,5 @@ plot(csv(:,1), csv(:,5));
 plot(csv(:,1), csv(:,6));
 plot(csv(:,1), csv(:,7));
 legend('Gyro 1', 'Gyro 2', 'Gyro 3');
+
+cd('../../fpga/matlab');
