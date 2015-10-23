@@ -21,8 +21,8 @@ clf;hold on;
 colorm=hsv(12);
 plot(x,setpoints);
 
-noise_s = awgn(zero_sig, 5, 15);
-sensor_g = setpoints + noise_s; %20*sin(0.15*x) + 
+noise_s = awgn(zero_sig, 10, 15);
+sensor_g = 15*sin(0.15*x) + setpoints + noise_s; % 
 sensor_a = diff( [zeros(1,acc_delay),sensor_g(1:data_length-acc_delay)] );
 
 %convert to string and plot

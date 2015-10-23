@@ -22,6 +22,6 @@
 
 	int pidtest_get_sensor(int);
 	void pidtest_set_next_setpoint();
-	void testpid_send_log();
+	void pidtest_send_log();
 
 #endif
