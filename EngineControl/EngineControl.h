@@ -1,7 +1,7 @@
 #ifndef _ENGINECONTROLL_H_GUARD_
 #define _ENGINECONTROLL_H_GUARD_
 
-void SetControls(short, short, short, short);
+void SetControls(char, char, char, short);
 void RunManualControl(void);
 void calculateEngineValues(short, short, short, short);
 short getLift();

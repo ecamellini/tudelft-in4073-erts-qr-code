@@ -14,7 +14,7 @@
 	//these defines are used to choose between filtered data or direct sensor data
 	#define FILTER_DATA		0
 	#define SENSOR_DATA		1
-	#define DATA_SRC		SENSOR_DATA //FILTER_DATA
+	#define DATA_SRC		FILTER_DATA //SENSOR_DATA
 
 	#if DATA_SRC ==  SENSOR_DATA
 		#define FILTER_VAL(X,s)		(sensors[X][SensorWriteIndex] - sensor_offsets[X]) * s

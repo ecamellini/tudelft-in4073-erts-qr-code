@@ -11,6 +11,7 @@
 #include "filter.h"
 #include "calibration.h"
 #include "EngineControl/EngineControl.h"
+#include "pidtester.h"
 
 /*
  * Author: Corniël Joosse
@@ -65,9 +66,9 @@ void pid_yaw_control() {
 			test_mode_cnt = 0;
 
 			//update test data and calculate yaw
-			set_next_setpoint();
+			pidtest_set_next_setpoint();
 			_pid_yaw_controller();
-			testpid_send_log();
+			pidtest_send_log();
 		}
 	#else
 		_pid_yaw_controller();
@@ -88,14 +89,14 @@ void pid_full_control() {
 			test_mode_cnt = 0;
 
 			//update test data
-			set_next_setpoint();
+			pidtest_set_next_setpoint();
 
 			//calculate yaw, pitch and roll
 			_pid_yaw_controller();
 			_pid_pitch_controller();
 			_pid_roll_controller();
 
-			testpid_send_log();
+			pidtest_send_log();
 		}
 	#else
 		//calculate yaw, pitch and roll

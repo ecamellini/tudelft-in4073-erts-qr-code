@@ -19,7 +19,7 @@ short lift = 0;
  * Called from the protocol. Sets all controll values from the user's joystick
  * These values will be used in all of the control functions.
  */
-void SetControls(short Roll, short Pitch, short Yaw, short Lift) {
+void SetControls(char Roll, char Pitch, char Yaw, short Lift) {
 	roll = Roll;
 	pitch = Pitch;
 	yaw = Yaw;
