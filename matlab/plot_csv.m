@@ -1,9 +1,9 @@
 close all
 
 %choose file by changing index
-file_index = 3;
-path = '../../pc/logs/';
-cd(path);
+file_index = 9;
+path = ''; % '../../pc/logs/';
+%cd(path);
 csv_files = dir(strcat(path, '*.csv'));
 csv_file = csv_files(file_index).name;
 
@@ -39,4 +39,4 @@ plot(csv(:,1), csv(:,6));
 plot(csv(:,1), csv(:,7));
 legend('Gyro 1', 'Gyro 2', 'Gyro 3');
 
-cd('../../fpga/matlab');
+%cd('../../fpga/matlab');

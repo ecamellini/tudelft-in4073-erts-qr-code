@@ -145,11 +145,12 @@ static void _pid_pitch_controller() {
 	 * 	 phi: integration of pitch_r to predict acceleration value (sphi)
 	 */
 	static int pitch_r = 0, p_bias = 0, phi = 0;
-	int new_pitch, acc_pitch = FILTER_VAL(SENS_ACC_PITCH, PID_ACC_SCALAR);
+	int new_pitch, acc_pitch = FILTER_VAL(SENS_ACC_PITCH, PID_ACC_SCALAR), pitchs = 0;
 
 	// Kalman for pitch_r, phi
 	//calculate actual expected pitch rate
 	#if DATA_SRC == FILTER_DATA
+		pitchs = fp_from_int(pitch, PID_PREC);
 		pitch_r = FILTER_VAL(SENS_GYRO_PITCH, PID_GYRO_SCALAR) - p_bias;
 		//kalman filter prediction, phi
 		phi = phi + fp_mul_fi(pitch_r, P2PHI, PID_PREC);
@@ -157,6 +158,7 @@ static void _pid_pitch_controller() {
 		phi = phi - ((phi - acc_pitch) / C1pr);
 		p_bias = p_bias + ((phi - acc_pitch) / C2pr);
 	#else
+		pitchs = pitch;
 		pitch_r = fp_from_int(FILTER_VAL(SENS_GYRO_PITCH, PID_GYRO_SCALAR), PID_PREC) - p_bias;
 		//kalman filter prediction, phi
 		phi = phi + fp_mul_fi(pitch_r, P2PHI, PID_PREC);
@@ -166,7 +168,7 @@ static void _pid_pitch_controller() {
 	#endif
 
 	// Use p, phi in cascaded P controller
-	new_pitch = fp_mul_fi(P1pr.n, (pitch - phi), PID_PREC) - fp_mul_fi(P2pr.n, pitch_r, PID_PREC);
+	new_pitch = fp_mul_fi(P1pr.n, (pitchs - phi), PID_PREC) - fp_mul_fi(P2pr.n, pitch_r, PID_PREC);
 
 	cpitch = fp_int_i(new_pitch, PID_PREC);
 }
@@ -178,11 +180,12 @@ static void _pid_pitch_controller() {
  */
 static void _pid_roll_controller() {
 	static int roll_r = 0, p_bias = 0, phi = 0;
-	int new_roll, acc_roll = FILTER_VAL(SENS_ACC_ROLL, PID_ACC_SCALAR);
+	int new_roll, acc_roll = FILTER_VAL(SENS_ACC_ROLL, PID_ACC_SCALAR), rolls = 0;
 
 	// Kalman for roll_r, phi
 	//calculate actual expected roll rate
 	#if DATA_SRC == FILTER_DATA
+		rolls = fp_from_int(roll, PID_PREC);
 		roll_r = FILTER_VAL(SENS_GYRO_ROLL, PID_GYRO_SCALAR) - p_bias;
 		//kalman filter prediction, phi
 		phi = phi + fp_mul_fi(roll_r, P2PHI, PID_PREC);
@@ -190,6 +193,7 @@ static void _pid_roll_controller() {
 		phi = phi - ((phi - acc_roll) / C1pr);
 		p_bias = p_bias + ((phi - acc_roll) / C2pr);
 	#else
+		rolls = roll;
 		roll_r = fp_from_int(FILTER_VAL(SENS_GYRO_ROLL, PID_GYRO_SCALAR), PID_PREC) - p_bias;
 		//kalman filter prediction, phi
 		phi = phi + fp_mul_fi(roll_r, P2PHI, PID_PREC);
@@ -199,7 +203,7 @@ static void _pid_roll_controller() {
 	#endif
 
 	// Use p, phi in cascaded P controller
-	new_roll = fp_mul_fi(P1pr.n, (roll - phi), PID_PREC) - fp_mul_fi(P2pr.n, roll_r, PID_PREC);
+	new_roll = fp_mul_fi(P1pr.n, (rolls - phi), PID_PREC) - fp_mul_fi(P2pr.n, roll_r, PID_PREC);
 
 	croll = fp_int_i(new_roll, PID_PREC);
 }
