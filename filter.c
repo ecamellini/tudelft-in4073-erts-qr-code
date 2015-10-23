@@ -16,11 +16,16 @@
 #define B2_2_10 0x00000359
 
 /*sample rate = 500Hz, 10 bit precision, 1st order, 10Hz*/
-#define P_1_10 12
 
+#define P_1_10 12
 #define A0_1_10 0x000000f2
 #define A1_1_10 0x000000f2
 #define B1_1_10 0xfffff1e5
+
+#define P_1_25 12
+#define A0_1_25 0x00000230
+#define A1_1_25 0x00000230
+#define B1_1_25 0xfffff460
 
 /*
  * Author: Hajo Kleingeld
@@ -124,17 +129,44 @@ bool runButterworth_1_10(int SensorNr){
 }
 
 /*
+ * Author: Hajo Kleingeld
+ * Runs a frist butterworth filter with cutoff frequency 25.
+ * Returns true if another sample is avaidable from the sensors.
+ */
+bool runButterworth_1_25(int SensorNr){
+	uint16_t readIndex = filterReadIndex[SensorNr]; /*loaded into variable for readability and speed*/
+
+	if(readIndex != SensorWriteIndex){
+		x0[SensorNr] = fp_from_int(sensors[SensorNr][readIndex] - sensorBaseOffsets[SensorNr],P_1_25) - sensor_offsets[SensorNr];
+
+		filterOutput[SensorNr][readIndex] = fp_mul_fsi3(A0_1_25, x0[SensorNr], P_1_25) +
+											fp_mul_fsi3(A1_1_25, x1[SensorNr], P_1_25) -
+											fp_mul_fsi3(B1_1_25, y1[SensorNr], P_1_25);
+
+		x1[SensorNr] = x0[SensorNr];
+		y1[SensorNr] = filterOutput[SensorNr][readIndex];
+
+		(readIndex == SENSOR_BUFFER_SIZE-1)?(filterReadIndex[SensorNr] = 0):(filterReadIndex[SensorNr]++); /* write back loaded read index */
+
+		return true;
+	}
+	else{
+		return false;
+	}
+}
+
+/*
  *
  * Function witch gets called form the scheduller
  * Runs each nessesary filter once.
  */
 void RunFilters(void){
-	runButterworth_1_10(0);
-	runButterworth_1_10(1);
-	runButterworth_1_10(2);
-	runButterworth_1_10(3);
-	runButterworth_1_10(4);
-	runButterworth_1_10(5);
+	runButterworth_1_25(0);
+	runButterworth_1_25(1);
+	runButterworth_1_25(2);
+	runButterworth_1_25(3);
+	runButterworth_1_25(4);
+	runButterworth_1_25(5);
 }
 
 /*
@@ -146,11 +178,11 @@ void RunFilters(void){
 void runFiltersFull(void){
 	while(SensorWriteIndex != filterReadIndex[0])
 	{
-		while(runButterworth_1_10(0));
-		while(runButterworth_1_10(1));
-		while(runButterworth_1_10(2));
-		while(runButterworth_1_10(3));
-		while(runButterworth_1_10(4));
-		while(runButterworth_1_10(5));
+		while(runButterworth_1_25(0));
+		while(runButterworth_1_25(1));
+		while(runButterworth_1_25(2));
+		while(runButterworth_1_25(3));
+		while(runButterworth_1_25(4));
+		while(runButterworth_1_25(5));
 	}
 }
