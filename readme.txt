@@ -1,11 +1,3 @@
-Please put your c code for FPGA board here.
-Use main.c as your main c code.
+TU Delft - IN4073 ERTS 2015 assignment
 
-You can make and upload your code using:
-make uploadrun
-
-
-
-
-Cheers, 
-Lab Assistants.
+FPGA code. For the PC code, refer to: https://github.com/ecamellini/tudelft-in4073-erts-qr-code
